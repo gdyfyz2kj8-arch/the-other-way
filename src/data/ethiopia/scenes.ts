@@ -3,8 +3,8 @@ import type { CounterPool } from '../../core/counter';
 import type { Move, MoveResult } from '../../core/social';
 
 export type CastMember = 'partner' | 'mother' | 'brother' | 'elder' | 'vendor' | 'stranger' | 'advocate';
-export type Setting = 'dinner' | 'coffee' | 'market' | 'shimagle' | 'fight';
-export type SceneId = 'dinner' | 'coffee' | 'market' | 'shimagle' | 'fight';
+export type Setting = 'dinner' | 'coffee' | 'market' | 'shimagle' | 'fight' | 'wedding';
+export type SceneId = 'dinner' | 'coffee' | 'market' | 'shimagle' | 'fight' | 'wedding' | 'confrontation';
 
 export interface SceneDef {
   id: SceneId;
@@ -21,7 +21,9 @@ export interface SceneDef {
   /** Moves that are out of turn here, unless aimed at these cast members. */
   forbidden?: { moves: Move[]; except: CastMember[]; text: string };
   /** The last action is a special choice instead of a move. */
-  finale?: 'conflict';
+  finale?: 'conflict' | 'verdict';
+  /** Story flag set when the scene ends, whatever happened. */
+  sets?: string;
   /** What you can earn: an etiquette, a new friend, or the family's approval. */
   reward?: { etiquette?: string; friend?: string; approval?: boolean; needHonored: number; needFamily?: number };
 }
@@ -199,6 +201,87 @@ export const ETHIOPIA_SCENES: Record<SceneId, SceneDef> = {
       ],
     },
     hidden: ['hold-hands', 'show-off', 'share-yours'],
+  },
+  wedding: {
+    id: 'wedding', archetype: 'wedding', spec: SCENES.wedding, setting: 'wedding', sets: 'married',
+    endLine: 'Married. Exhausted. Covered in someone else\'s perfume. The band is still playing.',
+    cast: ['partner', 'mother', 'elder', 'brother'],
+    intro: 'Your wedding: hundreds of guests, half of whom you have never met, all of whom are watching you. Ten actions. Make them count.',
+    pool: {
+      family: false,
+      challenges: [
+        {
+          by: 'brother', id: 'eskista',
+          text: 'The music changes. Eskista: the shoulder dance. The circle opens, and everyone looks at you.',
+          expects: ['show-off', 'joke', 'defer'], bonus: { standing: { brother: 8, mother: 5 }, loveThem: 4 }, penalty: { standing: { brother: -4 } },
+          goodText: 'You throw yourself in. Your shoulders do something no shoulders have done before. The crowd LOVES it.',
+          badText: 'You shuffle at the edge of the circle. Someone kindly pulls you in, then lets you go again.',
+        },
+        {
+          by: 'elder', id: 'knees',
+          text: 'Leaving the reception, the elders line up. Tradition says you bow low to each, touching their knees.',
+          expects: ['defer'], bonus: { standing: { elder: 10, mother: 6 } }, penalty: { standing: { elder: -10 } },
+          goodText: 'You bow to every single one. The grandfather puts his hand on your head for a moment. You will remember that.',
+          badText: 'You wave. A wave. At the elders. The grandfather\'s face does not move.',
+        },
+        {
+          by: 'partner', id: 'video-call',
+          text: 'Your family back home is on a video call, frozen mid-sentence, asking what is going on.',
+          expects: ['share-yours', 'ask-theirs', 'share-true'], bonus: { loveThem: 4, standing: { mother: 4 } }, penalty: { spirit: -4 },
+          goodText: 'You turn the phone around and explain everything. Both families wave at each other across an ocean.',
+          badText: 'You hang up "to call back later." You do not call back later.',
+        },
+        {
+          by: 'mother', id: 'gursha-wedding',
+          text: 'Your new mother-in-law feeds you the first wedding gursha, in front of everyone.',
+          expects: ['defer', 'compliment'], bonus: { standing: { mother: 10 }, loveThem: 3 }, penalty: { standing: { mother: -10 } },
+          goodText: 'You take it gracefully. The whole hall ululates.',
+          badText: 'You flinch. Six hundred people see you flinch.',
+        },
+      ],
+      ambient: [
+        { by: 'mother', text: 'ululates (ililta) so loudly the band stops for a second.', deltas: {} },
+        { by: 'elder', text: 'gives a blessing that goes on for some time. You catch "God" and your own name.', deltas: { language: 1 } },
+        { by: 'partner', text: 'squeezes your hand under the table. "We did it," they whisper.', deltas: { loveYou: 3 } },
+        { by: 'brother', text: 'gives a toast. Everyone laughs. You laugh too. Later you learn it was about you.', deltas: {} },
+      ],
+    },
+    hidden: ['inside-joke'],
+  },
+  confrontation: {
+    id: 'confrontation', archetype: 'confrontation', spec: SCENES.confrontation, setting: 'fight',
+    endLine: 'Whatever happens next, you both know where you stand.',
+    cast: ['partner'],
+    intro: 'You have the clues. You have the receipts. Ten actions, then the moment of truth: accuse them, or trust them.',
+    finale: 'verdict',
+    pool: {
+      family: false,
+      challenges: [
+        {
+          by: 'partner', id: 'deflect',
+          text: '"Why are you looking at me like that? Who have you been talking to?"',
+          expects: ['check', 'share-true'], bonus: { suspicion: 6 }, penalty: { suspicion: -4 },
+          goodText: 'You stay calm and ask exactly what you mean to ask. Their answer takes a beat too long.',
+          badText: 'You get flustered and back down. They relax, visibly.',
+        },
+        {
+          by: 'partner', id: 'turn-it',
+          text: '"And what about YOUR secrets? Hm?"',
+          expects: ['share-true'], bonus: { loveThem: 3 }, penalty: { loveThem: -3 },
+          goodText: 'You own your part first. It changes the whole conversation.',
+          badText: 'You dodge. Now it is about you.',
+        },
+        {
+          by: 'partner', id: 'tears',
+          text: 'They start to cry. Real or not, you can\'t tell.',
+          expects: ['ask-theirs', 'check', 'defer'], bonus: { suspicion: 4, loveYou: 2 }, penalty: { loveYou: -2 },
+          goodText: 'You wait, and you ask, gently. What comes out is the truth, or close to it.',
+          badText: 'You comfort them and drop the subject. The subject stays dropped.',
+        },
+      ],
+      ambient: [{ by: 'partner', text: 'checks their phone. Then turns it face down.', deltas: { suspicion: 2 } }],
+    },
+    hidden: ['hold-hands', 'show-off', 'share-yours', 'flirt', 'inside-joke'],
   },
 };
 

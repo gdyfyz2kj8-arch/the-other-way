@@ -2,6 +2,7 @@ import { makeRng } from './rng';
 import type { GameState } from './state';
 import { weekOfSecret, exposedThisWeek, revealSecret, SECRETS } from './secrets';
 import { CULTURES } from '../data/cultures';
+import { friendWarning } from './friends';
 
 const clamp = (v: number) => Math.max(0, Math.min(100, v));
 
@@ -23,6 +24,14 @@ export function endWeek(st: GameState): string[] {
   if (wk.income) out.push(`+$${wk.income} from ${SECRETS[st.secret.id].label.toLowerCase()} this week.`);
   if (wk.spirit < 0) out.push('Keeping it from them weighs on you.');
   if (exposedThisWeek(st.secret, r.next())) out.push(...reveal(st, 'caught', r.next()));
+
+  // Friends notice what you can't.
+  if (st.week > 6 && !st.flags.exposed) {
+    for (const f of st.friends) {
+      const w = friendWarning(f, st.partner.motive, r);
+      if (w) { st.meters.suspicion = clamp(st.meters.suspicion + w.suspicion); out.push(w.text); break; }
+    }
+  }
   return out;
 }
 

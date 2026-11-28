@@ -39,3 +39,11 @@ describe('tell-all prompt', () => {
     expect(p.length).toBeLessThanOrEqual(3000);
   });
 });
+
+import { parseScript } from '../../src/core/tellall/ai';
+describe('AI script parsing', () => {
+  it('maps names to speakers and drops chatter', () => {
+    const out = parseScript('Sure! Here it is:\n**HOST**: Welcome back.\nKAYLA: I regret nothing.\nDawit: Nothing?\nAUDIENCE: (gasps)\n<think>hmm</think>\nVERDICT: Technically married.', { you: 'Kayla', them: 'Dawit' });
+    expect(out.map((l) => l.speaker)).toEqual(['HOST', 'YOU', 'PARTNER', 'AUDIENCE', 'VERDICT']);
+  });
+});

@@ -148,7 +148,8 @@ test("the elders' meeting, then a big fight that ends in a conflict style", asyn
     await tapGame(page, 640, 90); // the partner
     await page.waitForTimeout(1200);
   }
-  await page.waitForTimeout(1500);
+  await expect.poll(() => page.evaluate(() => (window as any).__game.scene.getScene('Social').finaleButtons.length), { timeout: 20000 }).toBeGreaterThan(0);
+
   await page.screenshot({ path: 'test-results/12-fight-finale.png' });
   await tapGame(page, 25 + 150 + 3 * 310, 590 - 92); // Work it out
   await page.waitForTimeout(2500);
@@ -156,5 +157,79 @@ test("the elders' meeting, then a big fight that ends in a conflict style", asyn
   const st = await page.evaluate(() => JSON.parse(localStorage.getItem('otw.save.v1')!));
   expect(st.flags.fights).toBe(1);
   expect(st.log.some((e: { kind: string }) => e.kind === 'big-fight')).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test('wedding → married-life ask → confrontation → Tell-All', async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: LANDSCAPE, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
+  const page = await ctx.newPage();
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('/');
+  await page.waitForTimeout(800);
+  await tapGame(page, 640, 300);
+  await page.waitForTimeout(300);
+  await tapGame(page, 640, 500);
+  await expect.poll(() => activeScene(page)).toBe('CharacterSelect');
+  await page.waitForTimeout(1200);
+  await tapGame(page, 113, 286);
+  await tapGame(page, 1130, 34);
+  const ready = () => expect.poll(() => page.evaluate(() => !!(window as any).__game.scene.getScene('Explore').player?.active)).toBe(true);
+  await expect.poll(() => activeScene(page)).toBe('Explore');
+  await ready();
+
+  const bw = 198, gap = 10, left = (1280 - (bw * 6 + gap * 5)) / 2;
+  const col = (i: number) => left + bw / 2 + i * (bw + gap);
+  const row0 = 590 - 2 * 72 + 31 - 4;
+  const go = async (tile: [number, number]) => {
+    await page.evaluate((t) => (window as any).__game.scene.getScene('Explore').walkTo(t), tile);
+    await expect.poll(() => activeScene(page), { timeout: 15000 }).toBe('Social');
+    await page.waitForTimeout(1500);
+  };
+  const play = async (n: number, c: number, target: [number, number]) => {
+    for (let i = 0; i < n; i++) { await tapGame(page, col(c), row0); await tapGame(page, ...target); await page.waitForTimeout(1200); }
+  };
+
+  // The wedding (10 actions): defer to the grandfather.
+  await page.evaluate(() => { const s = (window as any).__session.state; Object.assign(s, { week: 12 }); Object.assign(s.flags, { approved: true, fights: 1 }); s.partner.motive = 'money'; });
+  await go([3, 7]);
+  await page.screenshot({ path: 'test-results/14-wedding-start.png' });
+  await play(10, 3, [640 + 130, 52]);
+  await page.waitForTimeout(1800);
+  await page.screenshot({ path: 'test-results/15-wedding-end.png' });
+  expect(await page.evaluate(() => (window as any).__session.state.flags.married)).toBe(true);
+  await tapGame(page, 640, 430);
+  await expect.poll(() => activeScene(page)).toBe('Explore');
+  await ready();
+
+  // A quiet week, then the partner asks for something. Ask questions.
+  await tapGame(page, 1280 - 110, 590 - 116);
+  await expect.poll(() => activeScene(page)).toBe('Explore');
+  await page.waitForTimeout(1500);
+  await page.screenshot({ path: 'test-results/16-scheme-ask.png' });
+  await tapGame(page, 640, 440);
+  await page.waitForTimeout(500);
+  expect(await page.evaluate(() => (window as any).__session.state.log.some((e: { kind: string }) => e.kind === 'scheme'))).toBe(true);
+
+  // The confrontation (10 actions): be honest, then accuse.
+  await page.evaluate(() => { (window as any).__session.state.meters.suspicion = 60; });
+  await go([8, 8]);
+  await play(9, 3, [640, 90]);
+  await expect.poll(() => page.evaluate(() => (window as any).__game.scene.getScene('Social').finaleButtons.length), { timeout: 20000 }).toBeGreaterThan(0);
+
+  await page.screenshot({ path: 'test-results/17-verdict.png' });
+  await tapGame(page, 640 - 220, 590 - 90); // Accuse
+  await page.waitForTimeout(1500);
+  expect(await page.evaluate(() => (window as any).__session.state.flags.exposed)).toBe(true);
+  await tapGame(page, 640, 430); // Back → straight to the Tell-All (exposed ends the run)
+  await expect.poll(() => activeScene(page)).toBe('TellAll');
+  await page.waitForTimeout(1500);
+  await page.screenshot({ path: 'test-results/18-tellall.png' });
+  const hasChoice = await page.evaluate(() => (window as any).__game.scene.getScene('TellAll').lines.length === 0);
+  if (hasChoice) { await tapGame(page, 640 + 220, 590 - 70); await page.waitForTimeout(500); } // "The show's writers"
+  await page.screenshot({ path: 'test-results/18b-tellall-first-line.png' });
+  for (let i = 0; i < 40; i++) { await tapGame(page, 640, 200); await page.waitForTimeout(80); }
+  await page.screenshot({ path: 'test-results/19-verdict-screen.png' });
+  expect(await page.evaluate(() => (window as any).__session.state.flags.ending)).toBe('wise-as-sheba');
   expect(errors).toEqual([]);
 });

@@ -45,7 +45,7 @@ export interface GameState {
   /** How much the partner doubts YOU (rises if you're caught hiding things). */
   suspicionOfYou: number;
   /** Story progress: approved (the elders said yes), fights (count), married… */
-  flags: Record<string, boolean | number>;
+  flags: Record<string, boolean | number | string>;
   log: LogEntry[];
   pos: { map: string; tile: [number, number] };
 }

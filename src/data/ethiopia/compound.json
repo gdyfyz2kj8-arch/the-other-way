@@ -214,6 +214,24 @@
       "kind": "scene",
       "label": "A private talk \u00b7 9 actions",
       "scene": "fight"
+    },
+    {
+      "tile": [
+        3,
+        7
+      ],
+      "kind": "scene",
+      "label": "The wedding \u00b7 10 actions",
+      "scene": "wedding"
+    },
+    {
+      "tile": [
+        8,
+        8
+      ],
+      "kind": "scene",
+      "label": "Have it out \u00b7 10 actions",
+      "scene": "confrontation"
     }
   ]
 }

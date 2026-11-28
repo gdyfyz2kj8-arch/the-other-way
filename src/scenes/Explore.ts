@@ -7,6 +7,8 @@ import { session, saveNow } from '../game';
 import { SECRETS } from '../core/secrets';
 import { reveal } from '../core/week';
 import { availability } from '../core/calendar';
+import { endWeek } from '../core/week';
+import { nextScheme, applySchemeChoice } from '../core/scheme';
 import type { SceneId } from '../data/ethiopia/scenes';
 
 const TOP: Record<number, number> = { 0: 0xc9a27a, 2: 0x8c2f39, 3: 0x7fa65a, 4: 0x6f9a4a, 5: 0xb5835a };
@@ -25,9 +27,10 @@ export class Explore extends Phaser.Scene {
 
   constructor() { super('Explore'); }
 
-  async create(data: { arriving?: boolean }) {
+  async create(data: { arriving?: boolean; note?: string }) {
     const st = session.state;
     if (!st) return this.scene.start('Title');
+    if (st.week > 52 || st.meters.spirit <= 0 || st.flags.exposed) return this.scene.start('TellAll');
     this.tile = st.pos.tile;
     this.cameras.main.setBackgroundColor('#2a201a');
 
@@ -44,16 +47,21 @@ export class Explore extends Phaser.Scene {
     this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
     this.cameras.main.setDeadzone(260, 140);
 
-    this.input.on('pointerup', (p: Phaser.Input.Pointer) => {
+    this.input.on('pointerup', (p: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]) => {
       if (p.getDistance() > 12) return; // ignore drags
+      if (over.length) return; // the tap was on a button or a panel, not the map
       const wx = p.worldX - ORIGIN.x, wy = p.worldY - ORIGIN.y;
       const { tx, ty } = screenToIso(wx, wy);
       this.walkTo([tx, ty]);
     });
 
     this.hud();
+    const ev = st.week % 2 === 0 && st.flags.schemeWeek !== st.week ? nextScheme(st) : null;
+    if (ev) return this.schemePanel(ev);
     if (data?.arriving) {
       this.say(`Week 1. You landed at Bole this morning. ${st.partner.name} met you with flowers… and a handshake. A firm one.`);
+    } else if (data?.note) {
+      this.say(`Week ${st.week}. ${data.note}`);
     } else {
       this.say(`Week ${st.week}. The compound is quiet. Somewhere, someone is roasting coffee.`);
     }
@@ -166,6 +174,33 @@ export class Explore extends Phaser.Scene {
     }
     add(button(this, W - 110, H - 46, 190, 60, 'Title', () => this.scene.start('Title'), COLORS.teal));
     add(button(this, 120, H - 46, 210, 60, '🤫 Your secret', () => this.secretPanel(), 0x8c2f39));
+    add(button(this, W - 110, H - 116, 190, 60, 'Quiet week ▸', () => {
+      const lines = endWeek(st);
+      saveNow();
+      this.scene.restart({ note: lines.join(' ') || 'A quiet week. You read, you nap, you learn three new words.' });
+    }, 0x5b4b8a));
+  }
+
+  /** Married life: the partner asks for something. */
+  private schemePanel(ev: NonNullable<ReturnType<typeof nextScheme>>) {
+    const st = session.state!;
+    const layer = this.add.container(0, 0).setScrollFactor(0).setDepth(50);
+    const shade = this.add.rectangle(0, 0, W, H, 0x000000, 0.7).setOrigin(0).setInteractive();
+    const panel = this.add.graphics().fillStyle(0x2a201a, 1).fillRoundedRect(W / 2 - 380, 70, 760, 430, 22);
+    const title = text(this, W / 2, 96, `Week ${st.week}: ${st.partner.name} asks for something`, 26, COLORS.cream, { fontStyle: '800' }).setOrigin(0.5, 0);
+    const body = text(this, W / 2, 160, ev.text(st.partner.name), 22, COLORS.sand, { align: 'center', wordWrap: { width: 680 } }).setOrigin(0.5, 0);
+    layer.add([shade, panel, title, body]);
+    const choose = (c: 'comply' | 'ask' | 'refuse') => {
+      st.flags.schemeWeek = st.week;
+      const result = applySchemeChoice(st, ev, c);
+      saveNow();
+      layer.destroy();
+      this.say(result);
+    };
+    layer.add(button(this, W / 2 - 245, 440, 230, 66, ev.cost ? `Say yes ($${ev.cost.toLocaleString()})` : 'Let it go', () => choose('comply'), COLORS.clay));
+    layer.add(button(this, W / 2, 440, 230, 66, 'Ask questions', () => choose('ask'), COLORS.teal));
+    layer.add(button(this, W / 2 + 245, 440, 230, 66, 'Say no', () => choose('refuse'), 0x5b4b8a));
+    layer.setScrollFactor(0, 0, true); // buttons must stay put while the map camera moves
   }
 
   private secretPanel() {
@@ -196,6 +231,7 @@ export class Explore extends Phaser.Scene {
       }));
     }
     layer.add(button(this, W / 2 + 240, 450, 200, 64, 'Close', close, 0x5b4b8a));
+    layer.setScrollFactor(0, 0, true);
   }
 
   private say(s: string) {

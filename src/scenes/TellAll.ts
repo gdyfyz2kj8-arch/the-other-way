@@ -1,0 +1,94 @@
+import Phaser from 'phaser';
+import { W, H, COLORS, text, button, loadFace } from '../ui/kit';
+import { session, saveNow } from '../game';
+import { computeEnding, ENDINGS } from '../core/endings';
+import { libraryTellAll, type TellAllLine } from '../core/tellall/library';
+import { chooseTellAllEngine, detectEnv } from '../core/tellall/capability';
+import { aiTellAll } from '../core/tellall/ai';
+
+const COLOR: Record<TellAllLine['speaker'], string> = {
+  HOST: '#f2a541', YOU: '#f3e6cf', PARTNER: '#e8a0a0', FAMILY: '#a8d0c8', AUDIENCE: '#9a9a9a', VERDICT: '#ffffff',
+};
+
+/** The reunion special: the year, replayed on the couch. */
+export class TellAll extends Phaser.Scene {
+  private lines: TellAllLine[] = [];
+  private i = 0;
+  private lineText!: Phaser.GameObjects.Text;
+  private speakerText!: Phaser.GameObjects.Text;
+
+  constructor() { super('TellAll'); }
+
+  async create() {
+    const st = session.state;
+    if (!st) return this.scene.start('Title');
+    const ending = computeEnding(st);
+    st.flags.ending = ending;
+    saveNow();
+
+    const g = this.add.graphics();
+    g.fillGradientStyle(0x2a0f2e, 0x2a0f2e, 0x0f0a14, 0x0f0a14, 1).fillRect(0, 0, W, H);
+    for (let i = 0; i < 9; i++) g.fillStyle(0xf2a541, 0.08).fillTriangle(W / 2, -40, i * 160 - 40, H, i * 160 + 40, H); // stage lights
+    g.fillStyle(0x8c2f39, 1).fillRoundedRect(W / 2 - 360, 250, 720, 80, 30); // the couch
+    text(this, W / 2, 30, 'THE TELL-ALL', 44, '#f2a541', { fontStyle: '900' }).setOrigin(0.5, 0);
+    text(this, W / 2, 84, ENDINGS[ending].title, 22, COLORS.sand, { fontStyle: 'italic' }).setOrigin(0.5, 0);
+
+    for (const [who, x] of [[st.player, W / 2 - 180], [st.partner, W / 2 + 180]] as const) {
+      const key = await loadFace(this, who);
+      const img = this.add.image(x, 200, key).setDisplaySize(120, 144);
+      const mask = this.make.graphics({}).fillCircle(x, 200, 62);
+      img.setMask(mask.createGeometryMask());
+    }
+
+    this.speakerText = text(this, W / 2, 352, '', 22, '#f2a541', { fontStyle: '800' }).setOrigin(0.5, 0);
+    this.lineText = text(this, W / 2, 388, '', 24, COLORS.cream, { align: 'center', wordWrap: { width: W - 200 } }).setOrigin(0.5, 0);
+
+    const engine = chooseTellAllEngine(detectEnv());
+    const start = (lines: TellAllLine[]) => {
+      this.lines = lines;
+      this.i = 0;
+      this.children.list.filter((o) => o.getData?.('choice')).forEach((o) => o.destroy());
+      this.show();
+      this.input.on('pointerup', () => this.advance());
+    };
+    if (engine === 'webllm') {
+      this.lineText.setText('Who should write tonight\'s Tell-All?');
+      const ai = button(this, W / 2 - 220, H - 70, 400, 70, '✨ The AI (on this phone)', async () => {
+        ai.destroy(); lib.destroy();
+        try {
+          start(await aiTellAll(st, ending, (p) => this.lineText.setText(`Getting the AI ready (first time only, use Wi-Fi)…\n${p}`)));
+        } catch {
+          start(libraryTellAll(st, ending, Date.now() % 100000));
+        }
+      });
+      const lib = button(this, W / 2 + 220, H - 70, 400, 70, '📜 The show\'s writers (instant)', () => { ai.destroy(); lib.destroy(); start(libraryTellAll(st, ending, Date.now() % 100000)); }, COLORS.teal);
+      ai.setData('choice', true); lib.setData('choice', true);
+    } else {
+      start(libraryTellAll(st, ending, Date.now() % 100000));
+    }
+  }
+
+  private show() {
+    const l = this.lines[this.i];
+    if (!l) return;
+    this.children.list.filter((o) => o.getData?.('hint')).forEach((o) => o.destroy());
+    this.speakerText.setText(l.speaker === 'VERDICT' ? '— THE VERDICT —' : l.speaker === 'YOU' ? session.state!.player.name.toUpperCase() : l.speaker === 'PARTNER' ? session.state!.partner.name.toUpperCase() : l.speaker);
+    this.speakerText.setColor(COLOR[l.speaker]);
+    this.lineText.setText(l.text).setFontSize(l.speaker === 'VERDICT' ? 30 : 24);
+    if (this.i === this.lines.length - 1) {
+      button(this, W / 2, H - 60, 320, 64, 'Start a new life', () => {
+        try { localStorage.removeItem('otw.save.v1'); } catch { /* saves are off */ }
+        session.state = null;
+        this.scene.start('CharacterSelect');
+      });
+    } else {
+      text(this, W - 30, H - 30, 'tap ▸', 18, COLORS.sand).setOrigin(1, 1).setData('hint', true);
+    }
+  }
+
+  private advance() {
+    if (!this.lines.length || this.i >= this.lines.length - 1) return;
+    this.i += 1;
+    this.show();
+  }
+}

@@ -146,6 +146,10 @@ export class Social extends Phaser.Scene {
     } else if (this.def.setting === 'shimagle') {
       g.fillStyle(0x4a3226, 1).fillRect(0, 230, W, 360); // the sitting room
       g.fillStyle(0x6b2a1a, 0.5).fillRect(0, 222, W, 8); // a woven runner along the wall
+    } else if (this.def.setting === 'wedding') {
+      g.fillStyle(0x5a3d2b, 1).fillRect(0, 230, W, 360); // the hall's wooden floor
+      for (let i = 0; i < 14; i++) g.fillStyle([0x078930, 0xfcdd09, 0xda121a][i % 3], 1).fillTriangle(i * 95, 0, i * 95 + 95, 0, i * 95 + 47, 34); // bunting
+      g.fillStyle(0xf2a541, 0.25).fillEllipse(W / 2, 236, 900, 40);
     } else if (this.def.setting === 'fight') {
       g.fillStyle(0x10141f, 1).fillRect(0, 0, W, H); // late at night
       g.fillStyle(0x2d3e50, 1).fillRect(80, 120, 180, 120); // a window
@@ -279,6 +283,7 @@ export class Social extends Phaser.Scene {
       saveNow();
       this.busy = false;
       if (this.def.finale === 'conflict' && this.ctx.ap === 1) this.time.delayedCall(1200, () => this.showConflictFinale());
+      else if (this.def.finale === 'verdict' && this.ctx.ap === 1) this.time.delayedCall(1200, () => this.showVerdict());
       else if (this.ctx.ap <= 0) this.time.delayedCall(1400, () => this.finish());
     });
   }
@@ -298,6 +303,53 @@ export class Social extends Phaser.Scene {
       this.finaleButtons.push(b, this.add.container(0, 0, [blurb]));
     });
     saveNow();
+  }
+
+  /** The confrontation's last action: accuse them, or trust them. */
+  private showVerdict() {
+    const st = session.state!;
+    this.moveButtons.forEach((b) => b.setVisible(false));
+    this.challenge = null;
+    this.counterText.setText('');
+    this.log(`Last action. Suspicion: ${Math.round(st.meters.suspicion)}. Do you believe ${st.partner.name}?`);
+    this.finaleButtons.push(
+      button(this, W / 2 - 220, H - 90, 380, 76, `Accuse ${st.partner.name}`, () => this.endVerdict(true), 0x8c2f39),
+      button(this, W / 2 + 220, H - 90, 380, 76, `Trust ${st.partner.name}`, () => this.endVerdict(false), COLORS.teal),
+    );
+  }
+
+  private endVerdict(accuse: boolean) {
+    const st = session.state!;
+    this.finaleButtons.forEach((b) => b.destroy());
+    this.ctx.ap = 0;
+    const sincere = st.partner.motive === 'sincere';
+    const p = st.partner.name;
+    st.flags.confronted = true;
+    let text: string;
+    if (accuse && !sincere) {
+      st.flags.exposed = true;
+      st.meters.suspicion = 0;
+      st.meters.loveYou = clamp(st.meters.loveYou - 30);
+      text = `${p} stops. Starts a denial. Stops again. Then it all comes out: every ask, every paper, every lie. You were right.`;
+      st.log.push({ week: st.week, kind: 'exposed', text: `Confronted ${p} and exposed the truth`, weight: 10 });
+    } else if (accuse && sincere) {
+      st.meters.loveThem = clamp(st.meters.loveThem - 25);
+      st.suspicionOfYou = clamp(st.suspicionOfYou + 20);
+      text = `${p} just looks at you. "After everything. You think THAT of me?" You were wrong, and you will be paying for this one for a while.`;
+      st.log.push({ week: st.week, kind: 'false-accusation', text: `Accused ${p} of scheming. ${p} wasn't.`, weight: 10 });
+    } else if (!sincere) {
+      st.meters.loveThem = clamp(st.meters.loveThem + 5);
+      text = `You decide to trust ${p}. They hold you a little too tightly, and promise there is nothing to worry about.`;
+      st.log.push({ week: st.week, kind: 'trusted', text: `Chose to trust ${p}`, weight: 8 });
+    } else {
+      st.meters.loveThem = clamp(st.meters.loveThem + 10);
+      st.meters.suspicion = clamp(st.meters.suspicion - 20);
+      text = `You decide to trust ${p}. They exhale for what seems like the first time in weeks. "Thank you."`;
+      st.log.push({ week: st.week, kind: 'trusted', text: `Chose to trust ${p}`, weight: 8 });
+    }
+    this.fightOutcome = text;
+    this.refreshAp();
+    this.finish();
   }
 
   private endFight(style: ConflictStyle) {
@@ -347,6 +399,13 @@ export class Social extends Phaser.Scene {
     const fam = st.relatives.map((r) => st.standing[r.id] ?? 40);
     const got = earnedReward(this.def, this.honored, { etiquettes: st.etiquettes, friends: st.friends.length }, fam.reduce((a, b) => a + b, 0) / fam.length);
     const news: string[] = [];
+    if (this.def.sets) {
+      st.flags[this.def.sets] = true;
+      if (this.def.sets === 'married') {
+        st.log.push({ week: st.week, kind: 'married', text: `Married ${st.partner.name}`, weight: 9 });
+        news.push(`★ You are married. Six months from now is the minimum win. Fifty-two weeks is the Tell-All.`);
+      }
+    }
     if (got.approval) {
       st.flags.approved = true;
       st.log.push({ week: st.week, kind: 'approved', text: 'The elders agreed the match', weight: 9 });
