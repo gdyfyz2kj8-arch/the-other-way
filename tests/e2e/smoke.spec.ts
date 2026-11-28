@@ -45,11 +45,13 @@ test('title → character select → compound → family dinner', async ({ brows
   await page.screenshot({ path: 'test-results/04-dinner.png' });
 
   // Compliment the mother
-  const bw = 286, gap = 12, left = (1280 - (bw * 4 + gap * 3)) / 2;
+  const bw = 232, gap = 12, left = (1280 - (bw * 5 + gap * 4)) / 2;
   await tapGame(page, left + bw / 2 + 2 * (bw + gap), 590 - 2 * 76 + 32 - 6);
   await tapGame(page, 640 - 130, 60);
   await page.waitForTimeout(400);
   await page.screenshot({ path: 'test-results/05-dinner-move.png' });
+  const log = await page.evaluate(() => JSON.parse(localStorage.getItem('otw.save.v1')!).log.length);
+  expect(log).toBeGreaterThan(0); // the move really happened
 
   const saved = await page.evaluate(() => localStorage.getItem('otw.save.v1'));
   expect(saved).toContain('"v":1');

@@ -70,10 +70,4 @@ describe('social', () => {
     expect(resolveMove(proud, 'share-true', 'partner', 0.35).outcome).not.toBe('land');
   });
 
-  it('deferring when you value Independence breaks a value and drains spirit', () => {
-    const ctx = newSceneCtx({ pdaTolerance: 3, isPublic: false, actors, playerValues: ['Independence'], playerTraits: [] });
-    const res = resolveMove(ctx, 'defer', 'elder', 0.5);
-    expect(res.deltas.spirit).toBeLessThan(0);
-    expect(res.valueBroken).toBe('Independence');
-  });
 });

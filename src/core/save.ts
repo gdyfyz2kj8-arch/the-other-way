@@ -27,6 +27,12 @@ export function load(storage: Storage | undefined = defaultStorage()): GameState
     if (!raw) return null;
     const data = JSON.parse(raw);
     if (!data || data.v !== 1 || !data.player || !data.partner) return null;
+    // fill fields added after a save was written
+    data.insidePhrases ??= [];
+    data.lingering ??= [];
+    data.player.region ??= 'any';
+    data.partner.region ??= 'east-africa';
+    for (const r of data.relatives ?? []) r.region ??= 'east-africa';
     return data as GameState;
   } catch {
     return null;

@@ -4,7 +4,7 @@ import type { Trait, Value } from './characters';
  * The turn-based social scene. Pure rules, no Phaser: a move plus a dice roll
  * (0..1) in, an outcome and meter changes out. Each round gives 2 action points.
  */
-export type Move = 'flirt' | 'joke' | 'compliment' | 'defer' | 'share-true' | 'show-off' | 'hold-hands' | 'excuse';
+export type Move = 'flirt' | 'joke' | 'compliment' | 'defer' | 'share-true' | 'show-off' | 'hold-hands' | 'excuse' | 'inside-joke';
 export type Role = 'partner' | 'mother' | 'brother' | 'elder';
 export type Outcome = 'land' | 'flat' | 'offend' | 'no-ap';
 
@@ -22,6 +22,10 @@ export interface SceneCtx {
   actors: Actor[];
   playerValues: Value[];
   playerTraits: Trait[];
+  /** How close the couple is (0–100). Deep honesty needs closeness first. */
+  closeness: number;
+  /** The couple's private mixed-language phrases, collected over the year. */
+  insidePhrases: string[];
   apPerRound: number;
   ap: number;
   round: number;
@@ -43,6 +47,8 @@ export interface MoveResult {
   deltas: Deltas;
   valueBroken?: Value;
   valueHonored?: Value;
+  /** Adapting your behavior to their customs: not a betrayal of who you are. */
+  adaptation?: boolean;
 }
 
 export const MOVE_LABELS: Record<Move, string> = {
@@ -54,10 +60,14 @@ export const MOVE_LABELS: Record<Move, string> = {
   'show-off': 'Show Off',
   'hold-hands': 'Hold Hands',
   excuse: 'Excuse Yourself',
+  'inside-joke': 'Our Thing',
 };
 
-export function newSceneCtx(o: Omit<SceneCtx, 'apPerRound' | 'ap' | 'round'>): SceneCtx {
-  return { ...o, apPerRound: 2, ap: 2, round: 1 };
+type CtxInput = Omit<SceneCtx, 'apPerRound' | 'ap' | 'round' | 'closeness' | 'insidePhrases'> &
+  Partial<Pick<SceneCtx, 'closeness' | 'insidePhrases'>>;
+
+export function newSceneCtx(o: CtxInput): SceneCtx {
+  return { closeness: 50, insidePhrases: [], ...o, apPerRound: 2, ap: 2, round: 1 };
 }
 
 export function endRound(ctx: SceneCtx) {
@@ -71,6 +81,9 @@ const has = (ctx: SceneCtx, t: Trait) => ctx.playerTraits.includes(t);
 
 export function resolveMove(ctx: SceneCtx, move: Move, targetId: string, roll: number): MoveResult {
   if (ctx.ap <= 0) return { ok: false, outcome: 'no-ap', text: 'You are out of moves this round.', deltas: {} };
+  if (move === 'inside-joke' && !ctx.insidePhrases.length) {
+    return { ok: false, outcome: 'no-ap', text: 'You two don\'t have a thing yet. Give it time.', deltas: {} };
+  }
   const target = ctx.actors.find((a) => a.id === targetId);
   if (!target) return { ok: false, outcome: 'no-ap', text: 'Nobody is there.', deltas: {} };
   ctx.ap -= 1;
@@ -102,16 +115,20 @@ export function resolveMove(ctx: SceneCtx, move: Move, targetId: string, roll: n
       if (roll > 0.3) return res('land', `${target.name} waves it off, but clearly enjoyed it.`, warm(target.pride > 60 ? 6 : 4));
       return res('flat', `${target.name} nods politely. It sounded rehearsed.`, {});
     }
-    case 'defer': {
-      const broke = ctx.playerValues.includes('Independence') ? 'Independence' : undefined;
-      return res('land', `You lower your eyes and let ${target.name} have the last word.`,
-        { ...warm(6), playerPride: -3, ...(broke ? { spirit: -4 } : {}) }, broke ? { valueBroken: broke } : {});
-    }
+    case 'defer':
+      // Adapting a behavior to their customs is not giving up who you are.
+      // (Real value betrayals happen in big conflicts: see conflict.ts.)
+      return res('land', `You lower your eyes and let ${target.name} have the last word. When in Addis…`,
+        { ...warm(6), playerPride: -3 }, { adaptation: true });
     case 'share-true': {
       const honest = ctx.playerValues.includes('Honesty') ? 'Honesty' : undefined;
-      if (roll + 0.2 * (100 - target.pride) / 100 > 0.5) {
+      const pacing = (ctx.closeness - 50) / 200; // too deep, too early backfires
+      if (roll + 0.2 * (100 - target.pride) / 100 + pacing > 0.5) {
         return res('land', `You say something true and a little scary. ${target.name} really looks at you for the first time.`,
           { ...warm(8), ...(honest ? { spirit: 3 } : {}) }, honest ? { valueHonored: honest } : {});
+      }
+      if (ctx.closeness < 25) {
+        return res('offend', `Too much, too soon. ${target.name} laughs nervously and asks for the salt.`, { ...warm(-3), playerPride: 4, spirit: -3 });
       }
       return res('flat', `${target.name} doesn't know what to do with that. You feel exposed.`, { playerPride: 4, spirit: -3 });
     }
@@ -128,6 +145,11 @@ export function resolveMove(ctx: SceneCtx, move: Move, targetId: string, roll: n
           { loveThem: -2, standing: forEach(elders(ctx), -10) });
       }
       return res('land', `${target.name}'s fingers squeeze yours under the table.`, { loveThem: 5, loveYou: 3 });
+    }
+    case 'inside-joke': {
+      if (!isPartner) return res('flat', `${target.name} doesn't get it. It's not their joke.`, {});
+      const phrase = ctx.insidePhrases[Math.floor(roll * ctx.insidePhrases.length)];
+      return res('land', `You say "${phrase}". ${target.name} cracks up; nobody else at the table understands. Perfect.`, { loveThem: 10, loveYou: 4 });
     }
     case 'excuse':
       return res('land', 'You step out "to find the bathroom" and breathe for a minute.', { spirit: 5, standing: forEach(elders(ctx), -2) });

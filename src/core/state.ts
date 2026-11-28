@@ -28,10 +28,14 @@ export interface GameState {
     loveThem: number; // theirs for you, 0–100
     suspicion: number;
     spirit: number;
-    language: number;
+    language: number; // cultural competence experience, 0–100 (see competence.ts)
   };
   standing: Record<string, number>; // relative id -> 0–100
   etiquettes: string[];
+  /** The couple's private mixed-language phrases ("ቆንጆ honey"). */
+  insidePhrases: string[];
+  /** Slow aftereffects, e.g. weeks of spirit drain after giving in on something big. */
+  lingering: { spirit: number; weeksLeft: number; why: string }[];
   log: LogEntry[];
   pos: { map: string; tile: [number, number] };
 }
@@ -61,6 +65,8 @@ export function newGame(seed: number, player: Character, partnerGender: Gender =
     meters: { loveYou: 60, loveThem: 60, suspicion: 10, spirit: 70, language: 5 },
     standing: Object.fromEntries(relatives.map((x) => [x.id, 40])),
     etiquettes: [],
+    insidePhrases: [],
+    lingering: [],
     log: [],
     pos: { map: 'compound', tile: [2, 8] },
   };

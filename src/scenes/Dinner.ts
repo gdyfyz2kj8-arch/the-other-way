@@ -3,10 +3,14 @@ import { W, H, COLORS, text, button, loadFace } from '../ui/kit';
 import { newSceneCtx, resolveMove, endRound, MOVE_LABELS, type Move, type SceneCtx, type Actor, type Deltas } from '../core/social';
 import { makeRng } from '../core/rng';
 import { session, saveNow, clamp } from '../game';
+import { CULTURES, familyPull } from '../data/cultures';
+import { stageFor, perceive, xpFrom, STAGES } from '../core/competence';
 
 const ROUNDS = 3;
-const PDA_ETHIOPIA = 2; // from the culture database
-const MOVES: Move[] = ['flirt', 'joke', 'compliment', 'defer', 'share-true', 'show-off', 'hold-hands', 'excuse'];
+const CULTURE = CULTURES.ethiopia;
+const MOVES: Move[] = ['flirt', 'joke', 'compliment', 'defer', 'share-true', 'show-off', 'hold-hands', 'inside-joke', 'excuse'];
+// Amharic-English phrases a couple can coin together (ቆንጆ = beautiful, እሺ = okay).
+const PHRASES = ['ቆንጆ honey', 'ishi, babe', 'betam cute', 'a shiro emergency', 'the coffee look'];
 const NO_TARGET: Move[] = ['excuse'];
 
 // What the family does between your moves. Lines in Amharic are shown the way a
@@ -47,7 +51,11 @@ export class Dinner extends Phaser.Scene {
       { id: 'partner', name: st.partner.name, role: 'partner', pride: st.partner.pride, traits: st.partner.traits },
       ...st.relatives.map((r) => ({ id: r.id, name: r.name, role: r.role, pride: r.pride, traits: r.traits }) as Actor),
     ];
-    this.ctx = newSceneCtx({ pdaTolerance: PDA_ETHIOPIA, isPublic: true, actors, playerValues: st.player.values, playerTraits: st.player.traits });
+    this.ctx = newSceneCtx({
+      pdaTolerance: CULTURE.pdaTolerance, isPublic: true, actors,
+      playerValues: st.player.values, playerTraits: st.player.traits,
+      closeness: (st.meters.loveYou + st.meters.loveThem) / 2, insidePhrases: st.insidePhrases,
+    });
 
     const seats: Record<string, [number, number]> = { partner: [W / 2 - 360, 150], mother: [W / 2 - 130, 60], elder: [W / 2 + 130, 60], brother: [W / 2 + 360, 150] };
     for (const a of actors) {
@@ -58,14 +66,16 @@ export class Dinner extends Phaser.Scene {
 
     text(this, 24, 18, `Family dinner · week ${st.week}`, 22, COLORS.cream, { fontStyle: '700' });
     this.apText = text(this, 24, 48, '', 20, '#f2a541');
+    const stage = STAGES[stageFor(st.meters.language)];
+    text(this, 24, 76, `${stage.name}: ${stage.feel}`, 15, COLORS.sand, { fontStyle: 'italic', wordWrap: { width: 330 } });
     this.logText = text(this, W / 2, 316, 'Tap a move, then tap who it\'s aimed at.', 20, COLORS.cream, {
       align: 'center', wordWrap: { width: W - 120 }, backgroundColor: '#00000055', padding: { x: 14, y: 10 },
     }).setOrigin(0.5, 0.5);
 
-    const bw = 286, bh = 64, gap = 12, left = (W - (bw * 4 + gap * 3)) / 2;
+    const perRow = 5, bw = 232, bh = 64, gap = 12, left = (W - (bw * perRow + gap * (perRow - 1))) / 2;
     MOVES.forEach((m, i) => {
-      const bx = left + bw / 2 + (i % 4) * (bw + gap);
-      const by = H - 2 * (bh + gap) + bh / 2 + Math.floor(i / 4) * (bh + gap) - 6;
+      const bx = left + bw / 2 + (i % perRow) * (bw + gap);
+      const by = H - 2 * (bh + gap) + bh / 2 + Math.floor(i / perRow) * (bh + gap) - 6;
       this.moveButtons.push(button(this, bx, by, bw, bh, MOVE_LABELS[m], () => this.pick(m), i % 2 ? COLORS.teal : COLORS.clay));
     });
     button(this, W - 120, 34, 210, 56, 'End round ▸', () => this.nextRound(), 0x5b4b8a);
@@ -114,14 +124,37 @@ export class Dinner extends Phaser.Scene {
     const st = session.state!;
     const r = resolveMove(this.ctx, m, target, this.rng.next());
     if (!r.ok) return this.log(r.text);
+    // The family's opinion pulls on the partner, harder in collectivist cultures.
+    const familyDelta = Object.values(r.deltas.standing ?? {}).reduce((a, b) => a + b, 0);
+    if (familyDelta < 0) r.deltas.loveThem = (r.deltas.loveThem ?? 0) + Math.round(familyDelta * familyPull(CULTURE) / 2);
     this.applyDeltas(r.deltas);
+
+    const stage = stageFor(st.meters.language);
+    const seen = perceive(r.outcome, stage);
+    const hidden = seen !== r.outcome;
+    st.meters.language = clamp(st.meters.language + xpFrom(r.outcome, stage));
+    if (hidden) {
+      st.log.push({ week: st.week, kind: 'hidden-blunder', text: `Thought "${MOVE_LABELS[m]}" with ${target} went great. It did not.`, weight: 8 });
+    }
+    // A shared laugh can become "our thing".
+    let coinedPhrase = '';
+    if (target === 'partner' && r.outcome === 'land' && (m === 'joke' || m === 'flirt') && st.insidePhrases.length < PHRASES.length && this.rng.next() < 0.35) {
+      const phrase = PHRASES[st.insidePhrases.length];
+      st.insidePhrases.push(phrase);
+      coinedPhrase = phrase;
+      this.ctx.insidePhrases = st.insidePhrases;
+      st.log.push({ week: st.week, kind: 'inside-phrase', text: `Coined "${phrase}" together`, weight: 5 });
+    }
     if (r.valueBroken) {
       st.log.push({ week: st.week, kind: 'value-broken', text: `Went against ${r.valueBroken} at dinner (${MOVE_LABELS[m]})`, weight: 6 });
     }
     st.log.push({ week: st.week, kind: 'move', text: `${MOVE_LABELS[m]} → ${target}: ${r.outcome}`, weight: r.outcome === 'offend' ? 7 : r.outcome === 'land' ? 3 : 2 });
-    const mark = r.outcome === 'land' ? '✓ ' : r.outcome === 'offend' ? '✗ ' : '… ';
-    this.log(mark + r.text + (r.valueBroken ? `  (That's not you. Spirit falls.)` : ''));
+    const mark = seen === 'land' ? '✓ ' : seen === 'offend' ? '✗ ' : '… ';
+    const shown = hidden ? `You're pretty sure that went great. ${actorsName(this.ctx, target)} smiles. Probably.` : r.text;
+    const coined = coinedPhrase ? `  New inside phrase: "${coinedPhrase}"` : '';
+    this.log(mark + shown + (r.adaptation ? '  (Adapting, not changing who you are.)' : '') + coined);
     this.refreshAp();
+    saveNow(); // phones kill apps without warning
   }
 
   private applyDeltas(d: Deltas) {
@@ -166,3 +199,5 @@ export class Dinner extends Phaser.Scene {
 
   private log(s: string) { this.logText.setText(s); }
 }
+
+const actorsName = (ctx: SceneCtx, id: string) => ctx.actors.find((a) => a.id === id)?.name ?? id;
