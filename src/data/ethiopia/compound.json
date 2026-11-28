@@ -1,0 +1,31 @@
+{
+  "id": "compound",
+  "name": "The family compound, Addis Ababa",
+  "legend": {
+    "0": "dirt yard",
+    "1": "blocked (wall, house, tree)",
+    "2": "house door (family dinner)",
+    "3": "coffee ceremony spot",
+    "4": "grass",
+    "5": "gate to the street"
+  },
+  "grid": [
+    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+    [1, 4, 4, 0, 0, 1, 1, 1, 1, 1, 1, 1],
+    [1, 4, 1, 0, 0, 1, 1, 1, 1, 1, 1, 1],
+    [1, 4, 4, 0, 0, 1, 1, 2, 1, 1, 1, 1],
+    [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 1],
+    [1, 0, 3, 3, 0, 0, 0, 0, 0, 0, 4, 1],
+    [1, 0, 3, 3, 0, 0, 4, 4, 0, 1, 4, 1],
+    [1, 0, 0, 0, 0, 0, 4, 4, 0, 0, 0, 1],
+    [1, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+    [1, 4, 4, 1, 0, 0, 0, 0, 0, 4, 4, 1],
+    [1, 1, 1, 1, 1, 5, 5, 1, 1, 1, 1, 1]
+  ],
+  "start": [5, 9],
+  "hotspots": [
+    { "tile": [7, 3], "kind": "door", "label": "Family dinner", "scene": "Dinner" },
+    { "tile": [2, 5], "kind": "coffee", "label": "Coffee ceremony (week 2)" },
+    { "tile": [5, 10], "kind": "gate", "label": "Merkato (coming soon)" }
+  ]
+}
