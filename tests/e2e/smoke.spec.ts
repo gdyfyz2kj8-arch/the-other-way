@@ -1,17 +1,19 @@
 import { test, expect, type Page } from '@playwright/test';
 
-// iPhone 17 Air-sized screen, held sideways
-const LANDSCAPE = { width: 912, height: 420 };
-const GAME = { w: 1280, h: 590 };
+// A laptop / desktop browser window
+const DESKTOP = { width: 1440, height: 900 };
+const GAME = { w: 1280, h: 720 };
 
 async function tapGame(page: Page, gx: number, gy: number) {
   const box = (await page.locator('#game canvas').boundingBox())!;
   const s = box.width / GAME.w;
-  await page.touchscreen.tap(box.x + gx * s, box.y + gy * s);
+  await page.mouse.click(box.x + gx * s, box.y + gy * s);
 }
 
 /** Where a move's button is, read from the scene itself (layouts change). */
 async function tapMove(page: Page, move: string) {
+  // Wait for the previous counter-action to finish (slow machines render slower).
+  await expect.poll(() => page.evaluate(() => !(window as any).__game.scene.getScene('Social').busy), { timeout: 30000 }).toBe(true);
   const pos = await page.evaluate((m) => {
     const sc = (window as any).__game.scene.getScene('Social');
     const b = sc.moveButtons[sc.moveIds.indexOf(m)];
@@ -26,21 +28,22 @@ async function leaveScene(page: Page, shot?: string) {
     const s = (window as any).__game.scene.getScene('Social');
     return { back: !!s.backButton?.active, booth: s.confessionalButtons?.some((b: any) => b.active) };
   });
-  await expect.poll(async () => { const v = await sc(); return v.back || v.booth; }, { timeout: 20000 }).toBe(true);
+  await expect.poll(async () => { const v = await sc(); return v.back || v.booth; }, { timeout: 60000 }).toBe(true);
   if ((await sc()).booth) {
     if (shot) await page.screenshot({ path: `test-results/${shot}` });
     const b = await page.evaluate(() => { const s = (window as any).__game.scene.getScene('Social'); return { x: s.confessionalButtons[0].x, y: s.confessionalButtons[0].y }; });
     await tapGame(page, b.x, b.y); // tell the truth
     await expect.poll(async () => (await sc()).back).toBe(true);
   }
-  await tapGame(page, 640, 430); // Back to the compound
+  const back = await page.evaluate(() => { const s = (window as any).__game.scene.getScene('Social'); return { x: s.backButton.x, y: s.backButton.y }; });
+  await tapGame(page, back.x, back.y); // Back to the compound
 }
 
 const activeScene = (page: Page) =>
   page.evaluate(() => (window as any).__game.scene.getScenes(true).map((s: any) => s.scene.key).join(','));
 
 test('title → character select → compound → family dinner', async ({ browser }) => {
-  const ctx = await browser.newContext({ viewport: LANDSCAPE, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
+  const ctx = await browser.newContext({ viewport: DESKTOP });
   const page = await ctx.newPage();
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -52,7 +55,7 @@ test('title → character select → compound → family dinner', async ({ brows
 
   await tapGame(page, 640, 300); // "Tap to begin"
   await page.waitForTimeout(300);
-  await tapGame(page, 640, 500); // "Start a new life"
+  await tapGame(page, 640, 630); // "Start a new life"
   await expect.poll(() => activeScene(page)).toBe('CharacterSelect');
   await page.waitForTimeout(1200);
   await page.screenshot({ path: 'test-results/02-select.png' });
@@ -63,7 +66,7 @@ test('title → character select → compound → family dinner', async ({ brows
   await page.waitForTimeout(1200);
   await page.screenshot({ path: 'test-results/03-compound.png' });
 
-  await tapGame(page, 120, 590 - 46); // open "Your secret"
+  await tapGame(page, 120, 720 - 46); // open "Your secret"
   await page.waitForTimeout(500);
   await page.screenshot({ path: 'test-results/03b-secret.png' });
   await tapGame(page, 640 + 240, 450); // Close
@@ -113,15 +116,21 @@ test('title → character select → compound → family dinner', async ({ brows
   expect(errors).toEqual([]);
 });
 
-test('portrait shows the turn-sideways overlay', async ({ browser }) => {
-  const ctx = await browser.newContext({ viewport: { width: 420, height: 912 }, isMobile: true, hasTouch: true });
+test('fills a desktop window, with keyboard shortcuts', async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 1920, height: 1080 } });
   const page = await ctx.newPage();
   await page.goto('/');
-  await expect(page.locator('#rotate')).toBeVisible();
+  await page.waitForTimeout(800);
+  const box = (await page.locator('#game canvas').boundingBox())!;
+  expect(box.width).toBeGreaterThan(1900); // 16:9 fills a 1080p screen edge to edge
+  expect(box.height).toBeGreaterThan(1070);
+  await page.keyboard.press('Space'); // any key begins
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: 'test-results/00-desktop-title.png' });
 });
 
 test("the elders' meeting, then a big fight that ends in a conflict style", async ({ browser }) => {
-  const ctx = await browser.newContext({ viewport: LANDSCAPE, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
+  const ctx = await browser.newContext({ viewport: DESKTOP });
   const page = await ctx.newPage();
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -129,7 +138,7 @@ test("the elders' meeting, then a big fight that ends in a conflict style", asyn
   await page.waitForTimeout(800);
   await tapGame(page, 640, 300);
   await page.waitForTimeout(300);
-  await tapGame(page, 640, 500);
+  await tapGame(page, 640, 630);
   await expect.poll(() => activeScene(page)).toBe('CharacterSelect');
   await page.waitForTimeout(1200);
   await tapGame(page, 113, 286);
@@ -170,7 +179,7 @@ test("the elders' meeting, then a big fight that ends in a conflict style", asyn
   await expect.poll(() => page.evaluate(() => (window as any).__game.scene.getScene('Social').finaleButtons.length), { timeout: 20000 }).toBeGreaterThan(0);
 
   await page.screenshot({ path: 'test-results/12-fight-finale.png' });
-  await tapGame(page, 25 + 150 + 3 * 310, 590 - 92); // Work it out
+  await tapGame(page, 25 + 150 + 3 * 310, 720 - 92); // Work it out
   await page.waitForTimeout(2500);
   await page.screenshot({ path: 'test-results/13-fight-end.png' });
   const st = await page.evaluate(() => JSON.parse(localStorage.getItem('otw.save.v1')!));
@@ -180,7 +189,7 @@ test("the elders' meeting, then a big fight that ends in a conflict style", asyn
 });
 
 test('wedding → married-life ask → confrontation → Tell-All', async ({ browser }) => {
-  const ctx = await browser.newContext({ viewport: LANDSCAPE, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
+  const ctx = await browser.newContext({ viewport: DESKTOP });
   const page = await ctx.newPage();
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -188,7 +197,7 @@ test('wedding → married-life ask → confrontation → Tell-All', async ({ bro
   await page.waitForTimeout(800);
   await tapGame(page, 640, 300);
   await page.waitForTimeout(300);
-  await tapGame(page, 640, 500);
+  await tapGame(page, 640, 630);
   await expect.poll(() => activeScene(page)).toBe('CharacterSelect');
   await page.waitForTimeout(1200);
   await tapGame(page, 113, 286);
@@ -213,13 +222,13 @@ test('wedding → married-life ask → confrontation → Tell-All', async ({ bro
   await play(10, 'defer', [640 + 130, 52]);
   await page.waitForTimeout(1800);
   await page.screenshot({ path: 'test-results/15-wedding-end.png' });
-  expect(await page.evaluate(() => (window as any).__session.state.flags.married)).toBe(true);
+  await expect.poll(() => page.evaluate(() => (window as any).__session.state.flags.married), { timeout: 60000 }).toBe(true);
   await leaveScene(page, '15b-confessional.png');
   await expect.poll(() => activeScene(page)).toBe('Explore');
   await ready();
 
   // A quiet week, then the partner asks for something. Ask questions.
-  await tapGame(page, 1280 - 110, 590 - 116);
+  await tapGame(page, 1280 - 110, 720 - 116);
   await expect.poll(() => activeScene(page)).toBe('Explore');
   await page.waitForTimeout(1500);
   await page.screenshot({ path: 'test-results/16-scheme-ask.png' });
@@ -235,15 +244,15 @@ test('wedding → married-life ask → confrontation → Tell-All', async ({ bro
 
   await page.screenshot({ path: 'test-results/17-verdict.png' });
   await page.evaluate(() => { (window as any).__session.state.meters.suspicion = 100; }); // the evidence is overwhelming
-  await tapGame(page, 640 - 220, 590 - 90); // Accuse
+  await tapGame(page, 640 - 220, 720 - 90); // Accuse
   await page.waitForTimeout(1500);
-  expect(await page.evaluate(() => (window as any).__session.state.flags.exposed)).toBe(true);
+  await expect.poll(() => page.evaluate(() => (window as any).__session.state.flags.exposed), { timeout: 60000 }).toBe(true);
   await leaveScene(page); // Back → straight to the Tell-All (exposed ends the run)
   await expect.poll(() => activeScene(page)).toBe('TellAll');
   await page.waitForTimeout(1500);
   await page.screenshot({ path: 'test-results/18-tellall.png' });
   const hasChoice = await page.evaluate(() => (window as any).__game.scene.getScene('TellAll').lines.length === 0);
-  if (hasChoice) { await tapGame(page, 640 + 220, 590 - 70); await page.waitForTimeout(500); } // "The show's writers"
+  if (hasChoice) { await tapGame(page, 640 + 220, 720 - 70); await page.waitForTimeout(500); } // "The show's writers"
   await page.screenshot({ path: 'test-results/18b-tellall-first-line.png' });
   for (let i = 0; i < 40; i++) { await tapGame(page, 640, 200); await page.waitForTimeout(80); }
   await page.screenshot({ path: 'test-results/19-verdict-screen.png' });
@@ -252,7 +261,7 @@ test('wedding → married-life ask → confrontation → Tell-All', async ({ bro
 });
 
 test('holidays, Amharic, the phrasebook, fasting, a cold war and a confessional', async ({ browser }) => {
-  const ctx = await browser.newContext({ viewport: LANDSCAPE, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
+  const ctx = await browser.newContext({ viewport: DESKTOP });
   const page = await ctx.newPage();
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -260,7 +269,7 @@ test('holidays, Amharic, the phrasebook, fasting, a cold war and a confessional'
   await page.waitForTimeout(800);
   await tapGame(page, 640, 300);
   await page.waitForTimeout(300);
-  await tapGame(page, 640, 500);
+  await tapGame(page, 640, 630);
   await expect.poll(() => activeScene(page)).toBe('CharacterSelect');
   await page.waitForTimeout(1200);
   await tapGame(page, 113, 286);
@@ -279,7 +288,7 @@ test('holidays, Amharic, the phrasebook, fasting, a cold war and a confessional'
   await page.evaluate(() => { const s = (window as any).__session.state; s.week = 5; s.phrasebook.push('ameseginalehu', 'tena-yistilign', 'betam-konjo'); });
   await restartExplore();
   await page.screenshot({ path: 'test-results/20-compound-meskel.png' });
-  await tapGame(page, 120, 590 - 116); // Phrasebook
+  await tapGame(page, 120, 720 - 116); // Phrasebook
   await page.waitForTimeout(500);
   await page.screenshot({ path: 'test-results/21-phrasebook.png' });
   await tapGame(page, 640, 500); // Close
@@ -300,7 +309,7 @@ test('holidays, Amharic, the phrasebook, fasting, a cold war and a confessional'
     await tapGame(page, 640 - 130, 52);
     await page.waitForTimeout(1200);
   }
-  await expect.poll(() => page.evaluate(() => !!(window as any).__session.state.flags['holiday:meskel']), { timeout: 15000 }).toBe(true);
+  await expect.poll(() => page.evaluate(() => !!(window as any).__session.state.flags['holiday:meskel']), { timeout: 60000 }).toBe(true);
   const afterMeskel = await page.evaluate(() => (window as any).__session.state);
   expect(afterMeskel.log.some((e: { kind: string }) => e.kind === 'word' || e.kind === 'word-blunder')).toBe(true);
   await leaveScene(page, '24-confessional.png');

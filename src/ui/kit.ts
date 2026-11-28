@@ -3,7 +3,7 @@ import { faceSvg } from '../core/faces';
 import type { Gender, Character } from '../core/characters';
 
 export const W = 1280;
-export const H = 590;
+export const H = 720; // 16:9, for a computer screen
 export const COLORS = {
   ink: '#1b1410',
   cream: '#f3e6cf',
@@ -21,7 +21,7 @@ export function text(scene: Phaser.Scene, x: number, y: number, s: string, size 
   return scene.add.text(x, y, s, { fontFamily: FONT, fontSize: `${size}px`, color, ...extra });
 }
 
-/** A rounded, tappable button. Sized for thumbs: at least 64px tall in game units. */
+/** A rounded button: hover highlights it, click (or its keyboard shortcut) presses it. */
 export function button(scene: Phaser.Scene, x: number, y: number, w: number, h: number, label: string, onTap: () => void, fill = COLORS.clay) {
   const c = scene.add.container(x, y);
   const bg = scene.add.graphics();
@@ -34,8 +34,9 @@ export function button(scene: Phaser.Scene, x: number, y: number, w: number, h: 
   const t = text(scene, 0, 0, label, Math.min(26, h * 0.4), COLORS.cream, { fontStyle: '600', align: 'center', wordWrap: { width: w - 16 } }).setOrigin(0.5);
   c.add([bg, t]);
   c.setSize(w, h).setInteractive({ useHandCursor: true });
+  c.on('pointerover', () => { draw(0.85); t.setColor('#ffffff'); });
   c.on('pointerdown', () => draw(0.7));
-  c.on('pointerout', () => draw(1));
+  c.on('pointerout', () => { draw(1); t.setColor(COLORS.cream); });
   c.on('pointerup', () => { draw(1); onTap(); });
   return Object.assign(c, {
     setEnabled(on: boolean) {

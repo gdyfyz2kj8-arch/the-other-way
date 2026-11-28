@@ -16,11 +16,12 @@ export class Title extends Phaser.Scene {
     text(this, W / 2, 120, 'The Other Way', 84, COLORS.cream, { fontStyle: '800' }).setOrigin(0.5);
     text(this, W / 2, 200, 'A love story. Allegedly.', 28, COLORS.sand, { fontStyle: 'italic' }).setOrigin(0.5);
 
-    const prompt = text(this, W / 2, H - 90, 'Tap to begin', 34, COLORS.cream, { fontStyle: '700' }).setOrigin(0.5);
+    const prompt = text(this, W / 2, H - 90, 'Click to begin', 34, COLORS.cream, { fontStyle: '700' }).setOrigin(0.5);
     this.tweens.add({ targets: prompt, alpha: 0.35, duration: 900, yoyo: true, repeat: -1 });
 
+    this.input.keyboard?.once('keydown', () => this.input.emit('pointerup'));
     this.input.once('pointerup', () => {
-      // iPhone only allows sound after a tap, so unlock it here.
+      // Browsers only allow sound after a click or key press, so unlock it here.
       const ctx = (this.sound as Phaser.Sound.WebAudioSoundManager).context;
       ctx?.resume?.();
       prompt.destroy();

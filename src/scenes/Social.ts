@@ -10,6 +10,8 @@ import { SceneRun, ALL_MOVES, NO_TARGET } from '../core/sceneRun';
 import { rivalryReason } from '../core/family';
 import type { ConfessionKind } from '../core/confessional';
 
+/** Keyboard shortcuts for the move buttons, in order. */
+const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', 'q', 'w', 'e'];
 const ROLE_LABEL: Record<string, string> = { partner: 'your partner', elder: 'grandfather', mother: 'mother', brother: 'brother', vendor: 'scarf vendor', stranger: 'a stranger', advocate: 'your stand-in elder' };
 
 /** One social scene (dinner, coffee ceremony, Merkato…): draws a SceneRun and takes taps. */
@@ -55,18 +57,26 @@ export class Social extends Phaser.Scene {
     const stage = STAGES[stageFor(st.meters.language)];
     text(this, W - 20, 16, `${stage.name}\n${stage.feel}`, 15, COLORS.sand, { fontStyle: 'italic', align: 'right', wordWrap: { width: 300 } }).setOrigin(1, 0);
 
-    this.logText = text(this, W / 2, 284, '', 19, COLORS.cream, {
+    this.logText = text(this, W / 2, 316, '', 19, COLORS.cream, {
       align: 'center', wordWrap: { width: W - 160 }, backgroundColor: '#00000055', padding: { x: 14, y: 8 },
     }).setOrigin(0.5, 0.5);
-    this.counterText = text(this, W / 2, 342, '', 18, '#f2d7a0', { align: 'center', wordWrap: { width: W - 160 }, fontStyle: 'italic' }).setOrigin(0.5, 0.5);
+    this.counterText = text(this, W / 2, 392, '', 18, '#f2d7a0', { align: 'center', wordWrap: { width: W - 160 }, fontStyle: 'italic' }).setOrigin(0.5, 0.5);
 
     const moves = ALL_MOVES.filter((m) => !this.def.hidden?.includes(m));
     const perRow = 7, bw = 170, bh = 62, gap = 10, left = (W - (bw * perRow + gap * (perRow - 1))) / 2;
     moves.forEach((m, i) => {
       const bx = left + bw / 2 + (i % perRow) * (bw + gap);
       const by = H - 2 * (bh + gap) + bh / 2 + Math.floor(i / perRow) * (bh + gap) - 4;
-      this.moveButtons.push(button(this, bx, by, bw, bh, MOVE_LABELS[m], () => this.pick(m), i % 2 ? COLORS.teal : COLORS.clay));
+      const b = button(this, bx, by, bw, bh, MOVE_LABELS[m], () => this.pick(m), i % 2 ? COLORS.teal : COLORS.clay);
+      b.add(text(this, -bw / 2 + 8, -bh / 2 + 4, KEYS[i].toUpperCase(), 13, '#f3e6cf99', { fontStyle: '700' }));
+      this.moveButtons.push(b);
       this.moveIds.push(m);
+    });
+    // Keyboard: a key per move; Escape cancels picking a target.
+    this.input.keyboard?.on('keydown', (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && this.pending) { this.pending = null; return this.log('Never mind.'); }
+      const i = KEYS.indexOf(e.key.toLowerCase());
+      if (i >= 0 && i < this.moveIds.length && this.moveButtons[i]?.visible) this.pick(this.moveIds[i]);
     });
     const topic = this.run.topic;
     let intro = topic ? `${FIGHT_TOPICS[topic].title}. ${FIGHT_TOPICS[topic].setup(st.partner.name)} The last of your ${this.def.spec.actions} actions decides how it ends.` : this.def.intro;
@@ -164,7 +174,7 @@ export class Social extends Phaser.Scene {
       ? `  (It'll be about ${t}${this.ctx.taboos.includes(t) ? ', which is risky here' : ''}.)`
       : m === 'amharic' && w ? (canPreview(stageFor(st.meters.language)) ? `  (You'll try ${w.am}, ${w.roman}: "${w.means}.")` : `  (Something comes to mind: ${w.am}…)`) : '';
     if (m === 'amharic' && !w) return this.log('You don\'t know any Amharic yet. Ask about theirs, and listen.');
-    this.log(`${MOVE_LABELS[m]}: who at?${hint}`);
+    this.log(`${MOVE_LABELS[m]}: who at? Click someone.${hint}`);
   }
 
   private aim(id: string) {
@@ -250,7 +260,7 @@ export class Social extends Phaser.Scene {
     this.moveButtons.forEach((b) => b.setVisible(false));
     this.log(`${this.def.endLine}\nTheir love: ${Math.round(st.meters.loveThem)} · Your spirit: ${Math.round(st.meters.spirit)} · $${st.player.money.toLocaleString()}`);
     this.counterText.setText([this.run.fightOutcome, ...news, ...week].filter(Boolean).join('\n'));
-    const back = () => (this.backButton = button(this, W / 2, 430, 320, 60, 'Back to the compound', () => {
+    const back = () => (this.backButton = button(this, W / 2, 490, 320, 60, 'Back to the compound', () => {
       st.pos.tile = [5, 8];
       saveNow();
       this.scene.start('Explore');

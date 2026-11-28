@@ -16,14 +16,14 @@ const game = new Phaser.Game({
   height: H,
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
   render: { antialias: true },
-  input: { activePointers: 2 },
+  input: { activePointers: 1 },
   scene: [Title, CharacterSelect, Explore, Social, TellAll],
 });
 
-// Pause when the phone is turned to portrait (the rotate overlay shows), resume after.
-const portrait = window.matchMedia('(orientation: portrait)');
-const onTurn = () => (portrait.matches ? game.loop.sleep() : game.loop.wake());
-portrait.addEventListener('change', onTurn);
+// F toggles full screen: the game is made for a computer screen.
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'f' || e.key === 'F') game.scale.isFullscreen ? game.scale.stopFullscreen() : game.scale.startFullscreen();
+});
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').catch(() => {});

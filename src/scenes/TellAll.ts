@@ -52,10 +52,11 @@ export class TellAll extends Phaser.Scene {
       this.children.list.filter((o) => o.getData?.('choice')).forEach((o) => o.destroy());
       this.show();
       this.input.on('pointerup', () => this.advance());
+      this.input.keyboard?.on('keydown', (e: KeyboardEvent) => { if ([' ', 'Enter', 'ArrowRight'].includes(e.key)) this.advance(); });
     };
     if (engine === 'webllm') {
       this.lineText.setText('Who should write tonight\'s Tell-All?');
-      const ai = button(this, W / 2 - 220, H - 70, 400, 70, '✨ The AI (on this phone)', async () => {
+      const ai = button(this, W / 2 - 220, H - 70, 400, 70, '✨ The AI (on this computer)', async () => {
         ai.destroy(); lib.destroy();
         try {
           start(await aiTellAll(st, ending, (p) => this.lineText.setText(`Getting the AI ready (first time only, use Wi-Fi)…\n${p}`)));
@@ -84,7 +85,7 @@ export class TellAll extends Phaser.Scene {
         this.scene.start('CharacterSelect');
       });
     } else {
-      text(this, W - 30, H - 30, 'tap ▸', 18, COLORS.sand).setOrigin(1, 1).setData('hint', true);
+      text(this, W - 30, H - 30, 'click or space ▸', 18, COLORS.sand).setOrigin(1, 1).setData('hint', true);
     }
   }
 
