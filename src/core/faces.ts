@@ -1,0 +1,132 @@
+import { makeRng, type Rng } from './rng';
+
+/**
+ * Procedural illustrated portraits. Every face comes from a seed, so the
+ * same seed always draws the same person, and no real person is ever used.
+ */
+export interface FaceOpts {
+  gender: 'f' | 'm';
+}
+
+const SKIN = ['#f6d7c3', '#eec1a1', '#e0a982', '#c98e66', '#b07650', '#8d5a3b', '#6f4429', '#55321d', '#3f2414'];
+const HAIR = ['#1a1110', '#2b1a12', '#3e2618', '#5a3a22', '#8a5a2b', '#b07b3d', '#d8b26a', '#9a9a9a', '#6b2a1a'];
+const IRIS = ['#3b2414', '#5a3a1e', '#2f4f3a', '#3a5a7a', '#6b4a2a', '#1f1f1f'];
+const SHIRT = ['#c8553d', '#2e6f74', '#f2a541', '#5b4b8a', '#3d6b35', '#8c2f39', '#2d3e50', '#d98f5c'];
+const BG = ['#f3e6cf', '#e8d5b5', '#dfe7d9', '#e6d3d8', '#d7e1ea'];
+const LIP = ['#b5605a', '#9c4a45', '#c97b6e', '#7e3b36', '#a8564d'];
+
+type HairStyle = 'short' | 'curly' | 'afro' | 'long' | 'braids' | 'bun' | 'bald' | 'wrap' | 'fade';
+
+function hairStyle(r: Rng, g: FaceOpts['gender']): HairStyle {
+  return g === 'f'
+    ? r.weighted<HairStyle>([['long', 3], ['curly', 2], ['afro', 2], ['braids', 2], ['bun', 2], ['wrap', 1], ['short', 1]])
+    : r.weighted<HairStyle>([['short', 4], ['fade', 3], ['curly', 2], ['afro', 1], ['bald', 1], ['long', 1]]);
+}
+
+function hairBack(style: HairStyle, c: string): string {
+  switch (style) {
+    case 'long':
+      return `<path d="M52 104 Q50 60 100 46 Q150 60 148 104 L154 196 Q100 210 46 196 Z" fill="${c}"/>`;
+    case 'braids':
+      return `<path d="M54 100 Q52 56 100 46 Q148 56 146 100 L150 200 L134 204 L132 120 L68 120 L66 204 L50 200 Z" fill="${c}"/>` +
+        [62, 138].map((x) => Array.from({ length: 5 }, (_, i) => `<circle cx="${x}" cy="${130 + i * 15}" r="7" fill="${c}"/>`).join('')).join('');
+    case 'afro':
+      return `<circle cx="100" cy="88" r="66" fill="${c}"/>`;
+    case 'curly':
+      return Array.from({ length: 11 }, (_, i) => {
+        const a = Math.PI * (0.95 + (i / 10) * 1.1);
+        return `<circle cx="${100 + Math.cos(a) * 50}" cy="${92 + Math.sin(a) * 50}" r="17" fill="${c}"/>`;
+      }).join('');
+    case 'bun':
+      return `<circle cx="100" cy="34" r="20" fill="${c}"/>`;
+    default:
+      return '';
+  }
+}
+
+function hairFront(style: HairStyle, c: string, accent: string): string {
+  switch (style) {
+    case 'short':
+      return `<path d="M58 92 Q60 50 100 48 Q140 50 142 92 Q128 70 100 68 Q72 70 58 92 Z" fill="${c}"/>`;
+    case 'fade':
+      return `<path d="M60 88 Q62 52 100 50 Q138 52 140 88 Q120 74 100 74 Q80 74 60 88 Z" fill="${c}" opacity="0.92"/>`;
+    case 'long':
+    case 'braids':
+    case 'bun':
+      return `<path d="M56 98 Q58 50 100 48 Q142 50 144 98 Q126 66 98 66 Q74 70 56 98 Z" fill="${c}"/>`;
+    case 'afro':
+    case 'curly':
+      return `<path d="M58 90 Q62 54 100 52 Q138 54 142 90 Q122 72 100 72 Q78 72 58 90 Z" fill="${c}"/>`;
+    case 'wrap':
+      return `<path d="M50 96 Q48 34 100 30 Q152 34 150 96 Q126 74 100 74 Q74 74 50 96 Z" fill="${accent}"/>` +
+        `<path d="M70 44 Q100 26 132 46" stroke="#00000022" stroke-width="5" fill="none"/>` +
+        `<circle cx="138" cy="40" r="14" fill="${accent}"/>`;
+    case 'bald':
+      return `<ellipse cx="88" cy="70" rx="16" ry="7" fill="#ffffff22"/>`;
+  }
+}
+
+export function faceSvg(seed: number, opts: FaceOpts): string {
+  const r = makeRng(seed * 7919 + (opts.gender === 'f' ? 1 : 2));
+  const skin = r.pick(SKIN);
+  const hair = r.pick(HAIR);
+  const iris = r.pick(IRIS);
+  const shirt = r.pick(SHIRT);
+  const accent = r.pick(SHIRT);
+  const bg = r.pick(BG);
+  const style = hairStyle(r, opts.gender);
+  const faceW = r.int(40, 48);
+  const faceH = r.int(52, 60);
+  const eyeY = r.int(108, 114);
+  const eyeGap = r.int(18, 23);
+  const browTilt = r.int(-4, 4);
+  const smile = r.int(-2, 10);
+  const mouthW = r.int(12, 20);
+  const noseW = r.int(5, 10);
+  const lip = r.pick(LIP);
+  const beard = opts.gender === 'm' && r.next() < 0.4;
+  const glasses = r.next() < 0.2;
+  const earrings = opts.gender === 'f' ? r.next() < 0.55 : r.next() < 0.08;
+  const freckles = r.next() < 0.15;
+
+  const parts: string[] = [];
+  parts.push(`<rect width="200" height="240" rx="18" fill="${bg}"/>`);
+  parts.push(hairBack(style, hair));
+  // neck + shoulders
+  parts.push(`<path d="M86 150 L86 182 Q100 190 114 182 L114 150 Z" fill="${skin}"/>`);
+  parts.push(`<path d="M30 240 Q34 192 86 180 Q100 192 114 180 Q166 192 170 240 Z" fill="${shirt}"/>`);
+  // ears
+  parts.push(`<ellipse cx="${100 - faceW}" cy="114" rx="8" ry="12" fill="${skin}"/>`);
+  parts.push(`<ellipse cx="${100 + faceW}" cy="114" rx="8" ry="12" fill="${skin}"/>`);
+  if (earrings) {
+    const ec = r.pick(['#f2c14e', '#d9d9d9', '#e07a5f']);
+    parts.push(`<circle cx="${100 - faceW}" cy="130" r="4" fill="${ec}"/><circle cx="${100 + faceW}" cy="130" r="4" fill="${ec}"/>`);
+  }
+  // head
+  parts.push(`<ellipse cx="100" cy="108" rx="${faceW}" ry="${faceH}" fill="${skin}"/>`);
+  if (beard) {
+    parts.push(`<path d="M${100 - faceW + 4} 118 Q100 ${108 + faceH + 14} ${100 + faceW - 4} 118 Q${100 + faceW - 8} 150 100 ${108 + faceH + 2} Q${100 - faceW + 8} 150 ${100 - faceW + 4} 118 Z" fill="${hair}" opacity="0.9"/>`);
+  }
+  // eyes
+  for (const s of [-1, 1]) {
+    const x = 100 + s * eyeGap;
+    parts.push(`<ellipse cx="${x}" cy="${eyeY}" rx="8" ry="5.5" fill="#fff"/>`);
+    parts.push(`<circle cx="${x}" cy="${eyeY}" r="4" fill="${iris}"/>`);
+    parts.push(`<circle cx="${x + 1.5}" cy="${eyeY - 1.5}" r="1.3" fill="#fff"/>`);
+    parts.push(`<path d="M${x - 10} ${eyeY - 12 - s * browTilt * 0.5} Q${x} ${eyeY - 16} ${x + 10} ${eyeY - 12 + s * browTilt * 0.5}" stroke="${hair}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`);
+  }
+  if (glasses) {
+    parts.push(`<g stroke="#2b2b2b" stroke-width="2.5" fill="#ffffff18"><circle cx="${100 - eyeGap}" cy="${eyeY}" r="11"/><circle cx="${100 + eyeGap}" cy="${eyeY}" r="11"/><path d="M${100 - eyeGap + 11} ${eyeY} L${100 + eyeGap - 11} ${eyeY}"/></g>`);
+  }
+  // nose, mouth, cheeks
+  parts.push(`<path d="M100 ${eyeY + 6} Q${100 + noseW * 0.4} ${eyeY + 20} ${100 + noseW} ${eyeY + 24} Q100 ${eyeY + 27} ${100 - noseW} ${eyeY + 24}" stroke="#00000033" stroke-width="2.5" fill="none" stroke-linecap="round"/>`);
+  const my = eyeY + 38;
+  parts.push(`<path d="M${100 - mouthW} ${my} Q100 ${my + smile} ${100 + mouthW} ${my}" stroke="${lip}" stroke-width="4" fill="none" stroke-linecap="round"/>`);
+  parts.push(`<circle cx="${100 - eyeGap - 6}" cy="${eyeY + 22}" r="7" fill="#e0707033"/><circle cx="${100 + eyeGap + 6}" cy="${eyeY + 22}" r="7" fill="#e0707033"/>`);
+  if (freckles) {
+    for (let i = 0; i < 8; i++) parts.push(`<circle cx="${84 + r.int(0, 32)}" cy="${eyeY + 12 + r.int(0, 8)}" r="1.1" fill="#7a4a2a66"/>`);
+  }
+  parts.push(hairFront(style, hair, accent));
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 240" width="200" height="240">${parts.join('')}</svg>`;
+}
