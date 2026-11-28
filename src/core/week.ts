@@ -3,6 +3,8 @@ import type { GameState } from './state';
 import { weekOfSecret, exposedThisWeek, revealSecret, SECRETS } from './secrets';
 import { CULTURES } from '../data/cultures';
 import { friendWarning } from './friends';
+import { weeklyDrift, BALANCE } from './balance';
+import { makeRng as rng2 } from './rng';
 
 const clamp = (v: number) => Math.max(0, Math.min(100, v));
 
@@ -10,11 +12,27 @@ const clamp = (v: number) => Math.max(0, Math.min(100, v));
 export function endWeek(st: GameState): string[] {
   const out: string[] = [];
   const r = makeRng(st.seed * 7 + st.week * 131);
+  // The honeymoon fades a little every week; faster from the top, and faster still apart.
+  const together = st.flags.togetherWeek === st.week;
+  st.meters.loveYou = clamp(st.meters.loveYou - weeklyDrift(st.meters.loveYou, together, !!st.flags.married));
+  st.meters.loveThem = clamp(st.meters.loveThem - weeklyDrift(st.meters.loveThem, together, !!st.flags.married));
   st.week += 1;
 
   // Lingering effects (e.g. weeks after giving in on something big).
   for (const l of st.lingering) { st.meters.spirit = clamp(st.meters.spirit + l.spirit); l.weeksLeft -= 1; }
   st.lingering = st.lingering.filter((l) => l.weeksLeft > 0);
+
+  // Resilience: a hard stretch passes, and friends help it pass faster.
+  if (st.meters.spirit < BALANCE.resilientBelow && !st.lingering.length) st.meters.spirit = clamp(st.meters.spirit + 1);
+  const friendLift = Math.min(BALANCE.friendsCap, st.friends.length);
+  if (friendLift) {
+    st.meters.spirit = clamp(st.meters.spirit + friendLift);
+    if (st.meters.spirit < 40) out.push(`${st.friends[0].name} drags you out for macchiato. It helps more than you expected.`);
+  }
+  // Doubts fade when nothing feeds them.
+  if (st.meters.suspicion > 10) st.meters.suspicion = clamp(st.meters.suspicion - BALANCE.suspicionCool);
+  // Families hold grudges, but not forever.
+  for (const id of Object.keys(st.standing)) if (st.standing[id] < BALANCE.forgiveBelow) st.standing[id] += 1;
 
   // The secret.
   const wk = weekOfSecret(st.secret, { honestyValue: st.player.values.includes('Honesty') });
@@ -33,6 +51,17 @@ export function endWeek(st: GameState): string[] {
     }
   }
   return out;
+}
+
+/**
+ * Curtain call: a secret you never confessed comes out on the Tell-All couch,
+ * in front of everyone. Run this before computing the ending.
+ */
+export function curtainCall(st: GameState): string[] {
+  if (st.secret.revealed) return [];
+  const lines = reveal(st, 'caught', rng2(st.seed * 5 + 52).next());
+  st.log.push({ week: st.week, kind: 'tellall-bombshell', text: `The host reveals ${SECRETS[st.secret.id].label.toLowerCase()} on live TV`, weight: 10 });
+  return lines;
 }
 
 export function reveal(st: GameState, how: 'confess' | 'caught', roll: number): string[] {

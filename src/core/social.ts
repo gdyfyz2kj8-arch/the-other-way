@@ -1,8 +1,9 @@
 import type { Trait, Value } from './characters';
+import { BALANCE } from './balance';
 
 /**
  * The turn-based social scene. Pure rules, no Phaser: a move plus a dice roll
- * (0..1) in, an outcome and meter changes out. Each round gives 2 action points.
+ * (0..1) in, an outcome and meter changes out. A scene has 6–10 actions.
  */
 export type Move =
   | 'flirt' | 'joke' | 'compliment' | 'defer' | 'share-true' | 'show-off' | 'hold-hands' | 'excuse'
@@ -34,6 +35,8 @@ export interface SceneCtx {
   knowsTaboos: boolean;
   /** Times you've talked about home minus times you've asked about theirs. */
   lecturing: number;
+  /** How often each move has been used on each person this scene ("flirt:partner" → 2). */
+  used: Record<string, number>;
   apPerRound: number;
   ap: number;
   round: number;
@@ -81,14 +84,14 @@ export const MOVE_LABELS: Record<Move, string> = {
 export const TOPICS = ['family', 'food', 'religion', 'politics', 'money', 'age', 'marriage', 'home'] as const;
 export type Topic = (typeof TOPICS)[number];
 
-type Optional = 'closeness' | 'insidePhrases' | 'taboos' | 'knowsTaboos' | 'lecturing';
+type Optional = 'closeness' | 'insidePhrases' | 'taboos' | 'knowsTaboos' | 'lecturing' | 'used';
 type CtxInput = Omit<SceneCtx, 'apPerRound' | 'ap' | 'round' | Optional> & Partial<Pick<SceneCtx, Optional>> & {
   /** Player actions in this scene: 6 (everyday) to 10 (high stakes). */
   actions?: number;
 };
 
 export function newSceneCtx({ actions = 6, ...o }: CtxInput): SceneCtx {
-  return { closeness: 50, insidePhrases: [], taboos: [], knowsTaboos: false, lecturing: 0, ...o, apPerRound: actions, ap: actions, round: 1 };
+  return { closeness: 50, insidePhrases: [], taboos: [], knowsTaboos: false, lecturing: 0, used: {}, ...o, apPerRound: actions, ap: actions, round: 1 };
 }
 
 export function endRound(ctx: SceneCtx) {
@@ -100,7 +103,40 @@ const elders = (ctx: SceneCtx) => ctx.actors.filter((a) => a.role !== 'partner')
 const forEach = (ids: Actor[], n: number) => Object.fromEntries(ids.map((a) => [a.id, n]));
 const has = (ctx: SceneCtx, t: Trait) => ctx.playerTraits.includes(t);
 
+const NO_FATIGUE: Move[] = ['check'];
+const TIRED: Partial<Record<Move, string>> = {
+  defer: 'You defer again. {n} has started to wonder if you have any opinions at all.',
+  'ask-theirs': 'Another question. {n} answers, but you can tell they would like a turn to ask you something.',
+  'inside-joke': 'You say it again. The magic is in not saying it every five minutes.',
+  flirt: 'The same line, again. {n} gives you a look that means "I heard you the first time."',
+  compliment: 'A third compliment. Now it sounds like you want something.',
+  excuse: 'You step out again. People are starting to time your bathroom trips.',
+};
+
+/** Shrink the good parts of a result (repeats pay less; the costs stay). */
+function shrink(d: Deltas, share: number): Deltas {
+  const k = (v?: number) => (v && v > 0 ? Math.round(v * share) : v);
+  const standing = d.standing && Object.fromEntries(Object.entries(d.standing).map(([id, v]) => [id, k(v)!]));
+  return { ...d, loveThem: k(d.loveThem), loveYou: k(d.loveYou), spirit: k(d.spirit), ...(standing ? { standing } : {}) };
+}
+
+/**
+ * Resolve a move. Repeating the same move on the same person in one scene pays
+ * less the second time and falls flat the third: people notice a routine.
+ */
 export function resolveMove(ctx: SceneCtx, move: Move, targetId: string, roll: number, opts: { topic?: Topic } = {}): MoveResult {
+  const r = resolveFresh(ctx, move, targetId, roll, opts);
+  if (!r.ok || NO_FATIGUE.includes(move)) return r;
+  const key = `${move}:${targetId}`;
+  const n = (ctx.used[key] = (ctx.used[key] ?? 0) + 1);
+  if (n < 2 || r.outcome !== 'land') return r;
+  if (n < BALANCE.repeatFlatAt) return { ...r, deltas: shrink(r.deltas, BALANCE.repeatShare) };
+  const name = ctx.actors.find((a) => a.id === targetId)?.name ?? 'Everyone';
+  const text = (TIRED[move] ?? 'You have done that already. {n} noticed.').replace('{n}', name);
+  return { ...r, outcome: 'flat', text, deltas: { ...shrink(r.deltas, 0), playerPride: 2 }, valueHonored: undefined };
+}
+
+function resolveFresh(ctx: SceneCtx, move: Move, targetId: string, roll: number, opts: { topic?: Topic } = {}): MoveResult {
   if (ctx.ap <= 0) return { ok: false, outcome: 'no-ap', text: 'You are out of moves this round.', deltas: {} };
   if (move === 'inside-joke' && !ctx.insidePhrases.length) {
     return { ok: false, outcome: 'no-ap', text: 'You two don\'t have a thing yet. Give it time.', deltas: {} };
@@ -142,6 +178,7 @@ export function resolveMove(ctx: SceneCtx, move: Move, targetId: string, roll: n
     case 'defer':
       // Adapting a behavior to their customs is not giving up who you are.
       // (Real value betrayals happen in big conflicts: see conflict.ts.)
+      if (roll < BALANCE.deferMiss) return res('flat', `You defer to ${target.name}, who was too busy talking to notice.`, { playerPride: -1 }, { adaptation: true });
       return res('land', `You lower your eyes and let ${target.name} have the last word. When in Addis…`,
         { ...warm(6), playerPride: -3 }, { adaptation: true });
     case 'share-true': {
@@ -176,6 +213,10 @@ export function resolveMove(ctx: SceneCtx, move: Move, targetId: string, roll: n
       return res('land', `You say "${phrase}". ${target.name} cracks up; nobody else at the table understands. Perfect.`, { loveThem: 10, loveYou: 4 });
     }
     case 'ask-theirs':
+      if (roll < BALANCE.askMiss) {
+        ctx.lecturing = Math.max(0, ctx.lecturing - 1);
+        return res('flat', `You ask ${target.name} about it at exactly the wrong moment. "Later," they say, kindly.`, { language: 1 });
+      }
       ctx.lecturing = Math.max(0, ctx.lecturing - 1);
       return res('land', `You ask ${target.name} to explain, and actually listen. They light up.`, { ...warm(5), language: 2 });
     case 'share-yours': {

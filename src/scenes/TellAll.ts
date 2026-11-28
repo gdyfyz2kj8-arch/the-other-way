@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { W, H, COLORS, text, button, loadFace } from '../ui/kit';
 import { session, saveNow } from '../game';
 import { computeEnding, ENDINGS } from '../core/endings';
+import { curtainCall } from '../core/week';
 import { libraryTellAll, type TellAllLine } from '../core/tellall/library';
 import { chooseTellAllEngine, detectEnv } from '../core/tellall/capability';
 import { aiTellAll } from '../core/tellall/ai';
@@ -22,6 +23,7 @@ export class TellAll extends Phaser.Scene {
   async create() {
     const st = session.state;
     if (!st) return this.scene.start('Title');
+    if (!st.flags.ending) curtainCall(st); // an unconfessed secret comes out on the couch
     const ending = computeEnding(st);
     st.flags.ending = ending;
     saveNow();

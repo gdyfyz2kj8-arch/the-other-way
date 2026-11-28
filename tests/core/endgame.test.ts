@@ -70,6 +70,12 @@ describe('endings', () => {
     for (const k of Object.keys(g.standing)) g.standing[k] = 60;
     expect(computeEnding(g)).toBe('true-love');
   });
+  it('a sincere marriage that survived but cooled is Good on Paper', () => {
+    const g = game('sincere');
+    g.week = 52;
+    Object.assign(g.meters, { loveYou: 50, loveThem: 55, spirit: 70 });
+    expect(computeEnding(g)).toBe('good-on-paper');
+  });
   it('married and loved but hollowed out is Lost Myself', () => {
     const g = game('sincere');
     g.week = 52;

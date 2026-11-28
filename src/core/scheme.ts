@@ -1,5 +1,7 @@
 import type { GameState } from './state';
 import type { Motive } from './characters';
+import { BALANCE } from './balance';
+import { makeRng } from './rng';
 
 /**
  * Married life: every week or so the partner asks for something. A schemer's
@@ -12,7 +14,7 @@ export interface SchemeEvent {
   id: string;
   text: (partner: string) => string;
   cost: number; // dollars if you comply
-  clue: number; // suspicion gained if you ask questions (0 = innocent)
+  clue: number; // suspicion gained if you ask questions (small for a sincere partner: red herrings)
   askText: string; // what asking questions reveals
 }
 
@@ -39,9 +41,9 @@ const TRAILS: Record<Motive, SchemeEvent[]> = {
     { id: 'photo', cost: 0, clue: 20, text: (p) => `You find a photo in ${p}'s things: ${p}, a woman, and a child who looks a lot like ${p}.`, askText: 'You ask. They sit down, and tell you everything. Some of it, anyway.' },
   ],
   sincere: [
-    { id: 'wedding-help', cost: 1000, clue: 0, text: (p) => `${p}'s cousin is getting married and the family is chipping in. ${p} asks if you can help.`, askText: 'You ask how much everyone is giving. ${p} shows you the list. It is all very normal.' },
-    { id: 'clinic', cost: 600, clue: 0, text: (p) => `${p}'s grandfather needs a clinic visit. ${p} asks, embarrassed, if you can cover it.`, askText: 'You ask about the clinic. ${p} shows you the bill, and thanks you three times.' },
-    { id: 'idir', cost: 200, clue: 0, text: (p) => `${p} asks you to join the neighborhood idir, the funeral association. Monthly dues.`, askText: 'You ask how it works. It is the most wholesome thing you have ever heard of.' },
+    { id: 'wedding-help', cost: 1000, clue: 4, text: (p) => `${p}'s cousin is getting married and the family is chipping in. ${p} asks if you can help.`, askText: 'You ask how much everyone is giving. ${p} shows you the list. It is all very normal.' },
+    { id: 'clinic', cost: 600, clue: 3, text: (p) => `${p}'s grandfather needs a clinic visit. ${p} asks, embarrassed, if you can cover it.`, askText: 'You ask about the clinic. ${p} shows you the bill, and thanks you three times.' },
+    { id: 'idir', cost: 200, clue: 2, text: (p) => `${p} asks you to join the neighborhood idir, the funeral association. Monthly dues.`, askText: 'You ask how it works. It is the most wholesome thing you have ever heard of.' },
   ],
 };
 
@@ -65,9 +67,14 @@ export function applySchemeChoice(st: GameState, ev: SchemeEvent, choice: Scheme
     st.meters.loveThem = clamp(st.meters.loveThem + 3);
     text = ev.cost ? `You agree. $${ev.cost.toLocaleString()} leaves your account. ${p} is very affectionate this week.` : `You let it go. ${p} seems relieved.`;
   } else if (choice === 'ask') {
-    st.meters.suspicion = clamp(st.meters.suspicion + ev.clue);
+    // A schemer sometimes has a very good answer ready.
+    const cover = !sincere && makeRng(st.seed * 11 + Number(st.flags.schemeStep)).next() < BALANCE.coverStory;
+    st.meters.suspicion = clamp(st.meters.suspicion + (cover ? Math.round(ev.clue / 3) : ev.clue));
     st.meters.loveThem = clamp(st.meters.loveThem - (sincere ? 1 : 3));
-    text = ev.askText.replace(/\$\{p\}/g, p);
+    if (cover) st.meters.loveYou = clamp(st.meters.loveYou + 3);
+    text = cover
+      ? `You ask. ${p} has an answer for everything, with documents, and a hurt look that makes you feel terrible for asking.`
+      : ev.askText.replace(/\$\{p\}/g, p);
   } else {
     st.meters.loveThem = clamp(st.meters.loveThem - (sincere ? 8 : 4));
     st.meters.suspicion = clamp(st.meters.suspicion + Math.round(ev.clue / 2));

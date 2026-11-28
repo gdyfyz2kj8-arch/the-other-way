@@ -1,0 +1,286 @@
+import { newSceneCtx, resolveMove, MOVE_LABELS, TOPICS, type Move, type SceneCtx, type Actor, type Deltas, type Topic, type Outcome } from './social';
+import { counterMove, resolveChallenge, type Challenge } from './counter';
+import { stakesScale } from './scene';
+import { makeRng, type Rng } from './rng';
+import { generateCharacter, type Character } from './characters';
+import { meetFriend, type Friend } from './friends';
+import { CULTURES, familyPull } from '../data/cultures';
+import { earnedReward, forbiddenMove, type SceneDef } from '../data/ethiopia/scenes';
+import { resolveConflict, CONFLICT_STYLES, type ConflictStyle } from './conflict';
+import { FIGHT_TOPICS, pickFightTopic, type FightTopic } from './calendar';
+import { stageFor, perceive, xpFrom } from './competence';
+import { endWeek } from './week';
+import { gainScale, familyGainScale, proofChance } from './balance';
+import type { GameState } from './state';
+
+const CULTURE = CULTURES.ethiopia;
+export const ALL_MOVES: Move[] = [
+  'flirt', 'joke', 'compliment', 'defer', 'share-true', 'hold-hands',
+  'ask-theirs', 'share-yours', 'inside-joke', 'check', 'show-off', 'excuse',
+];
+export const NO_TARGET: Move[] = ['excuse'];
+// Amharic-English phrases a couple can coin together (ቆንጆ = beautiful, እሺ = okay).
+export const PHRASES = ['ቆንጆ honey', 'ishi, babe', 'betam cute', 'a shiro emergency', 'the coffee look'];
+const clamp = (v: number) => Math.max(0, Math.min(100, v));
+
+export interface PlayResult { ok: boolean; text: string; outcome: Outcome; seen: Outcome }
+export interface CounterResult { say: string; challenge: Challenge | null }
+
+/**
+ * One social scene's rules, with no Phaser in sight: the Social screen draws it,
+ * and the balance simulator plays it thousands of times.
+ */
+export class SceneRun {
+  readonly ctx: SceneCtx;
+  readonly people = new Map<string, Character>();
+  readonly local = new Map<string, number>(); // standing with people outside the family
+  readonly rng: Rng;
+  readonly topic: FightTopic | null;
+  stranger: Friend | null = null;
+  challenge: Challenge | null = null;
+  honored = 0;
+  vulnerability = 0; // honest moments that landed (for consensus in a big fight)
+  nextTopic: Topic = 'food';
+  fightOutcome = '';
+  private lastHidden: string | null = null;
+  private last: { move: Move; target: string; outcome: Outcome } | null = null;
+
+  constructor(readonly st: GameState, readonly def: SceneDef, seed = st.seed + st.week * 101 + def.id.length) {
+    this.rng = makeRng(seed);
+    this.topic = def.finale === 'conflict' ? pickFightTopic(st) : null;
+    const actors: Actor[] = [];
+    for (const who of def.cast) {
+      let c: Character | undefined;
+      if (who === 'partner') c = st.partner;
+      else if (who === 'vendor') c = this.unique((n) => generateCharacter(st.seed + st.week * 17 + n, 'm', 'ethiopia'));
+      else if (who === 'stranger') { this.stranger = this.unique((n) => meetFriend(st.seed + st.week * 29 + n, def.reward?.friend ?? 'chance')); c = this.stranger; }
+      else if (who === 'advocate') {
+        const base = this.unique((n) => generateCharacter(st.seed + 404 + n, 'm', 'ethiopia'));
+        c = { ...base, name: `Ato ${base.name}`, age: 68 };
+        this.local.set('advocate', 50);
+      } else c = st.relatives.find((r) => r.id === who);
+      if (!c) continue;
+      this.people.set(who, c);
+      actors.push({ id: who, name: c.name, role: who, pride: c.pride, traits: c.traits });
+      if (who === 'vendor' || who === 'stranger') this.local.set(who, 35);
+    }
+    this.ctx = newSceneCtx({
+      pdaTolerance: CULTURE.pdaTolerance, isPublic: def.spec.isPublic, actors, actions: def.spec.actions,
+      playerValues: st.player.values, playerTraits: st.player.traits,
+      closeness: (st.meters.loveYou + st.meters.loveThem) / 2, insidePhrases: st.insidePhrases,
+      taboos: CULTURE.taboos, knowsTaboos: st.etiquettes.includes('Elder Respect') || st.etiquettes.includes('Church'),
+    });
+    this.rollTopic();
+  }
+
+  /** Generate someone whose name doesn't clash with anyone you already know. */
+  private unique<T extends Character>(make: (n: number) => T): T {
+    const st = this.st;
+    const taken = new Set([st.partner.name, st.player.name, ...st.relatives.map((r) => r.name), ...st.friends.map((f) => f.name)]);
+    for (let n = 0; n < 50; n++) {
+      const c = make(n * 7919);
+      if (!taken.has(c.name)) return c;
+    }
+    return make(0);
+  }
+
+  get finaleDue() { return !!this.def.finale && this.ctx.ap === 1; }
+  get over() { return this.ctx.ap <= 0; }
+
+  standingOf(id: string) {
+    if (id === 'partner') return this.st.meters.loveThem;
+    return this.local.get(id) ?? this.st.standing[id] ?? 40;
+  }
+
+  rollTopic() { this.nextTopic = this.rng.pick(TOPICS); }
+
+  /** Steps 1–2 of an action: answer any open challenge, then make your move. */
+  play(m: Move, target: string): PlayResult {
+    const st = this.st;
+    const scale = stakesScale(this.def.spec.stakes);
+    const lines: string[] = [];
+
+    if (this.challenge) {
+      const ch = resolveChallenge(this.challenge, m);
+      this.applyDeltas(ch.deltas, scale);
+      if (ch.honored) this.honored += 1;
+      lines.push((ch.honored ? '✓ ' : '✗ ') + ch.text);
+      st.log.push({ week: st.week, kind: 'challenge', text: `${this.challenge.id}: ${ch.honored ? 'honored' : 'fumbled'}`, weight: ch.honored ? 4 : 6 });
+      this.challenge = null;
+    }
+
+    const forbidden = forbiddenMove(this.def, m, target);
+    if (forbidden && this.ctx.ap > 0) this.ctx.ap -= 1;
+    const r = forbidden ?? resolveMove(this.ctx, m, target, this.rng.next(), { topic: m === 'joke' ? this.nextTopic : undefined });
+    if (!r.ok) return { ok: false, text: r.text, outcome: r.outcome, seen: r.outcome };
+    if (m === 'share-true' && r.outcome === 'land' && target === 'partner') this.vulnerability += 1;
+    if (m === 'joke') this.rollTopic();
+    const familyDelta = Object.entries(r.deltas.standing ?? {}).filter(([id]) => !this.local.has(id)).reduce((a, [, b]) => a + b, 0);
+    if (familyDelta < 0) r.deltas.loveThem = (r.deltas.loveThem ?? 0) + Math.round(familyDelta * familyPull(CULTURE) / 2);
+    this.applyDeltas(r.deltas, scale);
+
+    const stage = stageFor(st.meters.language);
+    const seen = perceive(r.outcome, stage);
+    const hidden = seen !== r.outcome;
+    st.meters.language = clamp(st.meters.language + xpFrom(r.outcome, stage));
+    const who = this.ctx.actors.find((a) => a.id === target)?.name ?? target;
+
+    let shown = r.text;
+    if (r.reveal) {
+      shown = this.lastHidden ? `${r.text} Turns out: ${this.lastHidden}` : `${r.text} Everything's fine, actually.`;
+      this.lastHidden = null;
+    } else if (hidden) {
+      shown = `You're pretty sure that went great. ${who} smiles. Probably.`;
+      this.lastHidden = r.text;
+      st.log.push({ week: st.week, kind: 'hidden-blunder', text: `Thought "${MOVE_LABELS[m]}" with ${who} went great. It did not.`, weight: 8 });
+    }
+    if (this.ctx.lecturing >= 3 && m === 'share-yours') {
+      st.log.push({ week: st.week, kind: 'lecturing', text: `Explained America during the ${this.def.spec.title.toLowerCase()}. Again.`, weight: 6 });
+    }
+
+    let coined = '';
+    if (target === 'partner' && r.outcome === 'land' && (m === 'joke' || m === 'flirt') && st.insidePhrases.length < PHRASES.length && this.rng.next() < 0.35) {
+      coined = PHRASES[st.insidePhrases.length];
+      st.insidePhrases.push(coined);
+      this.ctx.insidePhrases = st.insidePhrases;
+      st.log.push({ week: st.week, kind: 'inside-phrase', text: `Coined "${coined}" together`, weight: 5 });
+    }
+    st.log.push({ week: st.week, kind: 'move', text: `${MOVE_LABELS[m]} → ${who}: ${r.outcome}`, weight: r.outcome === 'offend' ? 7 : r.outcome === 'land' ? 3 : 2 });
+
+    const mark = seen === 'land' ? '✓ ' : seen === 'offend' ? '✗ ' : '… ';
+    lines.push(mark + shown + (r.adaptation ? '  (Adapting, not changing who you are.)' : '') + (coined ? `  New inside phrase: "${coined}"` : ''));
+    this.last = { move: m, target, outcome: r.outcome };
+    return { ok: true, text: lines.join('\n'), outcome: r.outcome, seen };
+  }
+
+  /** Step 3: someone at the table answers your move. */
+  counter(): CounterResult {
+    if (!this.last) return { say: '', challenge: null };
+    const c = counterMove(this.ctx, this.last, this.rng, this.def.pool);
+    this.applyDeltas(c.deltas, stakesScale(this.def.spec.stakes));
+    const actorName = this.ctx.actors.find((a) => a.id === c.actorId)?.name ?? '';
+    const say = c.text.startsWith(actorName) ? c.text : `${actorName}: ${c.text}`;
+    this.challenge = c.challenge ?? null;
+    this.st.log.push({ week: this.st.week, kind: 'counter', text: say, weight: 1 });
+    return { say, challenge: this.challenge };
+  }
+
+  /** The confrontation's last action: accuse them, or trust them. */
+  endVerdict(accuse: boolean): string {
+    const st = this.st;
+    this.ctx.ap = 0;
+    this.challenge = null;
+    const sincere = st.partner.motive === 'sincere';
+    const p = st.partner.name;
+    st.flags.confronted = true;
+    let text: string;
+    if (accuse && !sincere && this.rng.next() >= proofChance(st.meters.suspicion)) {
+      // Not enough proof: the denial holds, and now they know you know.
+      st.meters.loveThem = clamp(st.meters.loveThem - 10);
+      st.meters.loveYou = clamp(st.meters.loveYou - 5);
+      st.meters.suspicion = clamp(Math.round(st.meters.suspicion / 2));
+      text = `${p} denies everything, calmly, with an answer for each thing you say. You don't have enough. They will be more careful now.`;
+      st.log.push({ week: st.week, kind: 'accusation-failed', text: `Accused ${p} without enough proof. The denial held.`, weight: 9 });
+    } else if (accuse && !sincere) {
+      st.flags.exposed = true;
+      st.meters.suspicion = 0;
+      st.meters.loveYou = clamp(st.meters.loveYou - 30);
+      text = `${p} stops. Starts a denial. Stops again. Then it all comes out: every ask, every paper, every lie. You were right.`;
+      st.log.push({ week: st.week, kind: 'exposed', text: `Confronted ${p} and exposed the truth`, weight: 10 });
+    } else if (accuse && sincere) {
+      st.meters.loveThem = clamp(st.meters.loveThem - 25);
+      st.suspicionOfYou = clamp(st.suspicionOfYou + 20);
+      text = `${p} just looks at you. "After everything. You think THAT of me?" You were wrong, and you will be paying for this one for a while.`;
+      st.log.push({ week: st.week, kind: 'false-accusation', text: `Accused ${p} of scheming. ${p} wasn't.`, weight: 10 });
+    } else if (!sincere) {
+      st.meters.loveThem = clamp(st.meters.loveThem + 5);
+      text = `You decide to trust ${p}. They hold you a little too tightly, and promise there is nothing to worry about.`;
+      st.log.push({ week: st.week, kind: 'trusted', text: `Chose to trust ${p}`, weight: 8 });
+    } else {
+      st.meters.loveThem = clamp(st.meters.loveThem + 10);
+      st.meters.suspicion = clamp(st.meters.suspicion - 20);
+      text = `You decide to trust ${p}. They exhale for what seems like the first time in weeks. "Thank you."`;
+      st.log.push({ week: st.week, kind: 'trusted', text: `Chose to trust ${p}`, weight: 8 });
+    }
+    this.fightOutcome = text;
+    return text;
+  }
+
+  /** The last action of a big fight: choose how it ends (Romano's four styles). */
+  endFight(style: ConflictStyle): string {
+    const st = this.st;
+    this.challenge = null;
+    const res = resolveConflict(style, { roll: this.rng.next(), vulnerability: this.vulnerability });
+    this.ctx.ap = 0;
+    this.applyDeltas(res.deltas, stakesScale(this.def.spec.stakes));
+    for (const id of Object.keys(st.standing)) st.standing[id] = clamp(st.standing[id] + (res.familyStanding ?? 0));
+    const touched = this.topic ? FIGHT_TOPICS[this.topic].value.filter((v) => st.player.values.includes(v)) : [];
+    if (res.lingering) {
+      const extra = touched.length ? 1 : 0; // giving in on one of YOUR values hurts longer
+      st.lingering.push({ spirit: res.lingering.spirit - extra, weeksLeft: res.lingering.weeks, why: this.topic ?? 'a fight' });
+    }
+    st.flags.fights = Number(st.flags.fights ?? 0) + 1;
+    st.log.push({
+      week: st.week, kind: 'big-fight',
+      text: `${this.topic ? FIGHT_TOPICS[this.topic].title : 'A fight'}: ${CONFLICT_STYLES[res.style].label}${res.valueBroken && touched.length ? ` (gave up on ${touched.join(', ')})` : ''}`,
+      weight: 9,
+    });
+    for (let i = 0; i < res.weeksCost - 1; i++) endWeek(st); // consensus takes longer
+    this.fightOutcome = `${CONFLICT_STYLES[res.style].label}: ${res.text}` + (res.valueBroken && touched.length ? `  That one cost you some ${touched.join(' and ')}.` : '');
+    return this.fightOutcome;
+  }
+
+  applyDeltas(d: Deltas, scale = 1) {
+    const st = this.st;
+    const m = st.meters;
+    const s = (v?: number) => Math.round((v ?? 0) * scale);
+    // Love is easy to lose and harder to gain the higher it already is.
+    const up = (cur: number, v: number) => (v > 0 ? Math.round(v * gainScale(cur)) : v);
+    const them = up(m.loveThem, s(d.loveThem));
+    m.loveThem = clamp(m.loveThem + them);
+    // Reciprocal liking: being liked makes you like them back a little.
+    m.loveYou = clamp(m.loveYou + up(m.loveYou, s(d.loveYou) + Math.max(0, Math.round(them / 3))));
+    m.spirit = clamp(m.spirit + s(d.spirit));
+    m.suspicion = clamp(m.suspicion + s(d.suspicion));
+    m.language = clamp(m.language + (d.language ?? 0));
+    if (d.playerPride) st.player.pride = clamp(st.player.pride + d.playerPride);
+    for (const [id, v] of Object.entries(d.standing ?? {})) {
+      if (this.local.has(id)) this.local.set(id, clamp(this.local.get(id)! + s(v)));
+      else if (id in st.standing) st.standing[id] = clamp(st.standing[id] + (s(v) > 0 ? Math.round(s(v) * familyGainScale(st.standing[id])) : s(v)));
+    }
+    st.flags.togetherWeek = st.week; // you spent real time together this week
+  }
+
+  /** Close the scene: rewards, story flags, and the end of the week. */
+  finish(): { news: string[]; week: string[] } {
+    const st = this.st;
+    const fam = st.relatives.map((r) => st.standing[r.id] ?? 40);
+    const got = earnedReward(this.def, this.honored, { etiquettes: st.etiquettes, friends: st.friends.length }, fam.reduce((a, b) => a + b, 0) / fam.length);
+    const news: string[] = [];
+    if (this.def.sets) {
+      st.flags[this.def.sets] = true;
+      if (this.def.sets === 'married') {
+        st.log.push({ week: st.week, kind: 'married', text: `Married ${st.partner.name}`, weight: 9 });
+        news.push(`★ You are married. Six months from now is the minimum win. Fifty-two weeks is the Tell-All.`);
+      }
+    }
+    if (got.approval) {
+      st.flags.approved = true;
+      st.log.push({ week: st.week, kind: 'approved', text: 'The elders agreed the match', weight: 9 });
+      news.push('★ The elders agreed. The family approves the match. The wedding can be planned.');
+    } else if (this.def.reward?.approval) {
+      news.push('The elders want to meet again. Win over more of the family first.');
+    }
+    if (got.etiquette) {
+      st.etiquettes.push(got.etiquette);
+      st.log.push({ week: st.week, kind: 'etiquette', text: `Earned the ${got.etiquette} etiquette`, weight: 5 });
+      news.push(`★ Etiquette earned: ${got.etiquette}. New options will open up.`);
+    }
+    if (got.friend && this.stranger) {
+      st.friends.push({ ...this.stranger, metThrough: got.friend, closeness: this.local.get('stranger') ?? 30 });
+      st.log.push({ week: st.week, kind: 'friend', text: `Met ${this.stranger.name} through ${got.friend}`, weight: 5 });
+      news.push(`★ New friend: ${this.stranger.name}, through ${got.friend}.`);
+    }
+    return { news, week: endWeek(st) };
+  }
+}

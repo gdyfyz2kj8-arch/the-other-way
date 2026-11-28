@@ -69,6 +69,7 @@ const REVEAL: Record<GameState['partner']['motive'], (c: Ctx) => TellAllLine[]> 
 const VERDICT: Record<Ending, string[]> = {
   'true-love': ['Against every odd, every aunt and every fasting season: it was real.', 'Two cultures, one ridiculous, wonderful marriage.'],
   'technically-married': ['Still married. Considerably poorer. Technically, a win.', 'You made it to week 52. Your bank account did not.'],
+  'good-on-paper': ['A good person, a fair marriage, and a lot of polite dinners. Nobody did anything wrong. That was sort of the problem.', 'You survived the year. You never quite let each other in.'],
   'lost-myself': ['You kept the marriage and misplaced yourself somewhere around week 20.', 'Loved, married, and a stranger in the mirror.'],
   'wise-as-sheba': ['You saw through it, kept your dignity, and walked away richer in wisdom. The Queen of Sheba would approve.', 'Not the love story you came for. The one you needed.'],
   'flight-home': ['A window seat, a long flight, and a lot to think about.', 'Some love stories end at Bole Airport. This one did.'],

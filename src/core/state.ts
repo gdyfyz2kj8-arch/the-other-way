@@ -1,3 +1,4 @@
+import { BALANCE } from './balance';
 import { makeRng } from './rng';
 import { generateCharacter, generatePartner, type Character, type Gender, type Partner } from './characters';
 import type { Friend } from './friends';
@@ -72,7 +73,7 @@ export function newGame(seed: number, player: Character, partnerGender: Gender =
     player,
     partner,
     relatives,
-    meters: { loveYou: 60, loveThem: 60, suspicion: 10, spirit: 70, language: 5 },
+    meters: { loveYou: BALANCE.startLove, loveThem: BALANCE.startLove, suspicion: 10, spirit: 70, language: 5 },
     standing: Object.fromEntries(relatives.map((x) => [x.id, 40])),
     etiquettes: [],
     insidePhrases: [],
