@@ -45,7 +45,7 @@ test('title → character select → compound → family dinner', async ({ brows
   await tapGame(page, 300, 300); // tap somewhere on the map: must not freeze
   await page.waitForTimeout(800);
   await page.evaluate(() => (window as any).__game.scene.getScene('Explore').walkTo([7, 3]));
-  await expect.poll(() => activeScene(page), { timeout: 15000 }).toBe('Dinner');
+  await expect.poll(() => activeScene(page), { timeout: 15000 }).toBe('Social');
   await page.waitForTimeout(1500);
   await page.screenshot({ path: 'test-results/04-dinner.png' });
 
@@ -63,6 +63,31 @@ test('title → character select → compound → family dinner', async ({ brows
   const save = await page.evaluate(() => JSON.parse(localStorage.getItem('otw.save.v1')!));
   expect(save.log.filter((e: { kind: string }) => e.kind === 'counter').length).toBe(6); // one counter per action
   expect(save.week).toBe(2);
+
+  // Back to the compound, then a coffee ceremony (7 actions) and a day at Merkato (7 actions).
+  const row0 = 590 - 2 * 72 + 31 - 4;
+  const col = (i: number) => left + bw / 2 + i * (bw + gap);
+  const playScene = async (id: string, tile: [number, number], moveCol: number, target: [number, number], actions: number, shot: string) => {
+    await tapGame(page, 640, 430); // Back to the compound
+    await expect.poll(() => activeScene(page)).toBe('Explore');
+    await expect.poll(() => page.evaluate(() => !!(window as any).__game.scene.getScene('Explore').player?.active)).toBe(true);
+    await page.evaluate((t) => (window as any).__game.scene.getScene('Explore').walkTo(t), tile);
+    await expect.poll(() => activeScene(page), { timeout: 15000 }).toBe('Social');
+    await page.waitForTimeout(1500);
+    await page.screenshot({ path: `test-results/${shot}-start.png` });
+    for (let i = 0; i < actions; i++) {
+      await tapGame(page, col(moveCol), row0);
+      await tapGame(page, target[0], target[1]);
+      await page.waitForTimeout(1200);
+    }
+    await page.waitForTimeout(1800);
+    await page.screenshot({ path: `test-results/${shot}-end.png` });
+  };
+  await playScene('coffee', [2, 5], 2, [640, 60], 7, '07-coffee'); // compliment the mother
+  await playScene('market', [5, 10], 5, [640 + 340, 120], 7, '08-market'); // ask the stranger about theirs
+  const after = await page.evaluate(() => JSON.parse(localStorage.getItem('otw.save.v1')!));
+  expect(after.week).toBe(4);
+  expect(after.log.filter((e: { kind: string }) => e.kind === 'counter').length).toBe(6 + 7 + 7);
   expect(errors).toEqual([]);
 });
 

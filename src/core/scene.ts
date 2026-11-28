@@ -5,6 +5,16 @@
  */
 export type Stakes = 'everyday' | 'tense' | 'high';
 
+/**
+ * Every country has the same KINDS of scenes; each country's content pack fills
+ * them with its own customs. A hospitality ritual is a coffee ceremony in
+ * Ethiopia (communal, chatty, three rounds) and a tea ceremony in Japan
+ * (formal, quiet, about attention): same slot, different meaning.
+ */
+export type SceneArchetype =
+  | 'family-meal' | 'hospitality-ritual' | 'market' | 'elders-negotiation'
+  | 'big-fight' | 'wedding' | 'confrontation' | 'faith-day';
+
 export interface SceneSpec {
   id: string;
   title: string;

@@ -4,7 +4,7 @@ import { W, H } from './ui/kit';
 import { Title } from './scenes/Title';
 import { CharacterSelect } from './scenes/CharacterSelect';
 import { Explore } from './scenes/Explore';
-import { Dinner } from './scenes/Dinner';
+import { Social } from './scenes/Social';
 
 const game = new Phaser.Game({
   type: Phaser.AUTO,
@@ -15,7 +15,7 @@ const game = new Phaser.Game({
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
   render: { antialias: true },
   input: { activePointers: 2 },
-  scene: [Title, CharacterSelect, Explore, Dinner],
+  scene: [Title, CharacterSelect, Explore, Social],
 });
 
 // Pause when the phone is turned to portrait (the rotate overlay shows), resume after.

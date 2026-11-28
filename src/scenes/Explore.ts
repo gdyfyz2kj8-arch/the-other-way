@@ -13,7 +13,7 @@ const BLOCK_SIDE_L = 0x5e4636;
 const BLOCK_SIDE_R = 0x4a372a;
 const ORIGIN = { x: W / 2, y: 70 };
 
-type Hotspot = { tile: number[]; kind: string; label: string; scene?: string };
+type Hotspot = { tile: number[]; kind: string; label: string; scene?: 'dinner' | 'coffee' | 'market' };
 
 export class Explore extends Phaser.Scene {
   private player!: Phaser.GameObjects.Container;
@@ -113,7 +113,7 @@ export class Explore extends Phaser.Scene {
   }
 
   private walkTo(target: Tile) {
-    if (this.walking) return;
+    if (this.walking || !this.player?.active) return;
     const path = findPath(compound.grid, this.tile, target).slice(1);
     if (!path.length) return;
     this.walking = true;
@@ -141,22 +141,19 @@ export class Explore extends Phaser.Scene {
     if (!spot) return;
     if (spot.scene) {
       this.cameras.main.fadeOut(350);
-      this.cameras.main.once('camerafadeoutcomplete', () => this.scene.start(spot.scene!));
-    } else {
-      this.say(spot.kind === 'coffee'
-        ? 'The coffee ceremony is a three-round affair. You will need to earn your seat. (Next week.)'
-        : 'The gate to Merkato. Not yet; the family wants to meet you first.');
+      this.cameras.main.once('camerafadeoutcomplete', () => this.scene.start('Social', { sceneId: spot.scene }));
     }
   }
 
   private hud() {
     const st = session.state!;
     const panel = this.add.graphics().setScrollFactor(0);
-    panel.fillStyle(0x000000, 0.45).fillRoundedRect(12, 12, 410, 86, 14);
+    panel.fillStyle(0x000000, 0.45).fillRoundedRect(12, 12, 410, 118, 14);
     const add = <T extends Phaser.GameObjects.GameObject>(o: T) => (o as unknown as Phaser.GameObjects.Components.ScrollFactor).setScrollFactor(0) && o;
     add(text(this, 28, 22, `Week ${st.week} of 52 · Addis Ababa`, 20, COLORS.cream, { fontStyle: '700' }));
     const love = meterBar(this, 28, 78, 170, '❤ Their love', COLORS.clay);
     const spirit = meterBar(this, 230, 78, 170, '✦ Your spirit', COLORS.gold);
+    add(text(this, 28, 96, `$${st.player.money.toLocaleString()} · ${st.friends.length} friend${st.friends.length === 1 ? '' : 's'} · ${st.etiquettes.length ? st.etiquettes.join(', ') : 'no etiquettes yet'}`, 15, COLORS.sand, { wordWrap: { width: 380 } }));
     love.set(st.meters.loveThem);
     spirit.set(st.meters.spirit);
     this.children.list.slice(-4).forEach((o) => (o as unknown as Phaser.GameObjects.Components.ScrollFactor).setScrollFactor?.(0));

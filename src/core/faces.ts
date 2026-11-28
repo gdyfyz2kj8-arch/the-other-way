@@ -71,7 +71,7 @@ function hairFront(style: HairStyle, c: string, accent: string): string {
 export function faceSvg(seed: number, opts: FaceOpts): string {
   const r = makeRng(seed * 7919 + (opts.gender === 'f' ? 1 : 2));
   const ea = opts.region === 'east-africa';
-  const skin = r.pick(ea ? SKIN.slice(3) : SKIN);
+  const skin = r.pick(ea ? SKIN.slice(4) : SKIN);
   const hair = r.pick(ea ? HAIR.slice(0, 3) : HAIR);
   const darkSkin = SKIN.indexOf(skin) >= 5;
   const iris = r.pick(ea || (darkSkin && r.next() < 0.9) ? IRIS.slice(0, 2).concat(IRIS[5]) : IRIS);
