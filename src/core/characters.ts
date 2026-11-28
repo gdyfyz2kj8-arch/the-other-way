@@ -23,6 +23,7 @@ export interface Character {
   money: number;
   pride: number; // 0–100, hidden
   faceSeed: number;
+  region: 'any' | 'east-africa';
 }
 
 export interface Partner extends Character {
@@ -63,6 +64,7 @@ export function generateCharacter(seed: number, gender: Gender, country: string)
     money: country === 'us' ? r.int(6, 80) * 1000 : r.int(1, 12) * 1000,
     pride: r.int(20, 80) + (traits.includes('Proud') ? 15 : 0),
     faceSeed: r.int(1, 2 ** 30),
+    region: country === 'ethiopia' ? 'east-africa' : 'any',
   };
 }
 

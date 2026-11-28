@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Tell-All AI test</title>
+    <style>
+      body { font: 16px/1.45 -apple-system, system-ui, sans-serif; background: #1b1410; color: #f3e6cf; margin: 0; padding: max(16px, env(safe-area-inset-top)) 16px 40px; }
+      h1 { font-size: 22px; margin: 0 0 4px; }
+      .muted { opacity: 0.7; font-size: 14px; }
+      select, button { font: inherit; font-size: 17px; padding: 12px 14px; border-radius: 12px; border: 0; margin: 8px 8px 0 0; min-height: 48px; }
+      button { background: #c8553d; color: #fff; font-weight: 600; }
+      button:disabled { opacity: 0.4; }
+      #status { margin-top: 12px; padding: 10px 12px; background: #2a201a; border-radius: 10px; white-space: pre-wrap; }
+      #out { margin-top: 12px; padding: 14px; background: #f3e6cf; color: #1b1410; border-radius: 12px; white-space: pre-wrap; min-height: 120px; }
+    </style>
+  </head>
+  <body>
+    <h1>Tell-All: on-device AI test</h1>
+    <p class="muted">For Dad's iPhone. Use Wi-Fi: the first run downloads the model (about 0.5 to 1.5 GB) once, then it's saved on the phone. Nothing leaves the phone and nothing costs money.</p>
+    <select id="model"></select>
+    <button id="go">Download &amp; write a Tell-All</button>
+    <div id="status">Checking this phone…</div>
+    <div id="out"></div>
+    <script type="module" src="./ai.ts"></script>
+  </body>
+</html>

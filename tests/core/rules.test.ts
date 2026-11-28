@@ -67,6 +67,16 @@ function memStorage(): Storage {
   };
 }
 
+describe('new game', () => {
+  it('never gives two family members the same name', () => {
+    for (let i = 0; i < 300; i++) {
+      const g = newGame(i, generateCharacter(i, 'f', 'us'));
+      const names = [g.partner.name, ...g.relatives.map((r) => r.name)];
+      expect(new Set(names).size).toBe(names.length);
+    }
+  });
+});
+
 describe('save', () => {
   it('round-trips a game', () => {
     const st = memStorage();

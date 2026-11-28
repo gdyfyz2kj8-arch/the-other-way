@@ -6,6 +6,8 @@ import { makeRng, type Rng } from './rng';
  */
 export interface FaceOpts {
   gender: 'f' | 'm';
+  /** 'east-africa' keeps skin, hair and eyes in ranges typical for the region. */
+  region?: 'any' | 'east-africa';
 }
 
 const SKIN = ['#f6d7c3', '#eec1a1', '#e0a982', '#c98e66', '#b07650', '#8d5a3b', '#6f4429', '#55321d', '#3f2414'];
@@ -68,9 +70,10 @@ function hairFront(style: HairStyle, c: string, accent: string): string {
 
 export function faceSvg(seed: number, opts: FaceOpts): string {
   const r = makeRng(seed * 7919 + (opts.gender === 'f' ? 1 : 2));
-  const skin = r.pick(SKIN);
-  const hair = r.pick(HAIR);
-  const iris = r.pick(IRIS);
+  const ea = opts.region === 'east-africa';
+  const skin = r.pick(ea ? SKIN.slice(3) : SKIN);
+  const hair = r.pick(ea ? HAIR.slice(0, 3) : HAIR);
+  const iris = r.pick(ea ? IRIS.slice(0, 2).concat(IRIS[5]) : IRIS);
   const shirt = r.pick(SHIRT);
   const accent = r.pick(SHIRT);
   const bg = r.pick(BG);

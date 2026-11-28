@@ -42,8 +42,11 @@ export function newGame(seed: number, player: Character, partnerGender: Gender =
   const r = makeRng(seed);
   const partner = generatePartner(r.int(1, 2 ** 30), partnerGender, 'ethiopia');
   const roles: [RelativeRole, Gender][] = [['mother', 'f'], ['brother', 'm'], ['elder', 'm']];
+  const taken = new Set([partner.name]);
   const relatives: Relative[] = roles.map(([role, g]) => {
-    const c = generateCharacter(r.int(1, 2 ** 30), g, 'ethiopia');
+    let c = generateCharacter(r.int(1, 2 ** 30), g, 'ethiopia');
+    while (taken.has(c.name)) c = generateCharacter(r.int(1, 2 ** 30), g, 'ethiopia');
+    taken.add(c.name);
     const age = role === 'mother' ? 48 + (c.age % 15) : role === 'elder' ? 66 + (c.age % 15) : 22 + (c.age % 12);
     return { ...c, age, id: role, role };
   });
