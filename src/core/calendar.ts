@@ -2,6 +2,7 @@ import { makeRng } from './rng';
 import type { GameState } from './state';
 import type { Value } from './characters';
 import type { SceneId } from '../data/ethiopia/scenes';
+import { HOLIDAYS, holidayThisWeek } from '../data/ethiopia/seasons';
 
 /** What a big fight is about. Each topic touches values, so giving in can cost you. */
 export const FIGHT_TOPICS = {
@@ -57,5 +58,11 @@ export function availability(st: GameState, id: SceneId): { open: boolean; why?:
       if (st.flags.confronted) return { open: false, why: 'You already had it out. What\'s done is done.' };
       if (st.meters.suspicion < 40) return { open: false, why: 'You have a feeling, but no proof. (Suspicion 40+.)' };
       return { open: true };
+    default: {
+      const h = HOLIDAYS.find((x) => x.id === id)!;
+      if (st.flags[`holiday:${id}`]) return { open: false, why: `You already celebrated ${h.name} this year.` };
+      if (holidayThisWeek(st.week)?.id !== id) return { open: false, why: `${h.name} is around week ${h.week}.` };
+      return { open: true };
+    }
   }
 }

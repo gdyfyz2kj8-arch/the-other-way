@@ -7,7 +7,7 @@ import { BALANCE } from './balance';
  */
 export type Move =
   | 'flirt' | 'joke' | 'compliment' | 'defer' | 'share-true' | 'show-off' | 'hold-hands' | 'excuse'
-  | 'inside-joke' | 'ask-theirs' | 'share-yours' | 'check';
+  | 'inside-joke' | 'ask-theirs' | 'share-yours' | 'check' | 'amharic';
 export type Role = 'partner' | 'mother' | 'brother' | 'elder' | 'vendor' | 'stranger' | 'advocate';
 export type Outcome = 'land' | 'flat' | 'offend' | 'no-ap';
 
@@ -78,6 +78,7 @@ export const MOVE_LABELS: Record<Move, string> = {
   'ask-theirs': 'Ask About Theirs',
   'share-yours': 'Talk About Home',
   check: 'What Did You Mean?',
+  amharic: 'Try Amharic',
 };
 
 /** Topics a joke or honest moment can touch, for taboo checks. */
@@ -124,7 +125,9 @@ function shrink(d: Deltas, share: number): Deltas {
  * Resolve a move. Repeating the same move on the same person in one scene pays
  * less the second time and falls flat the third: people notice a routine.
  */
-export function resolveMove(ctx: SceneCtx, move: Move, targetId: string, roll: number, opts: { topic?: Topic } = {}): MoveResult {
+export interface WordTry { fits: boolean; land: string; blunder: string; rude?: boolean }
+
+export function resolveMove(ctx: SceneCtx, move: Move, targetId: string, roll: number, opts: { topic?: Topic; word?: WordTry | null } = {}): MoveResult {
   const r = resolveFresh(ctx, move, targetId, roll, opts);
   if (!r.ok || NO_FATIGUE.includes(move)) return r;
   const key = `${move}:${targetId}`;
@@ -136,7 +139,10 @@ export function resolveMove(ctx: SceneCtx, move: Move, targetId: string, roll: n
   return { ...r, outcome: 'flat', text, deltas: { ...shrink(r.deltas, 0), playerPride: 2 }, valueHonored: undefined };
 }
 
-function resolveFresh(ctx: SceneCtx, move: Move, targetId: string, roll: number, opts: { topic?: Topic } = {}): MoveResult {
+function resolveFresh(ctx: SceneCtx, move: Move, targetId: string, roll: number, opts: { topic?: Topic; word?: WordTry | null } = {}): MoveResult {
+  if (move === 'amharic' && !opts.word) {
+    return { ok: false, outcome: 'no-ap', text: 'You don\'t know any Amharic yet. Ask about theirs, and listen.', deltas: {} };
+  }
   if (ctx.ap <= 0) return { ok: false, outcome: 'no-ap', text: 'You are out of moves this round.', deltas: {} };
   if (move === 'inside-joke' && !ctx.insidePhrases.length) {
     return { ok: false, outcome: 'no-ap', text: 'You two don\'t have a thing yet. Give it time.', deltas: {} };
@@ -228,6 +234,12 @@ function resolveFresh(ctx: SceneCtx, move: Move, targetId: string, roll: number,
     }
     case 'check':
       return res('land', `"Can I ask what you meant by that?" A short pause, then a real answer.`, { language: 3 }, { reveal: true });
+    case 'amharic': {
+      const w = opts.word!;
+      if (w.fits) return res('land', w.land, { ...warm(7), language: 3 });
+      if (w.rude) return res('offend', w.blunder, { ...warm(-6), language: 2, playerPride: 3 });
+      return res('flat', w.blunder, { language: 2, playerPride: 2 });
+    }
     case 'excuse':
       return res('land', 'You step out "to find the bathroom" and breathe for a minute.', { spirit: 5, standing: forEach(elders(ctx), -2) });
   }

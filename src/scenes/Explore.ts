@@ -10,6 +10,9 @@ import { availability } from '../core/calendar';
 import { endWeek } from '../core/week';
 import { nextScheme, applySchemeChoice } from '../core/scheme';
 import type { SceneId } from '../data/ethiopia/scenes';
+import { holidayThisWeek, isFasting, HOLIDAYS } from '../data/ethiopia/seasons';
+import { WORDS } from '../core/language';
+import { SCENES } from '../core/scene';
 
 const TOP: Record<number, number> = { 0: 0xc9a27a, 2: 0x8c2f39, 3: 0x7fa65a, 4: 0x6f9a4a, 5: 0xb5835a };
 const BLOCK_TOP = 0x8a6a52;
@@ -58,6 +61,7 @@ export class Explore extends Phaser.Scene {
     this.hud();
     const ev = st.week % 2 === 0 && st.flags.schemeWeek !== st.week ? nextScheme(st) : null;
     if (ev) return this.schemePanel(ev);
+    if (isFasting(st.week) && st.flags.fasting === undefined) return this.fastPanel();
     if (data?.arriving) {
       this.say(`Week 1. You landed at Bole this morning. ${st.partner.name} met you with flowers… and a handshake. A firm one.`);
     } else if (data?.note) {
@@ -90,7 +94,10 @@ export class Explore extends Phaser.Scene {
     }
     for (const h of compound.hotspots as Hotspot[]) {
       const { x, y } = isoToScreen(h.tile[0], h.tile[1]);
-      const label = text(this, ORIGIN.x + x, ORIGIN.y + y - 30, h.label, 18, COLORS.cream, { backgroundColor: '#000000aa', padding: { x: 8, y: 4 } }).setOrigin(0.5);
+      const hol = holidayThisWeek(session.state!.week);
+      const next = HOLIDAYS.find((x) => x.week > session.state!.week);
+      const name = h.kind === 'holiday' ? (hol ? `✦ ${hol.name} · ${SCENES[hol.id].actions} actions` : next ? `Next holiday: ${next.name} (wk ${next.week})` : 'No more holidays this year') : h.label;
+      const label = text(this, ORIGIN.x + x, ORIGIN.y + y - 30, name, 18, COLORS.cream, { backgroundColor: '#000000aa', padding: { x: 8, y: 4 } }).setOrigin(0.5);
       world.add(label);
     }
   }
@@ -149,6 +156,11 @@ export class Explore extends Phaser.Scene {
     saveNow();
     const spot = (compound.hotspots as Hotspot[]).find((h) => h.tile[0] === this.tile[0] && h.tile[1] === this.tile[1]);
     if (!spot) return;
+    if (spot.kind === 'holiday') {
+      const hol = holidayThisWeek(st.week);
+      if (!hol) return this.say('No holiday this week. The calendar has 13 months; one will come.');
+      spot.scene = hol.id;
+    }
     if (spot.scene) {
       const open = availability(st, spot.scene);
       if (!open.open) return this.say(open.why ?? 'Not yet.');
@@ -165,6 +177,10 @@ export class Explore extends Phaser.Scene {
     add(text(this, 28, 22, `Week ${st.week} of 52 · Addis Ababa`, 20, COLORS.cream, { fontStyle: '700' }));
     const love = meterBar(this, 28, 78, 170, '❤ Their love', COLORS.clay);
     const spirit = meterBar(this, 230, 78, 170, '✦ Your spirit', COLORS.gold);
+    if (st.coldWars.length) {
+      const who = st.coldWars.map((c) => (c.with === 'partner' ? st.partner.name : st.relatives.find((r) => r.id === c.with)?.name ?? c.with));
+      add(text(this, 28, 140, `❄ Cold war with ${who.join(', ')}. Someone has to go first.`, 16, '#a8d0ff', { backgroundColor: '#00000088', padding: { x: 8, y: 4 } }));
+    }
     add(text(this, 28, 96, `$${st.player.money.toLocaleString()} · ${st.friends.length} friend${st.friends.length === 1 ? '' : 's'} · ${st.etiquettes.length ? st.etiquettes.join(', ') : 'no etiquettes yet'}`, 15, COLORS.sand, { wordWrap: { width: 380 } }));
     love.set(st.meters.loveThem);
     spirit.set(st.meters.spirit);
@@ -174,6 +190,7 @@ export class Explore extends Phaser.Scene {
     }
     add(button(this, W - 110, H - 46, 190, 60, 'Title', () => this.scene.start('Title'), COLORS.teal));
     add(button(this, 120, H - 46, 210, 60, '🤫 Your secret', () => this.secretPanel(), 0x8c2f39));
+    add(button(this, 120, H - 116, 210, 60, `📖 Phrasebook (${st.phrasebook.length})`, () => this.phrasebookPanel(), COLORS.teal));
     add(button(this, W - 110, H - 116, 190, 60, 'Quiet week ▸', () => {
       const lines = endWeek(st);
       saveNow();
@@ -201,6 +218,44 @@ export class Explore extends Phaser.Scene {
     layer.add(button(this, W / 2, 440, 230, 66, 'Ask questions', () => choose('ask'), COLORS.teal));
     layer.add(button(this, W / 2 + 245, 440, 230, 66, 'Say no', () => choose('refuse'), 0x5b4b8a));
     layer.setScrollFactor(0, 0, true); // buttons must stay put while the map camera moves
+  }
+
+  /** Abiy Tsom: fast with the family, or don't. */
+  private fastPanel() {
+    const st = session.state!;
+    const layer = this.add.container(0, 0).setScrollFactor(0).setDepth(50);
+    const shade = this.add.rectangle(0, 0, W, H, 0x000000, 0.7).setOrigin(0).setInteractive();
+    const panel = this.add.graphics().fillStyle(0x2a201a, 1).fillRoundedRect(W / 2 - 380, 70, 760, 430, 22);
+    const title = text(this, W / 2, 96, 'Abiy Tsom, the great fast', 28, COLORS.cream, { fontStyle: '800' }).setOrigin(0.5, 0);
+    const body = text(this, W / 2, 160, `Fifty-five days without meat, dairy or eggs, ending at Fasika. ${st.partner.name}'s family keeps it strictly. Nobody says you have to. Everybody will notice.`, 22, COLORS.sand, { align: 'center', wordWrap: { width: 680 } }).setOrigin(0.5, 0);
+    layer.add([shade, panel, title, body]);
+    const choose = (fast: boolean) => {
+      st.flags.fasting = fast;
+      st.log.push({ week: st.week, kind: 'fast', text: fast ? 'Kept the great fast with the family' : 'Decided not to keep the fast', weight: 5 });
+      saveNow();
+      layer.destroy();
+      this.say(fast ? 'Shiro, lentils and a great deal of injera for the next two months. The mother approves, quietly.' : 'You\'ll eat as usual. The mother says nothing, which you will hear about later.');
+    };
+    layer.add(button(this, W / 2 - 170, 430, 300, 66, 'Fast with them', () => choose(true), COLORS.teal));
+    layer.add(button(this, W / 2 + 170, 430, 300, 66, 'Not this year', () => choose(false), 0x5b4b8a));
+    layer.setScrollFactor(0, 0, true);
+  }
+
+  private phrasebookPanel() {
+    const st = session.state!;
+    const layer = this.add.container(0, 0).setScrollFactor(0).setDepth(50);
+    const shade = this.add.rectangle(0, 0, W, H, 0x000000, 0.75).setOrigin(0).setInteractive();
+    const panel = this.add.graphics().fillStyle(0x2a201a, 1).fillRoundedRect(60, 30, W - 120, 520, 22);
+    const title = text(this, W / 2, 46, `📖 Phrasebook · ${st.phrasebook.length} of ${WORDS.length} words`, 26, COLORS.cream, { fontStyle: '800' }).setOrigin(0.5, 0);
+    layer.add([shade, panel, title]);
+    WORDS.forEach((w, i) => {
+      const known = st.phrasebook.includes(w.id);
+      const x = 100 + (i % 2) * 560, y = 100 + Math.floor(i / 2) * 58;
+      layer.add(text(this, x, y, known ? `${w.am}  ${w.roman}` : '· · ·', 22, known ? COLORS.cream : '#6b5a4a', { fontStyle: '700' }));
+      layer.add(text(this, x, y + 28, known ? w.means : 'Ask about theirs, and listen.', 15, COLORS.sand, { wordWrap: { width: 520 } }));
+    });
+    layer.add(button(this, W / 2, 500, 200, 56, 'Close', () => layer.destroy(), 0x5b4b8a));
+    layer.setScrollFactor(0, 0, true);
   }
 
   private secretPanel() {

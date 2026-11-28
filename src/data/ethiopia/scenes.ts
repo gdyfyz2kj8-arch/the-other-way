@@ -1,10 +1,11 @@
 import { SCENES, type SceneSpec, type SceneArchetype } from '../../core/scene';
 import type { CounterPool } from '../../core/counter';
 import type { Move, MoveResult } from '../../core/social';
+import type { HolidayId } from './seasons';
 
 export type CastMember = 'partner' | 'mother' | 'brother' | 'elder' | 'vendor' | 'stranger' | 'advocate';
-export type Setting = 'dinner' | 'coffee' | 'market' | 'shimagle' | 'fight' | 'wedding';
-export type SceneId = 'dinner' | 'coffee' | 'market' | 'shimagle' | 'fight' | 'wedding' | 'confrontation';
+export type Setting = 'dinner' | 'coffee' | 'market' | 'shimagle' | 'fight' | 'wedding' | 'bonfire' | 'river' | 'feast';
+export type SceneId = 'dinner' | 'coffee' | 'market' | 'shimagle' | 'fight' | 'wedding' | 'confrontation' | HolidayId;
 
 export interface SceneDef {
   id: SceneId;
@@ -25,10 +26,10 @@ export interface SceneDef {
   /** Story flag set when the scene ends, whatever happened. */
   sets?: string;
   /** What you can earn: an etiquette, a new friend, or the family's approval. */
-  reward?: { etiquette?: string; friend?: string; approval?: boolean; needHonored: number; needFamily?: number };
+  reward?: { etiquette?: string; friend?: string; approval?: boolean; needHonored: number; needFamily?: number; needFlag?: string };
 }
 
-export const ETHIOPIA_SCENES: Record<SceneId, SceneDef> = {
+const BASE_SCENES: Record<Exclude<SceneId, HolidayId>, SceneDef> = {
   dinner: {
     id: 'dinner', archetype: 'family-meal', spec: SCENES.dinner, setting: 'dinner', endLine: 'Dinner is over. The family walks you to the gate.',
     cast: ['partner', 'mother', 'elder', 'brother'],
@@ -285,6 +286,80 @@ export const ETHIOPIA_SCENES: Record<SceneId, SceneDef> = {
   },
 };
 
+// The Ethiopian year's holidays reuse the same slots (family meal, hospitality
+// ritual, faith day) with their own meaning, cast and challenges.
+const HOLIDAY_SCENES: Record<HolidayId, SceneDef> = {
+  enkutatash: {
+    id: 'enkutatash', archetype: 'hospitality-ritual', spec: SCENES.enkutatash, setting: 'bonfire', sets: 'holiday:enkutatash',
+    endLine: 'The singing moves on to the next house. Happy new year, all seven years behind.',
+    cast: ['partner', 'mother', 'brother'],
+    intro: 'Enkutatash, the New Year. Yellow adey abeba daisies everywhere. Girls go door to door singing "Abebayehosh," and every house is expected to give them something.',
+    pool: {
+      family: false,
+      challenges: [
+        { by: 'mother', id: 'abebayehosh', text: 'The neighborhood girls are at the gate singing "Abebayehosh." The mother looks at you: the guest gives the gift this year.', expects: ['compliment', 'defer', 'amharic'], bonus: { standing: { mother: 7 }, spirit: 2 }, penalty: { standing: { mother: -5 } }, goodText: 'You give them some birr and clap along, badly. They sing an extra verse just for you.', badText: 'You hide behind the door. The girls sing a very pointed verse about stingy houses.' },
+        { by: 'brother', id: 'year-2019', text: 'The brother explains that it is now the year 2019 here. "So you are younger in Ethiopia. Congratulations."', expects: ['joke', 'ask-theirs'], bonus: { standing: { brother: 6 } }, penalty: { standing: { brother: -3 } }, goodText: 'You ask what he did with his extra seven years. He has a very long answer.', badText: 'You start explaining the Gregorian calendar. He was making a joke.' },
+      ],
+      ambient: [{ by: 'partner', text: 'tucks a yellow daisy behind your ear when no one is looking.', deltas: { loveYou: 2 } }],
+    },
+    hidden: ['show-off', 'hold-hands'],
+  },
+  meskel: {
+    id: 'meskel', archetype: 'faith-day', spec: SCENES.meskel, setting: 'bonfire', sets: 'holiday:meskel',
+    endLine: 'The demera burns down to embers. Everyone goes home smelling of smoke.',
+    cast: ['partner', 'mother', 'elder', 'brother'],
+    intro: 'Meskel. At dusk the neighborhood lights the demera, a tall bonfire topped with a cross. The direction it falls is said to tell the year ahead.',
+    pool: {
+      challenges: [
+        { by: 'elder', id: 'ash-cross', text: 'When the fire burns down, the grandfather marks a cross of ash on his forehead, and then looks at yours.', expects: ['defer', 'ask-theirs'], bonus: { standing: { elder: 8 }, spirit: 1 }, penalty: { standing: { elder: -6 } }, goodText: 'You lean in and let him mark you. He nods once. You belong to the evening now.', badText: 'You step back, smiling politely. He marks the brother instead, without a word.' },
+        { by: 'brother', id: 'demera-falls', text: 'The demera falls toward your side of the crowd. The brother announces that this means a very expensive year for you.', expects: ['joke', 'amharic'], bonus: { standing: { brother: 6 } }, penalty: { playerPride: 3 }, goodText: 'You say you\'ll send him the bill. Even the grandfather laughs.', badText: 'You look genuinely worried. He keeps it going all night.' },
+      ],
+    },
+    hidden: ['hold-hands', 'show-off'],
+  },
+  genna: {
+    id: 'genna', archetype: 'family-meal', spec: SCENES.genna, setting: 'feast', sets: 'holiday:genna',
+    endLine: 'The genna game ends in a dispute nobody will win. Merry Christmas, again.',
+    cast: ['partner', 'mother', 'elder', 'brother'],
+    intro: 'Genna, Ethiopian Christmas, on January 7. The family has fasted for 43 days and went to church at dawn. Now: the feast. After that, the men play genna in the yard with curved sticks.',
+    pool: {
+      challenges: [
+        { by: 'brother', id: 'genna-game', text: 'The brother hands you a curved stick. "Genna. You play. Everyone plays." It looks a lot like hockey played by people who hate each other.', expects: ['joke', 'defer', 'ask-theirs'], bonus: { standing: { brother: 7, elder: 3 }, playerPride: -2 }, penalty: { standing: { brother: -4 } }, goodText: 'You are terrible and enthusiastic. You score once, possibly for the other side. Cheering.', badText: 'You watch from the steps. The brother tells everyone that Americans are scared of sticks.' },
+        { by: 'mother', id: 'christmas-twice', text: '"In America you already had Christmas, two weeks ago? So this is your second one. Which is better?" Everyone waits.', expects: ['compliment', 'share-true', 'amharic'], bonus: { standing: { mother: 7 }, loveThem: 2 }, penalty: { standing: { mother: -6 } }, goodText: 'You say this one, because you fasted for it and they didn\'t let you skip anything. She is delighted.', badText: 'You say both are nice. A diplomatic answer. She hears it as "ours".' },
+      ],
+    },
+  },
+  timkat: {
+    id: 'timkat', archetype: 'faith-day', spec: SCENES.timkat, setting: 'river', sets: 'holiday:timkat',
+    endLine: 'You walk home soaked to the skin, blessed, and oddly happy.',
+    cast: ['partner', 'elder', 'stranger'],
+    intro: 'Timkat, Epiphany. Overnight the tabots were carried to the water in procession. At dawn the priest blesses the pool, and then the crowd gets splashed, enthusiastically.',
+    pool: {
+      family: false,
+      challenges: [
+        { by: 'elder', id: 'blessing-water', text: 'The priest flings holy water over the crowd. People push forward to be splashed. The grandfather pulls you with him.', expects: ['defer', 'joke', 'ask-theirs'], bonus: { standing: { elder: 8 }, spirit: 3 }, penalty: { standing: { elder: -5 } }, goodText: 'You get absolutely drenched. The grandfather says it is the best blessing in years.', badText: 'You hang back to keep your phone dry. He sees.' },
+        { by: 'stranger', id: 'procession', text: 'A young person in the procession asks you where you are from, and whether you understand what the tabot is.', expects: ['ask-theirs', 'amharic'], bonus: { standing: { stranger: 12 }, language: 3 }, penalty: {}, goodText: 'You ask them to explain. They walk the whole way back with you, explaining.', badText: 'You nod as if you know. They move on.' },
+      ],
+    },
+    hidden: ['inside-joke', 'show-off'],
+    reward: { etiquette: 'Church', needHonored: 2 },
+  },
+  fasika: {
+    id: 'fasika', archetype: 'family-meal', spec: SCENES.fasika, setting: 'feast', sets: 'holiday:fasika',
+    endLine: 'It is 4 a.m., and you are full of doro wat. Christ is risen. Everyone is asleep at the table.',
+    cast: ['partner', 'mother', 'elder', 'brother'],
+    intro: 'Fasika, Easter. After 55 days of fasting, the family breaks the fast together at 3 a.m. after the vigil, with doro wat that has been cooking since yesterday.',
+    pool: {
+      challenges: [
+        { by: 'mother', id: 'first-bite', text: 'The mother serves the first bite of doro wat after fifty-five days. She is watching to see who fasted honestly.', expects: ['share-true', 'compliment', 'amharic'], bonus: { standing: { mother: 8 }, loveThem: 3 }, penalty: { standing: { mother: -6 } }, goodText: 'You tell her the truth about your fast, every slip included. She laughs and serves you the egg.', badText: 'You say you never slipped once. Nobody believes you, least of all you.' },
+        { by: 'elder', id: 'christos-tenesa', text: 'The grandfather says "Christos tenesa," Christ is risen, and waits for your reply.', expects: ['defer', 'amharic', 'ask-theirs'], bonus: { standing: { elder: 7 } }, penalty: { standing: { elder: -3 } }, goodText: 'Your partner whispers the reply, "Be\'abiy hayl," and you repeat it. He raises his cup to you.', badText: 'You say "you too!" He accepts it, with visible effort.' },
+      ],
+    },
+    reward: { etiquette: 'Fasting', needHonored: 1, needFlag: 'fasted' },
+  },
+};
+export const ETHIOPIA_SCENES: Record<SceneId, SceneDef> = { ...BASE_SCENES, ...HOLIDAY_SCENES };
+
 /** A move that is out of turn in this scene: an automatic offense, or null. */
 export function forbiddenMove(def: SceneDef, move: Move, target: string): MoveResult | null {
   const f = def.forbidden;
@@ -294,9 +369,10 @@ export function forbiddenMove(def: SceneDef, move: Move, target: string): MoveRe
 }
 
 /** Did the scene earn its reward? familyAvg = average standing with the family. */
-export function earnedReward(def: SceneDef, honored: number, already: { etiquettes: string[]; friends: number }, familyAvg = 50): { etiquette?: string; friend?: string; approval?: boolean } {
+export function earnedReward(def: SceneDef, honored: number, already: { etiquettes: string[]; friends: number; flags?: Record<string, unknown> }, familyAvg = 50): { etiquette?: string; friend?: string; approval?: boolean } {
   const r = def.reward;
   if (!r || honored < r.needHonored) return {};
+  if (r.needFlag && !already.flags?.[r.needFlag]) return {};
   if (r.needFamily && familyAvg < r.needFamily) return {};
   if (r.approval) return { approval: true };
   if (r.etiquette && !already.etiquettes.includes(r.etiquette)) return { etiquette: r.etiquette };

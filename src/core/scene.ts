@@ -31,6 +31,11 @@ export const SCENES = {
   bigFight: { id: 'bigFight', title: 'The big fight', actions: 9, stakes: 'tense', isPublic: false },
   wedding: { id: 'wedding', title: 'The wedding', actions: 10, stakes: 'high', isPublic: true },
   confrontation: { id: 'confrontation', title: 'The confrontation', actions: 10, stakes: 'high', isPublic: false },
+  enkutatash: { id: 'enkutatash', title: 'Enkutatash, the New Year', actions: 7, stakes: 'everyday', isPublic: true },
+  meskel: { id: 'meskel', title: 'Meskel bonfire', actions: 8, stakes: 'tense', isPublic: true },
+  genna: { id: 'genna', title: 'Genna, Ethiopian Christmas', actions: 8, stakes: 'tense', isPublic: true },
+  timkat: { id: 'timkat', title: 'Timkat at the water', actions: 7, stakes: 'everyday', isPublic: true },
+  fasika: { id: 'fasika', title: 'Fasika: breaking the fast', actions: 8, stakes: 'tense', isPublic: true },
 } satisfies Record<string, SceneSpec>;
 
 /** Multiplier for every meter change in a scene. */

@@ -49,6 +49,44 @@ function forKind(m: LogEntry, c: Ctx, r: Rng): TellAllLine[] {
     'value-broken': [
       () => [{ speaker: 'HOST', text: `${w}: ${m.text}. Was that really you?` }, { speaker: 'YOU', text: 'No. It wasn\'t.' }],
     ],
+    confessional: [
+      () => {
+        const [kind, moment, line] = m.text.split('|');
+        const react: Record<string, TellAllLine[]> = {
+          honest: [{ speaker: 'PARTNER', text: v(r, 'I didn\'t know you felt that way. Why didn\'t you just tell ME?', 'That\'s the one that made me cry, at home, watching it.') }, { speaker: 'AUDIENCE', text: '(awws)' }],
+          spin: [{ speaker: 'FAMILY', text: v(r, 'A strategy. We still call you "the strategist."', 'Nobody believed that. Not even the camera guy.') }, { speaker: 'AUDIENCE', text: '(laughter)' }],
+          roast: [{ speaker: 'PARTNER', text: v(r, 'Wow. Okay. On NATIONAL television.', 'My mother watched that. My MOTHER.') }, { speaker: 'AUDIENCE', text: '(oohs)' }],
+        };
+        return [{ speaker: 'HOST', text: `Let's play your confessional from week ${m.week}, about "${moment}".` }, { speaker: 'YOU', text: `(on tape) "${line}"` }, ...(react[kind] ?? [])];
+      },
+    ],
+    'cold-war': [
+      () => [{ speaker: 'HOST', text: `${w}: ${m.text.toLowerCase()}. How long did it last?` }, { speaker: 'YOU', text: v(r, 'Not long. Three weeks. Maybe four.', 'I don\'t want to talk about it.') }, { speaker: 'FAMILY', text: 'We had to pass messages through the cousin. For weeks.' }, { speaker: 'AUDIENCE', text: '(laughter)' }],
+    ],
+    'cold-war-ended': [
+      () => [{ speaker: 'HOST', text: `${w}: ${m.text.toLowerCase()}.` }, { speaker: 'PARTNER', text: /first/.test(m.text) ? 'You went first. I noticed. I always notice.' : 'Nobody apologized. We just started talking again. That\'s a family tradition.' }],
+    ],
+    rivalry: [
+      () => [{ speaker: 'HOST', text: `${w}. ${m.text}. Is that true, ${c.mom}?` }, { speaker: 'FAMILY', text: v(r, 'I keep a list. You are on it.', 'Some of us noticed who got the first cup.') }, { speaker: 'AUDIENCE', text: '(oohs)' }],
+    ],
+    sabotage: [
+      () => [{ speaker: 'HOST', text: `${w}. ${c.bro}, you set ${c.you} up. On purpose?` }, { speaker: 'FAMILY', text: `(${c.bro}) Every time. It was the best entertainment of my year.` }, { speaker: 'YOU', text: 'I KNEW it.' }],
+    ],
+    'mistranslation-caught': [
+      () => [{ speaker: 'HOST', text: `${w}. A friend translated something for you. ${c.them}, you told ${c.you} the family said something else.` }, { speaker: 'HOST', text: `${m.text}.` }, { speaker: 'PARTNER', text: 'I was… protecting you. From the details.' }, { speaker: 'AUDIENCE', text: '(gasps)' }],
+    ],
+    'word-blunder': [
+      () => [{ speaker: 'HOST', text: `${w}. Your Amharic. Let's hear it: ${m.text}` }, { speaker: 'FAMILY', text: v(r, 'We tell this story at every holiday now.', 'Grandfather has asked us to play the tape at his funeral.') }, { speaker: 'AUDIENCE', text: '(howling)' }],
+    ],
+    'tellall-bombshell': [
+      () => [{ speaker: 'HOST', text: `${c.you}, before the verdict, our producers found something. ${m.text.replace('The host reveals ', 'We know about ').replace(' on live TV', '')}.` }, { speaker: 'PARTNER', text: 'WHAT?' }, { speaker: 'AUDIENCE', text: '(screaming)' }],
+    ],
+    'accusation-failed': [
+      () => [{ speaker: 'HOST', text: `${w}: ${m.text}` }, { speaker: 'YOU', text: 'I knew something was wrong. I just couldn\'t prove it.' }],
+    ],
+    holiday: [
+      () => [{ speaker: 'HOST', text: `${w}: ${m.text}.` }, { speaker: 'FAMILY', text: v(r, 'The first holiday with a ferenji. We will not forget it.', 'You were soaked. You were happy. We have photos.') }],
+    ],
     lecturing: [
       () => [{ speaker: 'HOST', text: `${w}. ${m.text}` }, { speaker: 'FAMILY', text: `We know about Thanksgiving now. All of it.` }, { speaker: 'AUDIENCE', text: '(laughter)' }],
     ],

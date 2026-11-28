@@ -1,3 +1,4 @@
+import { rivalsFor } from './family';
 import type { GameState } from './state';
 import { newSecret } from './secrets';
 
@@ -35,6 +36,11 @@ export function load(storage: Storage | undefined = defaultStorage()): GameState
     data.secret ??= newSecret(data.player.seed);
     data.suspicionOfYou ??= 0;
     data.flags ??= {};
+    data.rivals ??= rivalsFor(data.seed);
+    data.coldWars ??= [];
+    data.confessionals ??= [];
+    data.phrasebook ??= ['selam'];
+    data.mistranslations ??= [];
     data.player.region ??= 'any';
     data.partner.region ??= 'east-africa';
     for (const r of data.relatives ?? []) r.region ??= 'east-africa';

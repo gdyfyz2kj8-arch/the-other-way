@@ -9,12 +9,16 @@ import { ETHIOPIA_SCENES, type SceneDef } from './ethiopia/scenes';
 export interface CountryPack {
   country: string;
   scenes: Partial<Record<SceneArchetype, SceneDef>>;
+  /** The country's calendar: holidays that reuse the same slots with their own meaning. */
+  holidays: SceneDef[];
 }
+const isHoliday = (d: SceneDef) => !!d.sets?.startsWith('holiday:');
 
 export const PACKS: Record<string, CountryPack> = {
   ethiopia: {
     country: 'ethiopia',
-    scenes: Object.fromEntries(Object.values(ETHIOPIA_SCENES).map((d) => [d.archetype, d])),
+    scenes: Object.fromEntries(Object.values(ETHIOPIA_SCENES).filter((d) => !isHoliday(d)).map((d) => [d.archetype, d])),
+    holidays: Object.values(ETHIOPIA_SCENES).filter(isHoliday),
   },
   // japan: { country: 'japan', scenes: { 'hospitality-ritual': teaCeremony, ... } }  (2027 patch)
 };

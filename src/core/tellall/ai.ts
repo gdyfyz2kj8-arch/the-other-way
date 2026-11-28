@@ -17,7 +17,11 @@ export function runLogFor(st: GameState, ending: Ending): RunLog {
     ending: `${ENDINGS[ending].title} (${ENDINGS[ending].tone})`,
     partnerMotive: motive,
     bombshell: `The brother knew the whole time. ${st.player.name}'s own secret: ${SECRETS[st.secret.id].label}${st.secret.revealed ? ' (already out)' : ' (never told)'}.`,
-    moments: st.log.filter((e) => e.kind !== 'counter' && e.kind !== 'move'),
+    moments: st.log.filter((e) => e.kind !== 'counter' && e.kind !== 'move').map((e) => {
+      if (e.kind !== 'confessional') return e;
+      const [kind, moment, line] = e.text.split('|');
+      return { ...e, text: `Confessional to camera (${kind}) about "${moment}": "${line}". Play it back to the partner.` };
+    }),
   };
 }
 

@@ -14,6 +14,8 @@ import { makeRng, type Rng } from '../src/core/rng';
 import type { Move } from '../src/core/social';
 import type { ConflictStyle } from '../src/core/conflict';
 import { BALANCE } from '../src/core/balance';
+import { HOLIDAYS, isFasting } from '../src/data/ethiopia/seasons';
+import type { ConfessionKind } from '../src/core/confessional';
 
 export type Policy = 'spammer' | 'thoughtful' | 'random' | 'casual';
 
@@ -45,6 +47,9 @@ function choose(p: Policy, run: SceneRun, r: Rng): Pick {
     for (const move of ['ask-theirs', 'compliment', 'defer'] as Move[]) if (id !== 'partner') options.push({ move, target: id });
   }
   if (ids.includes('partner')) for (const move of ['share-true', 'ask-theirs', 'joke', 'compliment', 'inside-joke'] as Move[]) options.push({ move, target: 'partner' });
+  if (run.st.phrasebook.length > 1) options.push({ move: 'amharic', target: r.pick(ids) });
+  // A cold war: go first.
+  for (const id of ids) if (run.st.coldWars.some((c) => c.with === id)) return { move: 'share-true', target: id };
   const fresh = options.filter((o) => moves.includes(o.move) && !(run.ctx.used[`${o.move}:${o.target}`] >= 1));
   return r.pick(fresh.length ? fresh : options.filter((o) => moves.includes(o.move)));
 }
@@ -61,13 +66,14 @@ function schemeChoice(p: Policy, r: Rng): SchemeChoice {
   return 'ask';
 }
 
-const STORY: SceneId[] = ['confrontation', 'wedding', 'fight', 'shimagle'];
+const STORY: SceneId[] = ['confrontation', 'wedding', 'fight', 'shimagle', ...HOLIDAYS.map((h) => h.id)];
 const DAILY: SceneId[] = ['dinner', 'coffee', 'market'];
 
 export interface RunResult {
   ending: Ending; motive: string; policy: Policy;
   love: Record<number, number>; // average love at checkpoint weeks
   maxedWeek: number | null; // first week both loves hit 95+
+  coldWars: number; words: number; holidays: number; fasted: boolean; caughtTranslations: number; confessionals: number;
   approvedWeek: number | null; marriedWeek: number | null;
   spirit: number; drained: number; family: number; weeks: number;
 }
@@ -76,7 +82,7 @@ export function simulate(seed: number, p: Policy): RunResult {
   const r = makeRng(seed * 13 + 7);
   const player = generateCharacter(seed, r.next() < 0.5 ? 'f' : 'm', 'usa');
   const st: GameState = newGame(seed, player);
-  const res: RunResult = { ending: 'flight-home', motive: st.partner.motive, policy: p, love: {}, maxedWeek: null, approvedWeek: null, marriedWeek: null, spirit: 0, drained: 0, family: 0, weeks: 0 };
+  const res: RunResult = { ending: 'flight-home', motive: st.partner.motive, policy: p, love: {}, maxedWeek: null, approvedWeek: null, marriedWeek: null, spirit: 0, drained: 0, family: 0, weeks: 0, coldWars: 0, words: 0, holidays: 0, fasted: false, caughtTranslations: 0, confessionals: 0 };
   let daily = 0;
   while (st.week <= 52 && st.meters.spirit > 0 && !st.flags.exposed) {
     const love = (st.meters.loveYou + st.meters.loveThem) / 2;
@@ -88,6 +94,7 @@ export function simulate(seed: number, p: Policy): RunResult {
       const ev = nextScheme(st);
       if (ev) applySchemeChoice(st, ev, schemeChoice(p, r));
     }
+    if (isFasting(st.week) && st.flags.fasting === undefined) st.flags.fasting = p === 'thoughtful' || (p === 'casual' && r.next() < 0.5) || (p === 'random' && r.next() < 0.5);
     // One scene a week; the random player sometimes takes a quiet week.
     if (p === 'random' && r.next() < 0.15) { endWeek(st); continue; }
     let id = STORY.find((s) => availability(st, s).open && (s !== 'confrontation' || p !== 'spammer'));
@@ -104,6 +111,10 @@ export function simulate(seed: number, p: Policy): RunResult {
     }
     const wasApproved = !!st.flags.approved, wasMarried = !!st.flags.married;
     run.finish();
+    if (run.moment) {
+      const kinds: ConfessionKind[] = ['honest', 'spin', 'roast'];
+      run.confess(p === 'thoughtful' ? 'honest' : p === 'spammer' ? 'roast' : r.pick(kinds));
+    }
     if (!wasApproved && st.flags.approved) res.approvedWeek = st.week - 1;
     if (!wasMarried && st.flags.married) res.marriedWeek = st.week - 1;
   }
@@ -114,6 +125,12 @@ export function simulate(seed: number, p: Policy): RunResult {
   const fam = Object.values(st.standing);
   res.family = fam.reduce((a, b) => a + b, 0) / fam.length;
   res.weeks = st.week - 1;
+  res.coldWars = st.log.filter((e) => e.kind === 'cold-war').length;
+  res.words = st.phrasebook.length;
+  res.holidays = st.log.filter((e) => e.kind === 'holiday').length;
+  res.fasted = !!st.flags.fasted;
+  res.caughtTranslations = st.mistranslations.filter((m) => m.caught).length;
+  res.confessionals = st.confessionals.length;
   if (!res.love[52]) res.love[52] = (st.meters.loveYou + st.meters.loveThem) / 2;
   return res;
 }
@@ -135,6 +152,7 @@ export function report(runs = 600) {
     lines.push(`both loves 95+ at some point: ${pct(rs.filter((x) => x.maxedWeek !== null).length, runs)} (median week ${med(rs.map((x) => x.maxedWeek ?? NaN).filter((x) => !isNaN(x)))})`);
     lines.push(`approved ${pct(rs.filter((x) => x.approvedWeek).length, runs)} (median wk ${med(rs.map((x) => x.approvedWeek ?? NaN).filter((x) => !isNaN(x)))}) · married ${pct(rs.filter((x) => x.marriedWeek).length, runs)} (median wk ${med(rs.map((x) => x.marriedWeek ?? NaN).filter((x) => !isNaN(x)))})`);
     lines.push(`spirit end avg ${avg(rs.map((x) => x.spirit))} · family avg ${avg(rs.map((x) => x.family))} · schemers drained avg $${avg(schemers.map((x) => x.drained)).toLocaleString()}`);
+    lines.push(`per run: cold wars ${(rs.reduce((a, x) => a + x.coldWars, 0) / runs).toFixed(1)} · words ${(rs.reduce((a, x) => a + x.words, 0) / runs).toFixed(1)} · holidays ${(rs.reduce((a, x) => a + x.holidays, 0) / runs).toFixed(1)} · confessionals ${(rs.reduce((a, x) => a + x.confessionals, 0) / runs).toFixed(1)} · fasted ${pct(rs.filter((x) => x.fasted).length, runs)} · translations caught ${(rs.reduce((a, x) => a + x.caughtTranslations, 0) / runs).toFixed(1)}`);
     lines.push(`sincere partner → ${endings(sincere)}`);
     lines.push(`scheming partner → ${endings(schemers)}`);
   }

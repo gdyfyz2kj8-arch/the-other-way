@@ -1,3 +1,4 @@
+import { rivalsFor } from './family';
 import { BALANCE } from './balance';
 import { makeRng } from './rng';
 import { generateCharacter, generatePartner, type Character, type Gender, type Partner } from './characters';
@@ -48,6 +49,16 @@ export interface GameState {
   /** Story progress: approved (the elders said yes), fights (count), married… */
   flags: Record<string, boolean | number | string>;
   log: LogEntry[];
+  /** Two relatives who compete for your attention: warming to one cools the other. */
+  rivals: [string, string];
+  /** Proud people not speaking to you (or you to them). */
+  coldWars: { with: string; weeksLeft: number; since: number }[];
+  /** Talking-head interviews; they air every few weeks and get played back at the Tell-All. */
+  confessionals: { week: number; moment: string; kind: 'honest' | 'spin' | 'roast'; line: string; aired: boolean }[];
+  /** Amharic words you know (ids from language.ts). */
+  phrasebook: string[];
+  /** Things the partner translated… creatively. A friend may catch them. */
+  mistranslations: { week: number; said: string; told: string; caught: boolean }[];
   pos: { map: string; tile: [number, number] };
 }
 
@@ -83,6 +94,11 @@ export function newGame(seed: number, player: Character, partnerGender: Gender =
     suspicionOfYou: 0,
     flags: {},
     log: [],
+    rivals: rivalsFor(seed),
+    coldWars: [],
+    confessionals: [],
+    phrasebook: ['selam'],
+    mistranslations: [],
     pos: { map: 'compound', tile: [2, 8] },
   };
 }

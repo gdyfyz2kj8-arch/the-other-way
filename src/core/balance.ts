@@ -26,8 +26,8 @@ export const BALANCE = {
   deferMiss: 0.2,
   askMiss: 0.12,
   /** True Love asks for more than surviving: */
-  trueLoveLove: 65,
-  trueLoveFamily: 50,
+  trueLoveLove: 62,
+  trueLoveFamily: 45,
   /** Suspicion cools a little each week; schemers have a cover story this often. */
   suspicionCool: 1,
   coverStory: 0.5,
@@ -38,7 +38,7 @@ export const BALANCE = {
 
 /** Chance an accusation sticks to a partner who really is scheming. */
 export function proofChance(suspicion: number): number {
-  return Math.max(0.1, Math.min(0.95, (suspicion - BALANCE.proofFrom) / BALANCE.proofSpan));
+  return Math.max(0.1, Math.min(1, (suspicion - BALANCE.proofFrom) / BALANCE.proofSpan)); // 80+ is overwhelming
 }
 
 /** Share of a gain in family standing that sticks. */

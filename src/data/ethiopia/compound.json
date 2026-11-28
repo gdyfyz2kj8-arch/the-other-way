@@ -7,7 +7,8 @@
     "2": "house door (family dinner)",
     "3": "coffee ceremony spot",
     "4": "grass",
-    "5": "gate to the street"
+    "5": "gate to the street",
+    "h": "holiday gathering spot (changes with the calendar)"
   },
   "grid": [
     [
@@ -232,6 +233,14 @@
       "kind": "scene",
       "label": "Have it out \u00b7 10 actions",
       "scene": "confrontation"
+    },
+    {
+      "tile": [
+        9,
+        7
+      ],
+      "kind": "holiday",
+      "label": "Holiday"
     }
   ]
 }

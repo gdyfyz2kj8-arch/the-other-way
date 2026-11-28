@@ -7,6 +7,8 @@ import { CONFLICT_STYLES, type ConflictStyle } from '../core/conflict';
 import { FIGHT_TOPICS } from '../core/calendar';
 import { stageFor, canPreview, STAGES } from '../core/competence';
 import { SceneRun, ALL_MOVES, NO_TARGET } from '../core/sceneRun';
+import { rivalryReason } from '../core/family';
+import type { ConfessionKind } from '../core/confessional';
 
 const ROLE_LABEL: Record<string, string> = { partner: 'your partner', elder: 'grandfather', mother: 'mother', brother: 'brother', vendor: 'scarf vendor', stranger: 'a stranger', advocate: 'your stand-in elder' };
 
@@ -20,6 +22,8 @@ export class Social extends Phaser.Scene {
   private apText!: Phaser.GameObjects.Text;
   private seatBars = new Map<string, Phaser.GameObjects.Graphics>();
   private moveButtons: ReturnType<typeof button>[] = [];
+  moveIds: Move[] = [];
+  backButton: ReturnType<typeof button> | null = null;
   private busy = false;
   private finaleButtons: Phaser.GameObjects.Container[] = [];
 
@@ -32,7 +36,7 @@ export class Social extends Phaser.Scene {
     if (!st) return this.scene.start('Title');
     this.def = ETHIOPIA_SCENES[data?.sceneId ?? 'dinner'];
     this.cameras.main.fadeIn(300);
-    Object.assign(this, { pending: null, moveButtons: [], busy: false, finaleButtons: [] });
+    Object.assign(this, { pending: null, moveButtons: [], moveIds: [], busy: false, finaleButtons: [], backButton: null, confessionalButtons: [] });
     this.seatBars = new Map();
     this.run = new SceneRun(st, this.def);
     this.drawSetting();
@@ -57,14 +61,21 @@ export class Social extends Phaser.Scene {
     this.counterText = text(this, W / 2, 342, '', 18, '#f2d7a0', { align: 'center', wordWrap: { width: W - 160 }, fontStyle: 'italic' }).setOrigin(0.5, 0.5);
 
     const moves = ALL_MOVES.filter((m) => !this.def.hidden?.includes(m));
-    const perRow = 6, bw = 198, bh = 62, gap = 10, left = (W - (bw * perRow + gap * (perRow - 1))) / 2;
+    const perRow = 7, bw = 170, bh = 62, gap = 10, left = (W - (bw * perRow + gap * (perRow - 1))) / 2;
     moves.forEach((m, i) => {
       const bx = left + bw / 2 + (i % perRow) * (bw + gap);
       const by = H - 2 * (bh + gap) + bh / 2 + Math.floor(i / perRow) * (bh + gap) - 4;
       this.moveButtons.push(button(this, bx, by, bw, bh, MOVE_LABELS[m], () => this.pick(m), i % 2 ? COLORS.teal : COLORS.clay));
+      this.moveIds.push(m);
     });
     const topic = this.run.topic;
-    this.log(topic ? `${FIGHT_TOPICS[topic].title}. ${FIGHT_TOPICS[topic].setup(st.partner.name)} The last of your ${this.def.spec.actions} actions decides how it ends.` : this.def.intro);
+    let intro = topic ? `${FIGHT_TOPICS[topic].title}. ${FIGHT_TOPICS[topic].setup(st.partner.name)} The last of your ${this.def.spec.actions} actions decides how it ends.` : this.def.intro;
+    if (this.def.id === 'dinner' && !st.flags.rivalTold) {
+      st.flags.rivalTold = true;
+      intro += `\nFamily politics: ${rivalryReason(st)}`;
+    }
+    if (this.run.coldOpen.length) intro += `\n❄ Cold war: ${this.run.coldOpen.join(' and ')} won't speak to you. You start an action down. Someone has to go first.`;
+    this.log(intro);
     this.refreshAp();
   }
 
@@ -89,6 +100,23 @@ export class Social extends Phaser.Scene {
       g.fillStyle(0x5a3d2b, 1).fillRect(0, 230, W, 360); // the hall's wooden floor
       for (let i = 0; i < 14; i++) g.fillStyle([0x078930, 0xfcdd09, 0xda121a][i % 3], 1).fillTriangle(i * 95, 0, i * 95 + 95, 0, i * 95 + 47, 34); // bunting
       g.fillStyle(0xf2a541, 0.25).fillEllipse(W / 2, 236, 900, 40);
+    } else if (this.def.setting === 'bonfire') {
+      g.fillStyle(0x141a2e, 1).fillRect(0, 0, W, 240); // dusk
+      g.fillStyle(0x3a2a1c, 1).fillRect(0, 240, W, 350);
+      g.fillStyle(0xf2a541, 0.9).fillTriangle(W / 2 - 70, 250, W / 2 + 70, 250, W / 2, 120); // the demera
+      g.fillStyle(0xe5484d, 0.8).fillTriangle(W / 2 - 40, 250, W / 2 + 40, 250, W / 2, 160);
+      g.fillStyle(0xf3e6cf, 1).fillRect(W / 2 - 3, 96, 6, 34).fillRect(W / 2 - 14, 104, 28, 6); // the cross on top
+      for (let i = 0; i < 9; i++) g.fillStyle(0xfcdd09, 1).fillCircle(90 + i * 135, 236, 7); // meskel daisies along the ground line
+    } else if (this.def.setting === 'river') {
+      g.fillStyle(0xbfd8e8, 1).fillRect(0, 0, W, 240); // dawn
+      g.fillStyle(0x2e6f74, 1).fillRect(0, 230, W, 360);
+      for (let i = 0; i < 12; i++) g.fillStyle(0xf3e6cf, 0.5).fillEllipse(60 + i * 110, 300 + (i % 3) * 30, 70, 10); // ripples
+      for (let i = 0; i < 6; i++) g.fillStyle([0xda121a, 0xfcdd09, 0x078930][i % 3], 1).fillRect(100 + i * 200, 150, 40, 60); // processional umbrellas
+    } else if (this.def.setting === 'feast') {
+      g.fillStyle(0x5a3d2b, 1).fillRect(0, 230, W, 360);
+      g.fillStyle(0x6b4a2f, 1).fillEllipse(W / 2, 195, 700, 160);
+      g.fillStyle(0xd9c3a0, 1).fillEllipse(W / 2, 190, 360, 70);
+      text(this, W / 2, 190, 'doro wat · kitfo · tej · dabo', 17, '#5a3a22').setOrigin(0.5);
     } else if (this.def.setting === 'fight') {
       g.fillStyle(0x10141f, 1).fillRect(0, 0, W, H); // late at night
       g.fillStyle(0x2d3e50, 1).fillRect(80, 120, 180, 120); // a window
@@ -131,8 +159,11 @@ export class Social extends Phaser.Scene {
     this.pending = m;
     const st = session.state!;
     const t = this.run.nextTopic;
+    const w = this.run.nextWord;
     const hint = m === 'joke' && canPreview(stageFor(st.meters.language))
-      ? `  (It'll be about ${t}${this.ctx.taboos.includes(t) ? ', which is risky here' : ''}.)` : '';
+      ? `  (It'll be about ${t}${this.ctx.taboos.includes(t) ? ', which is risky here' : ''}.)`
+      : m === 'amharic' && w ? (canPreview(stageFor(st.meters.language)) ? `  (You'll try ${w.am}, ${w.roman}: "${w.means}.")` : `  (Something comes to mind: ${w.am}…)`) : '';
+    if (m === 'amharic' && !w) return this.log('You don\'t know any Amharic yet. Ask about theirs, and listen.');
     this.log(`${MOVE_LABELS[m]}: who at?${hint}`);
   }
 
@@ -219,11 +250,40 @@ export class Social extends Phaser.Scene {
     this.moveButtons.forEach((b) => b.setVisible(false));
     this.log(`${this.def.endLine}\nTheir love: ${Math.round(st.meters.loveThem)} · Your spirit: ${Math.round(st.meters.spirit)} · $${st.player.money.toLocaleString()}`);
     this.counterText.setText([this.run.fightOutcome, ...news, ...week].filter(Boolean).join('\n'));
-    button(this, W / 2, 430, 320, 60, 'Back to the compound', () => {
+    const back = () => (this.backButton = button(this, W / 2, 430, 320, 60, 'Back to the compound', () => {
       st.pos.tile = [5, 8];
       saveNow();
       this.scene.start('Explore');
-    }, 0x5b4b8a);
+    }, 0x5b4b8a));
+    const choices = this.run.confessionalChoices();
+    if (!choices.length) return back();
+    this.time.delayedCall(1800, () => this.confessionalBooth(choices, back));
+  }
+
+  /** The talking head: alone with the camera, after a big night. */
+  confessionalButtons: ReturnType<typeof button>[] = [];
+  private confessionalBooth(choices: ReturnType<SceneRun['confessionalChoices']>, back: () => void) {
+    const st = session.state!;
+    const layer = this.add.container(0, 0).setDepth(40);
+    const shade = this.add.rectangle(0, 0, W, H, 0x000000, 0.82).setOrigin(0).setInteractive();
+    const rec = text(this, 40, 30, '● REC  CONFESSIONAL', 22, '#e5484d', { fontStyle: '800' });
+    const about = text(this, W / 2, 110, `About tonight: ${this.run.moment!.text}`, 22, COLORS.cream, { align: 'center', wordWrap: { width: W - 200 } }).setOrigin(0.5, 0);
+    const ask = text(this, W / 2, 190, 'The producer leans in. "So. How do you feel about what happened?"', 20, COLORS.sand, { fontStyle: 'italic', align: 'center', wordWrap: { width: W - 200 } }).setOrigin(0.5, 0);
+    layer.add([shade, rec, about, ask]);
+    const bw = 380, gap = 18, left = (W - (bw * 3 + gap * 2)) / 2;
+    this.confessionalButtons = choices.map((c, i) => {
+      const x = left + bw / 2 + i * (bw + gap);
+      const b = button(this, x, 330, bw, 70, c.label, () => {
+        const line = this.run.confess(c.kind as ConfessionKind);
+        saveNow();
+        layer.destroy();
+        this.counterText.setText(`On camera: "${line}"\nIt airs in a few weeks. ${st.partner.name} will see it.`);
+        back();
+      }, [COLORS.teal, 0x5b4b8a, COLORS.clay][i]);
+      const hint = text(this, x, 372, c.line, 15, COLORS.sand, { align: 'center', wordWrap: { width: bw - 10 }, fontStyle: 'italic' }).setOrigin(0.5, 0);
+      layer.add([b, hint]);
+      return b;
+    });
   }
 
   private refreshAp() {
