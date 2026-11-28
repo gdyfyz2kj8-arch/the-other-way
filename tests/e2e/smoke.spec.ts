@@ -44,17 +44,20 @@ test('title → character select → compound → family dinner', async ({ brows
   await page.waitForTimeout(1500);
   await page.screenshot({ path: 'test-results/04-dinner.png' });
 
-  // Compliment the mother
-  const bw = 232, gap = 12, left = (1280 - (bw * 5 + gap * 4)) / 2;
-  await tapGame(page, left + bw / 2 + 2 * (bw + gap), 590 - 2 * 76 + 32 - 6);
-  await tapGame(page, 640 - 130, 60);
-  await page.waitForTimeout(400);
-  await page.screenshot({ path: 'test-results/05-dinner-move.png' });
-  const log = await page.evaluate(() => JSON.parse(localStorage.getItem('otw.save.v1')!).log.length);
-  expect(log).toBeGreaterThan(0); // the move really happened
-
-  const saved = await page.evaluate(() => localStorage.getItem('otw.save.v1'));
-  expect(saved).toContain('"v":1');
+  // Play the whole 6-action dinner: compliment the mother each time.
+  const bw = 198, gap = 10, left = (1280 - (bw * 6 + gap * 5)) / 2;
+  const compliment = { x: left + bw / 2 + 2 * (bw + gap), y: 590 - 2 * 72 + 31 - 4 };
+  for (let i = 0; i < 6; i++) {
+    await tapGame(page, compliment.x, compliment.y);
+    await tapGame(page, 640 - 130, 52);
+    await page.waitForTimeout(1200); // the counter-action plays
+    if (i === 0) await page.screenshot({ path: 'test-results/05-dinner-move.png' });
+  }
+  await page.waitForTimeout(1800);
+  await page.screenshot({ path: 'test-results/06-dinner-end.png' });
+  const save = await page.evaluate(() => JSON.parse(localStorage.getItem('otw.save.v1')!));
+  expect(save.log.filter((e: { kind: string }) => e.kind === 'counter').length).toBe(6); // one counter per action
+  expect(save.week).toBe(2);
   expect(errors).toEqual([]);
 });
 

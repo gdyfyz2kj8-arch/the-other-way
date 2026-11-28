@@ -4,7 +4,9 @@ import type { Trait, Value } from './characters';
  * The turn-based social scene. Pure rules, no Phaser: a move plus a dice roll
  * (0..1) in, an outcome and meter changes out. Each round gives 2 action points.
  */
-export type Move = 'flirt' | 'joke' | 'compliment' | 'defer' | 'share-true' | 'show-off' | 'hold-hands' | 'excuse' | 'inside-joke';
+export type Move =
+  | 'flirt' | 'joke' | 'compliment' | 'defer' | 'share-true' | 'show-off' | 'hold-hands' | 'excuse'
+  | 'inside-joke' | 'ask-theirs' | 'share-yours' | 'check';
 export type Role = 'partner' | 'mother' | 'brother' | 'elder';
 export type Outcome = 'land' | 'flat' | 'offend' | 'no-ap';
 
@@ -26,6 +28,12 @@ export interface SceneCtx {
   closeness: number;
   /** The couple's private mixed-language phrases, collected over the year. */
   insidePhrases: string[];
+  /** Topics that offend here (from the culture database). */
+  taboos: string[];
+  /** Earned etiquette that warns you off taboo topics. */
+  knowsTaboos: boolean;
+  /** Times you've talked about home minus times you've asked about theirs. */
+  lecturing: number;
   apPerRound: number;
   ap: number;
   round: number;
@@ -38,6 +46,7 @@ export interface Deltas {
   playerPride?: number;
   spirit?: number;
   suspicion?: number;
+  language?: number; // cultural competence experience
 }
 
 export interface MoveResult {
@@ -49,6 +58,8 @@ export interface MoveResult {
   valueHonored?: Value;
   /** Adapting your behavior to their customs: not a betrayal of who you are. */
   adaptation?: boolean;
+  /** A perception check: show the player what really happened last time. */
+  reveal?: boolean;
 }
 
 export const MOVE_LABELS: Record<Move, string> = {
@@ -61,13 +72,23 @@ export const MOVE_LABELS: Record<Move, string> = {
   'hold-hands': 'Hold Hands',
   excuse: 'Excuse Yourself',
   'inside-joke': 'Our Thing',
+  'ask-theirs': 'Ask About Theirs',
+  'share-yours': 'Talk About Home',
+  check: 'What Did You Mean?',
 };
 
-type CtxInput = Omit<SceneCtx, 'apPerRound' | 'ap' | 'round' | 'closeness' | 'insidePhrases'> &
-  Partial<Pick<SceneCtx, 'closeness' | 'insidePhrases'>>;
+/** Topics a joke or honest moment can touch, for taboo checks. */
+export const TOPICS = ['family', 'food', 'religion', 'politics', 'money', 'age', 'marriage', 'home'] as const;
+export type Topic = (typeof TOPICS)[number];
 
-export function newSceneCtx(o: CtxInput): SceneCtx {
-  return { closeness: 50, insidePhrases: [], ...o, apPerRound: 2, ap: 2, round: 1 };
+type Optional = 'closeness' | 'insidePhrases' | 'taboos' | 'knowsTaboos' | 'lecturing';
+type CtxInput = Omit<SceneCtx, 'apPerRound' | 'ap' | 'round' | Optional> & Partial<Pick<SceneCtx, Optional>> & {
+  /** Player actions in this scene: 6 (everyday) to 10 (high stakes). */
+  actions?: number;
+};
+
+export function newSceneCtx({ actions = 6, ...o }: CtxInput): SceneCtx {
+  return { closeness: 50, insidePhrases: [], taboos: [], knowsTaboos: false, lecturing: 0, ...o, apPerRound: actions, ap: actions, round: 1 };
 }
 
 export function endRound(ctx: SceneCtx) {
@@ -79,7 +100,7 @@ const elders = (ctx: SceneCtx) => ctx.actors.filter((a) => a.role !== 'partner')
 const forEach = (ids: Actor[], n: number) => Object.fromEntries(ids.map((a) => [a.id, n]));
 const has = (ctx: SceneCtx, t: Trait) => ctx.playerTraits.includes(t);
 
-export function resolveMove(ctx: SceneCtx, move: Move, targetId: string, roll: number): MoveResult {
+export function resolveMove(ctx: SceneCtx, move: Move, targetId: string, roll: number, opts: { topic?: Topic } = {}): MoveResult {
   if (ctx.ap <= 0) return { ok: false, outcome: 'no-ap', text: 'You are out of moves this round.', deltas: {} };
   if (move === 'inside-joke' && !ctx.insidePhrases.length) {
     return { ok: false, outcome: 'no-ap', text: 'You two don\'t have a thing yet. Give it time.', deltas: {} };
@@ -106,6 +127,9 @@ export function resolveMove(ctx: SceneCtx, move: Move, targetId: string, roll: n
       return res('flat', `${target.name} glances at the elders and changes the subject.`, { playerPride: 3 });
     }
     case 'joke': {
+      if (opts.topic && ctx.taboos.includes(opts.topic) && !ctx.knowsTaboos) {
+        return res('offend', `A joke about ${opts.topic}. Here. At this table. Forks pause in mid-air.`, warm(-8));
+      }
       const bonus = has(ctx, 'Witty') ? 0.15 : 0;
       if (roll < 0.12) return res('offend', `The joke lands on a sore spot. ${target.name} goes very quiet.`, warm(-6));
       if (roll + bonus > 0.35 + target.pride / 250) return res('land', `${target.name} laughs out loud. Even the elder's mouth twitches.`, warm(5));
@@ -151,6 +175,18 @@ export function resolveMove(ctx: SceneCtx, move: Move, targetId: string, roll: n
       const phrase = ctx.insidePhrases[Math.floor(roll * ctx.insidePhrases.length)];
       return res('land', `You say "${phrase}". ${target.name} cracks up; nobody else at the table understands. Perfect.`, { loveThem: 10, loveYou: 4 });
     }
+    case 'ask-theirs':
+      ctx.lecturing = Math.max(0, ctx.lecturing - 1);
+      return res('land', `You ask ${target.name} to explain, and actually listen. They light up.`, { ...warm(5), language: 2 });
+    case 'share-yours': {
+      ctx.lecturing += 1;
+      if (ctx.lecturing >= 3) {
+        return res('offend', `Another story about how things work back home. ${target.name}'s smile has gone stiff.`, { standing: forEach(elders(ctx), -4), playerPride: 3 });
+      }
+      return res('land', `You describe Thanksgiving. ${target.name} finds the giant bird hilarious.`, warm(3));
+    }
+    case 'check':
+      return res('land', `"Can I ask what you meant by that?" A short pause, then a real answer.`, { language: 3 }, { reveal: true });
     case 'excuse':
       return res('land', 'You step out "to find the bathroom" and breathe for a minute.', { spirit: 5, standing: forEach(elders(ctx), -2) });
   }

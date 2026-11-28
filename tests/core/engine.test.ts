@@ -41,8 +41,8 @@ const actor = (id: string, role: Actor['role'], pride = 50): Actor => ({ id, nam
 describe('social', () => {
   const actors = [actor('partner', 'partner'), actor('mother', 'mother'), actor('brother', 'brother'), actor('elder', 'elder', 80)];
 
-  it('2 AP per round; a third move is refused', () => {
-    const ctx = newSceneCtx({ pdaTolerance: 2, isPublic: false, actors, playerValues: [], playerTraits: [] });
+  it('the action budget runs out: a third move in a 2-action scene is refused', () => {
+    const ctx = newSceneCtx({ pdaTolerance: 2, isPublic: false, actors, playerValues: [], playerTraits: [], actions: 2 });
     expect(resolveMove(ctx, 'compliment', 'mother', 0.9).ok).toBe(true);
     expect(resolveMove(ctx, 'compliment', 'mother', 0.9).ok).toBe(true);
     const third = resolveMove(ctx, 'compliment', 'mother', 0.9);

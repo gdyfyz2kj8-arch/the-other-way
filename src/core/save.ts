@@ -30,6 +30,7 @@ export function load(storage: Storage | undefined = defaultStorage()): GameState
     // fill fields added after a save was written
     data.insidePhrases ??= [];
     data.lingering ??= [];
+    data.friends ??= [];
     data.player.region ??= 'any';
     data.partner.region ??= 'east-africa';
     for (const r of data.relatives ?? []) r.region ??= 'east-africa';

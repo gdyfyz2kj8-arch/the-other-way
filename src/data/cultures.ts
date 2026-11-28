@@ -8,29 +8,31 @@ export interface CultureNumbers {
   name: string;
   pdaTolerance: 1 | 2 | 3 | 4 | 5;
   familyApproval: 1 | 2 | 3 | 4 | 5;
+  /** Topics that offend if joked about or pushed (game baseline; families vary). */
+  taboos: string[];
 }
 
 export const CULTURES: Record<string, CultureNumbers> = {
-  india: { name: 'India', pdaTolerance: 2, familyApproval: 4 },
-  china: { name: 'China', pdaTolerance: 3, familyApproval: 4 },
-  us: { name: 'United States', pdaTolerance: 4, familyApproval: 1 },
-  indonesia: { name: 'Indonesia', pdaTolerance: 1, familyApproval: 5 },
-  pakistan: { name: 'Pakistan', pdaTolerance: 1, familyApproval: 5 },
-  nigeria: { name: 'Nigeria', pdaTolerance: 3, familyApproval: 4 },
-  brazil: { name: 'Brazil', pdaTolerance: 5, familyApproval: 3 },
-  bangladesh: { name: 'Bangladesh', pdaTolerance: 1, familyApproval: 5 },
-  russia: { name: 'Russia', pdaTolerance: 4, familyApproval: 3 },
-  ethiopia: { name: 'Ethiopia', pdaTolerance: 2, familyApproval: 5 },
-  mexico: { name: 'Mexico', pdaTolerance: 4, familyApproval: 4 },
-  japan: { name: 'Japan', pdaTolerance: 2, familyApproval: 3 },
-  egypt: { name: 'Egypt', pdaTolerance: 1, familyApproval: 4 },
-  philippines: { name: 'Philippines', pdaTolerance: 3, familyApproval: 4 },
-  drc: { name: 'DR Congo', pdaTolerance: 2, familyApproval: 5 },
-  vietnam: { name: 'Vietnam', pdaTolerance: 3, familyApproval: 4 },
-  iran: { name: 'Iran', pdaTolerance: 1, familyApproval: 4 },
-  turkey: { name: 'Turkey', pdaTolerance: 3, familyApproval: 4 },
-  germany: { name: 'Germany', pdaTolerance: 4, familyApproval: 1 },
-  tanzania: { name: 'Tanzania', pdaTolerance: 2, familyApproval: 4 },
+  india: { name: 'India', pdaTolerance: 2, familyApproval: 4, taboos: ['religion', 'family'] },
+  china: { name: 'China', pdaTolerance: 3, familyApproval: 4, taboos: ['politics', 'age'] },
+  us: { name: 'United States', pdaTolerance: 4, familyApproval: 1, taboos: ['age', 'money'] },
+  indonesia: { name: 'Indonesia', pdaTolerance: 1, familyApproval: 5, taboos: ['religion', 'marriage'] },
+  pakistan: { name: 'Pakistan', pdaTolerance: 1, familyApproval: 5, taboos: ['religion', 'marriage'] },
+  nigeria: { name: 'Nigeria', pdaTolerance: 3, familyApproval: 4, taboos: ['age'] },
+  brazil: { name: 'Brazil', pdaTolerance: 5, familyApproval: 3, taboos: ['politics'] },
+  bangladesh: { name: 'Bangladesh', pdaTolerance: 1, familyApproval: 5, taboos: ['religion', 'marriage'] },
+  russia: { name: 'Russia', pdaTolerance: 4, familyApproval: 3, taboos: ['politics'] },
+  ethiopia: { name: 'Ethiopia', pdaTolerance: 2, familyApproval: 5, taboos: ['religion', 'politics'] },
+  mexico: { name: 'Mexico', pdaTolerance: 4, familyApproval: 4, taboos: ['family'] },
+  japan: { name: 'Japan', pdaTolerance: 2, familyApproval: 3, taboos: ['money', 'family'] },
+  egypt: { name: 'Egypt', pdaTolerance: 1, familyApproval: 4, taboos: ['religion', 'politics'] },
+  philippines: { name: 'Philippines', pdaTolerance: 3, familyApproval: 4, taboos: ['family', 'religion'] },
+  drc: { name: 'DR Congo', pdaTolerance: 2, familyApproval: 5, taboos: ['politics'] },
+  vietnam: { name: 'Vietnam', pdaTolerance: 3, familyApproval: 4, taboos: ['politics'] },
+  iran: { name: 'Iran', pdaTolerance: 1, familyApproval: 4, taboos: ['religion', 'politics'] },
+  turkey: { name: 'Turkey', pdaTolerance: 3, familyApproval: 4, taboos: ['religion', 'politics'] },
+  germany: { name: 'Germany', pdaTolerance: 4, familyApproval: 1, taboos: ['money'] },
+  tanzania: { name: 'Tanzania', pdaTolerance: 2, familyApproval: 4, taboos: ['religion'] },
 };
 
 /**

@@ -1,37 +1,36 @@
 import Phaser from 'phaser';
 import { W, H, COLORS, text, button, loadFace } from '../ui/kit';
-import { newSceneCtx, resolveMove, endRound, MOVE_LABELS, type Move, type SceneCtx, type Actor, type Deltas } from '../core/social';
+import { newSceneCtx, resolveMove, MOVE_LABELS, TOPICS, type Move, type SceneCtx, type Actor, type Deltas, type Topic } from '../core/social';
+import { counterMove, resolveChallenge, type Challenge } from '../core/counter';
+import { SCENES, stakesScale } from '../core/scene';
 import { makeRng } from '../core/rng';
 import { session, saveNow, clamp } from '../game';
 import { CULTURES, familyPull } from '../data/cultures';
-import { stageFor, perceive, xpFrom, STAGES } from '../core/competence';
+import { stageFor, perceive, xpFrom, canPreview, STAGES } from '../core/competence';
 
-const ROUNDS = 3;
+const SPEC = SCENES.dinner; // 6 actions, everyday stakes
 const CULTURE = CULTURES.ethiopia;
-const MOVES: Move[] = ['flirt', 'joke', 'compliment', 'defer', 'share-true', 'show-off', 'hold-hands', 'inside-joke', 'excuse'];
+const MOVES: Move[] = [
+  'flirt', 'joke', 'compliment', 'defer', 'share-true', 'hold-hands',
+  'ask-theirs', 'share-yours', 'inside-joke', 'check', 'show-off', 'excuse',
+];
+const NO_TARGET: Move[] = ['excuse'];
 // Amharic-English phrases a couple can coin together (ቆንጆ = beautiful, እሺ = okay).
 const PHRASES = ['ቆንጆ honey', 'ishi, babe', 'betam cute', 'a shiro emergency', 'the coffee look'];
-const NO_TARGET: Move[] = ['excuse'];
-
-// What the family does between your moves. Lines in Amharic are shown the way a
-// newcomer hears them, with the partner's (suspiciously short) translation.
-const NPC_BEATS: { who: 'mother' | 'brother' | 'elder'; line: string; deltas: Deltas }[] = [
-  { who: 'mother', line: 'says something long and warm in Amharic. Your partner translates: "She says welcome." It was much longer than "welcome."', deltas: { suspicion: 2 } },
-  { who: 'brother', line: 'leans back. "So. In America, how much does a house cost? Roughly. Just curious."', deltas: { suspicion: 3 } },
-  { who: 'elder', line: 'tells a story about the Queen of Sheba and King Solomon. Everyone has heard it. Everyone listens anyway.', deltas: {} },
-  { who: 'mother', line: 'puts a second helping of doro wat on your plate. Then a third. Refusing is not an option.', deltas: { spirit: -2 } },
-  { who: 'brother', line: 'asks, very politely, why you are not married yet at your age.', deltas: { spirit: -3 } },
-  { who: 'elder', line: 'watches you eat with your right hand and nods once. You will think about that nod for days.', deltas: {} },
-];
 
 export class Dinner extends Phaser.Scene {
   private ctx!: SceneCtx;
   private pending: Move | null = null;
+  private challenge: Challenge | null = null;
+  private nextTopic: Topic = 'food';
+  private lastHidden: string | null = null;
   private logText!: Phaser.GameObjects.Text;
+  private counterText!: Phaser.GameObjects.Text;
   private apText!: Phaser.GameObjects.Text;
   private seatBars = new Map<string, Phaser.GameObjects.Graphics>();
   private moveButtons: ReturnType<typeof button>[] = [];
   private rng = makeRng(Date.now());
+  private busy = false;
 
   constructor() { super('Dinner'); }
 
@@ -40,60 +39,71 @@ export class Dinner extends Phaser.Scene {
     if (!st) return this.scene.start('Title');
     this.cameras.main.fadeIn(300);
     this.rng = makeRng(st.seed + st.week * 101);
+    this.challenge = null;
+    this.pending = null;
+    this.lastHidden = null;
+    this.moveButtons = [];
+    this.busy = false;
 
     const g = this.add.graphics();
     g.fillGradientStyle(0x3b2a20, 0x3b2a20, 0x24190f, 0x24190f, 1).fillRect(0, 0, W, H);
-    g.fillStyle(0x6b4a2f, 1).fillEllipse(W / 2, 205, 620, 170); // the table
-    g.fillStyle(0xd9c3a0, 1).fillEllipse(W / 2, 200, 300, 70); // injera platter
-    text(this, W / 2, 200, 'injera · doro wat · shiro', 18, '#5a3a22').setOrigin(0.5);
+    g.fillStyle(0x6b4a2f, 1).fillEllipse(W / 2, 195, 600, 150);
+    g.fillStyle(0xd9c3a0, 1).fillEllipse(W / 2, 190, 280, 60);
+    text(this, W / 2, 190, 'injera · doro wat · shiro', 17, '#5a3a22').setOrigin(0.5);
 
     const actors: Actor[] = [
       { id: 'partner', name: st.partner.name, role: 'partner', pride: st.partner.pride, traits: st.partner.traits },
       ...st.relatives.map((r) => ({ id: r.id, name: r.name, role: r.role, pride: r.pride, traits: r.traits }) as Actor),
     ];
     this.ctx = newSceneCtx({
-      pdaTolerance: CULTURE.pdaTolerance, isPublic: true, actors,
+      pdaTolerance: CULTURE.pdaTolerance, isPublic: SPEC.isPublic, actors, actions: SPEC.actions,
       playerValues: st.player.values, playerTraits: st.player.traits,
       closeness: (st.meters.loveYou + st.meters.loveThem) / 2, insidePhrases: st.insidePhrases,
+      taboos: CULTURE.taboos, knowsTaboos: st.etiquettes.includes('Elder Respect') || st.etiquettes.includes('Church'),
     });
 
-    const seats: Record<string, [number, number]> = { partner: [W / 2 - 360, 150], mother: [W / 2 - 130, 60], elder: [W / 2 + 130, 60], brother: [W / 2 + 360, 150] };
+    const seats: Record<string, [number, number]> = { partner: [W / 2 - 370, 140], mother: [W / 2 - 130, 52], elder: [W / 2 + 130, 52], brother: [W / 2 + 370, 140] };
     for (const a of actors) {
       const person = a.id === 'partner' ? st.partner : st.relatives.find((r) => r.id === a.id)!;
       const key = await loadFace(this, person);
       this.seat(seats[a.id][0], seats[a.id][1], a, key);
     }
 
-    text(this, 24, 18, `Family dinner · week ${st.week}`, 22, COLORS.cream, { fontStyle: '700' });
-    this.apText = text(this, 24, 48, '', 20, '#f2a541');
+    text(this, 20, 14, `${SPEC.title} · week ${st.week}`, 22, COLORS.cream, { fontStyle: '700' });
+    this.apText = text(this, 20, 44, '', 19, '#f2a541');
     const stage = STAGES[stageFor(st.meters.language)];
-    text(this, 24, 76, `${stage.name}: ${stage.feel}`, 15, COLORS.sand, { fontStyle: 'italic', wordWrap: { width: 330 } });
-    this.logText = text(this, W / 2, 316, 'Tap a move, then tap who it\'s aimed at.', 20, COLORS.cream, {
-      align: 'center', wordWrap: { width: W - 120 }, backgroundColor: '#00000055', padding: { x: 14, y: 10 },
+    text(this, W - 20, 16, `${stage.name}\n${stage.feel}`, 15, COLORS.sand, { fontStyle: 'italic', align: 'right', wordWrap: { width: 300 } }).setOrigin(1, 0);
+
+    this.logText = text(this, W / 2, 284, '', 19, COLORS.cream, {
+      align: 'center', wordWrap: { width: W - 160 }, backgroundColor: '#00000055', padding: { x: 14, y: 8 },
+    }).setOrigin(0.5, 0.5);
+    this.counterText = text(this, W / 2, 342, '', 18, '#f2d7a0', {
+      align: 'center', wordWrap: { width: W - 160 }, fontStyle: 'italic',
     }).setOrigin(0.5, 0.5);
 
-    const perRow = 5, bw = 232, bh = 64, gap = 12, left = (W - (bw * perRow + gap * (perRow - 1))) / 2;
+    const perRow = 6, bw = 198, bh = 62, gap = 10, left = (W - (bw * perRow + gap * (perRow - 1))) / 2;
     MOVES.forEach((m, i) => {
       const bx = left + bw / 2 + (i % perRow) * (bw + gap);
-      const by = H - 2 * (bh + gap) + bh / 2 + Math.floor(i / perRow) * (bh + gap) - 6;
+      const by = H - 2 * (bh + gap) + bh / 2 + Math.floor(i / perRow) * (bh + gap) - 4;
       this.moveButtons.push(button(this, bx, by, bw, bh, MOVE_LABELS[m], () => this.pick(m), i % 2 ? COLORS.teal : COLORS.clay));
     });
-    button(this, W - 120, 34, 210, 56, 'End round ▸', () => this.nextRound(), 0x5b4b8a);
+    this.rollTopic();
+    this.log('Tap a move, then tap who it\'s aimed at. Everyone at this table will answer back.');
     this.refreshAp();
   }
 
   private seat(x: number, y: number, a: Actor, key: string) {
     const c = this.add.container(x, y);
-    const ring = this.add.circle(0, 0, 52, a.id === 'partner' ? COLORS.clay : COLORS.teal);
-    const face = this.add.image(0, 0, key).setDisplaySize(90, 108);
-    const mask = this.make.graphics({}).fillCircle(x, y, 48);
+    const ring = this.add.circle(0, 0, 48, a.id === 'partner' ? COLORS.clay : COLORS.teal);
+    const face = this.add.image(0, 0, key).setDisplaySize(84, 100);
+    const mask = this.make.graphics({}).fillCircle(x, y, 44);
     face.setMask(mask.createGeometryMask());
     const role = a.id === 'partner' ? 'your partner' : a.role === 'elder' ? 'grandfather' : a.role;
-    const name = text(this, 0, 60, `${a.name}\n${role}`, 17, COLORS.cream, { align: 'center' }).setOrigin(0.5, 0);
+    const name = text(this, 0, 54, `${a.name} · ${role}`, 16, COLORS.cream, { align: 'center' }).setOrigin(0.5, 0);
     const bar = this.add.graphics();
     c.add([ring, face, name, bar]);
     this.seatBars.set(a.id, bar);
-    c.setSize(120, 160).setInteractive({ useHandCursor: true });
+    c.setSize(130, 150).setInteractive({ useHandCursor: true });
     c.on('pointerup', () => this.aim(a.id));
     this.drawBar(a.id);
   }
@@ -101,20 +111,29 @@ export class Dinner extends Phaser.Scene {
   private drawBar(id: string) {
     const st = session.state!;
     const v = id === 'partner' ? st.meters.loveThem : st.standing[id] ?? 40;
-    const bar = this.seatBars.get(id)!;
-    bar.clear().fillStyle(0x000000, 0.4).fillRoundedRect(-50, 108, 100, 8, 4);
-    bar.fillStyle(id === 'partner' ? COLORS.clay : COLORS.gold, 1).fillRoundedRect(-50, 108, Math.max(4, v), 8, 4);
+    const bar = this.seatBars.get(id);
+    if (!bar) return;
+    bar.clear().fillStyle(0x000000, 0.4).fillRoundedRect(-50, 78, 100, 8, 4);
+    bar.fillStyle(id === 'partner' ? COLORS.clay : COLORS.gold, 1).fillRoundedRect(-50, 78, Math.max(4, v), 8, 4);
+  }
+
+  private rollTopic() {
+    this.nextTopic = this.rng.pick(TOPICS);
   }
 
   private pick(m: Move) {
-    if (this.ctx.ap <= 0) return this.log('Out of moves. Tap "End round".');
+    if (this.busy) return;
+    if (this.ctx.ap <= 0) return;
     if (NO_TARGET.includes(m)) return this.apply(m, 'partner');
     this.pending = m;
-    this.log(`${MOVE_LABELS[m]}: who at?`);
+    const st = session.state!;
+    const hint = m === 'joke' && canPreview(stageFor(st.meters.language))
+      ? `  (It'll be about ${this.nextTopic}${this.ctx.taboos.includes(this.nextTopic) ? ', which is risky here' : ''}.)` : '';
+    this.log(`${MOVE_LABELS[m]}: who at?${hint}`);
   }
 
   private aim(id: string) {
-    if (!this.pending) return;
+    if (!this.pending || this.busy) return;
     const m = this.pending;
     this.pending = null;
     this.apply(m, id);
@@ -122,71 +141,100 @@ export class Dinner extends Phaser.Scene {
 
   private apply(m: Move, target: string) {
     const st = session.state!;
-    const r = resolveMove(this.ctx, m, target, this.rng.next());
+    const scale = stakesScale(SPEC.stakes);
+    const lines: string[] = [];
+
+    // 1) If the family handed you a moment, this move is your answer to it.
+    if (this.challenge) {
+      const ch = resolveChallenge(this.challenge, m);
+      this.applyDeltas(ch.deltas, scale);
+      lines.push((ch.honored ? '✓ ' : '✗ ') + ch.text);
+      st.log.push({ week: st.week, kind: 'challenge', text: `${this.challenge.id}: ${ch.honored ? 'honored' : 'fumbled'}`, weight: ch.honored ? 4 : 6 });
+      this.challenge = null;
+    }
+
+    // 2) Your move.
+    const r = resolveMove(this.ctx, m, target, this.rng.next(), { topic: m === 'joke' ? this.nextTopic : undefined });
     if (!r.ok) return this.log(r.text);
-    // The family's opinion pulls on the partner, harder in collectivist cultures.
+    if (m === 'joke') this.rollTopic();
     const familyDelta = Object.values(r.deltas.standing ?? {}).reduce((a, b) => a + b, 0);
     if (familyDelta < 0) r.deltas.loveThem = (r.deltas.loveThem ?? 0) + Math.round(familyDelta * familyPull(CULTURE) / 2);
-    this.applyDeltas(r.deltas);
+    this.applyDeltas(r.deltas, scale);
 
     const stage = stageFor(st.meters.language);
     const seen = perceive(r.outcome, stage);
     const hidden = seen !== r.outcome;
     st.meters.language = clamp(st.meters.language + xpFrom(r.outcome, stage));
-    if (hidden) {
-      st.log.push({ week: st.week, kind: 'hidden-blunder', text: `Thought "${MOVE_LABELS[m]}" with ${target} went great. It did not.`, weight: 8 });
+    const who = this.ctx.actors.find((a) => a.id === target)?.name ?? target;
+
+    let shown = r.text;
+    if (r.reveal) {
+      shown = this.lastHidden ? `${r.text} Turns out: ${this.lastHidden}` : `${r.text} Everything's fine, actually.`;
+      this.lastHidden = null;
+    } else if (hidden) {
+      shown = `You're pretty sure that went great. ${who} smiles. Probably.`;
+      this.lastHidden = r.text;
+      st.log.push({ week: st.week, kind: 'hidden-blunder', text: `Thought "${MOVE_LABELS[m]}" with ${who} went great. It did not.`, weight: 8 });
     }
-    // A shared laugh can become "our thing".
-    let coinedPhrase = '';
+    if (isLecturing(this.ctx) && m === 'share-yours') {
+      st.log.push({ week: st.week, kind: 'lecturing', text: 'Explained America at dinner. Again.', weight: 6 });
+    }
+
+    let coined = '';
     if (target === 'partner' && r.outcome === 'land' && (m === 'joke' || m === 'flirt') && st.insidePhrases.length < PHRASES.length && this.rng.next() < 0.35) {
-      const phrase = PHRASES[st.insidePhrases.length];
-      st.insidePhrases.push(phrase);
-      coinedPhrase = phrase;
+      coined = PHRASES[st.insidePhrases.length];
+      st.insidePhrases.push(coined);
       this.ctx.insidePhrases = st.insidePhrases;
-      st.log.push({ week: st.week, kind: 'inside-phrase', text: `Coined "${phrase}" together`, weight: 5 });
+      st.log.push({ week: st.week, kind: 'inside-phrase', text: `Coined "${coined}" together`, weight: 5 });
     }
-    if (r.valueBroken) {
-      st.log.push({ week: st.week, kind: 'value-broken', text: `Went against ${r.valueBroken} at dinner (${MOVE_LABELS[m]})`, weight: 6 });
-    }
-    st.log.push({ week: st.week, kind: 'move', text: `${MOVE_LABELS[m]} → ${target}: ${r.outcome}`, weight: r.outcome === 'offend' ? 7 : r.outcome === 'land' ? 3 : 2 });
+    st.log.push({ week: st.week, kind: 'move', text: `${MOVE_LABELS[m]} → ${who}: ${r.outcome}`, weight: r.outcome === 'offend' ? 7 : r.outcome === 'land' ? 3 : 2 });
+
     const mark = seen === 'land' ? '✓ ' : seen === 'offend' ? '✗ ' : '… ';
-    const shown = hidden ? `You're pretty sure that went great. ${actorsName(this.ctx, target)} smiles. Probably.` : r.text;
-    const coined = coinedPhrase ? `  New inside phrase: "${coinedPhrase}"` : '';
-    this.log(mark + shown + (r.adaptation ? '  (Adapting, not changing who you are.)' : '') + coined);
+    lines.push(mark + shown + (r.adaptation ? '  (Adapting, not changing who you are.)' : '') + (coined ? `  New inside phrase: "${coined}"` : ''));
+    this.log(lines.join('\n'));
+    this.counterText.setText('');
     this.refreshAp();
-    saveNow(); // phones kill apps without warning
+    saveNow();
+
+    // 3) The counter-action, after a beat.
+    this.busy = true;
+    this.time.delayedCall(900, () => {
+      const c = counterMove(this.ctx, { move: m, target, outcome: r.outcome }, this.rng);
+      this.applyDeltas(c.deltas, scale);
+      const actorName = this.ctx.actors.find((a) => a.id === c.actorId)?.name ?? '';
+      const say = c.text.startsWith(actorName) ? c.text : `${actorName}: ${c.text}`;
+      this.challenge = c.challenge ?? null;
+      this.counterText.setText(c.challenge ? `${say}\n▶ ${c.challenge.text}  Your next move is your answer.` : say);
+      st.log.push({ week: st.week, kind: 'counter', text: say, weight: 1 });
+      saveNow();
+      this.busy = false;
+      if (this.ctx.ap <= 0) this.time.delayedCall(1400, () => this.finish());
+    });
   }
 
-  private applyDeltas(d: Deltas) {
+  private applyDeltas(d: Deltas, scale = 1) {
     const st = session.state!;
     const m = st.meters;
-    if (d.loveThem) m.loveThem = clamp(m.loveThem + d.loveThem);
-    if (d.loveYou) m.loveYou = clamp(m.loveYou + d.loveYou);
-    if (d.spirit) m.spirit = clamp(m.spirit + d.spirit);
-    if (d.suspicion) m.suspicion = clamp(m.suspicion + d.suspicion);
+    const s = (v?: number) => Math.round((v ?? 0) * scale);
+    m.loveThem = clamp(m.loveThem + s(d.loveThem));
+    // Reciprocal liking: being liked makes you like them back a little.
+    m.loveYou = clamp(m.loveYou + s(d.loveYou) + Math.max(0, Math.round(s(d.loveThem) / 3)));
+    m.spirit = clamp(m.spirit + s(d.spirit));
+    m.suspicion = clamp(m.suspicion + s(d.suspicion));
+    m.language = clamp(m.language + (d.language ?? 0));
     if (d.playerPride) st.player.pride = clamp(st.player.pride + d.playerPride);
-    for (const [id, v] of Object.entries(d.standing ?? {})) st.standing[id] = clamp((st.standing[id] ?? 40) + v);
+    for (const [id, v] of Object.entries(d.standing ?? {})) st.standing[id] = clamp((st.standing[id] ?? 40) + s(v));
     ['partner', ...st.relatives.map((r) => r.id)].forEach((id) => this.drawBar(id));
   }
 
-  private nextRound() {
-    const st = session.state!;
-    const beat = this.rng.pick(NPC_BEATS);
-    const who = st.relatives.find((r) => r.role === beat.who)!;
-    this.applyDeltas(beat.deltas);
-    if (this.ctx.round >= ROUNDS) return this.finish(`${who.name} ${beat.line}`);
-    endRound(this.ctx);
-    this.log(`${who.name} ${beat.line}`);
-    this.refreshAp();
-  }
-
-  private finish(lastBeat: string) {
+  private finish() {
     const st = session.state!;
     st.week += 1;
     saveNow();
     this.moveButtons.forEach((b) => b.setEnabled(false));
-    this.log(`${lastBeat}\n\nDinner is over. ${st.partner.name} walks you to the gate. Their love: ${Math.round(st.meters.loveThem)}. Your spirit: ${Math.round(st.meters.spirit)}.`);
-    button(this, W / 2, 420, 320, 64, 'Back to the compound', () => {
+    this.counterText.setText('');
+    this.log(`Dinner is over. ${st.partner.name} walks you to the gate.\nTheir love: ${Math.round(st.meters.loveThem)} · Your spirit: ${Math.round(st.meters.spirit)} · The family is watching.`);
+    button(this, W / 2, 400, 320, 60, 'Back to the compound', () => {
       st.pos.tile = [7, 4];
       saveNow();
       this.scene.start('Explore');
@@ -194,10 +242,11 @@ export class Dinner extends Phaser.Scene {
   }
 
   private refreshAp() {
-    this.apText.setText(`Round ${this.ctx.round} of ${ROUNDS} · Moves left: ${'●'.repeat(this.ctx.ap)}${'○'.repeat(this.ctx.apPerRound - this.ctx.ap)}`);
+    const used = this.ctx.apPerRound - this.ctx.ap;
+    this.apText.setText(`Action ${Math.min(used + 1, this.ctx.apPerRound)} of ${this.ctx.apPerRound} · ${'●'.repeat(this.ctx.ap)}${'○'.repeat(used)}`);
   }
 
   private log(s: string) { this.logText.setText(s); }
 }
 
-const actorsName = (ctx: SceneCtx, id: string) => ctx.actors.find((a) => a.id === id)?.name ?? id;
+const isLecturing = (ctx: SceneCtx) => ctx.lecturing >= 3;

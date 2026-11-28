@@ -1,5 +1,6 @@
 import { makeRng } from './rng';
 import { generateCharacter, generatePartner, type Character, type Gender, type Partner } from './characters';
+import type { Friend } from './friends';
 
 export type RelativeRole = 'mother' | 'brother' | 'elder';
 
@@ -36,6 +37,8 @@ export interface GameState {
   insidePhrases: string[];
   /** Slow aftereffects, e.g. weeks of spirit drain after giving in on something big. */
   lingering: { spirit: number; weeksLeft: number; why: string }[];
+  /** Friends outside the relationship. */
+  friends: Friend[];
   log: LogEntry[];
   pos: { map: string; tile: [number, number] };
 }
@@ -67,6 +70,7 @@ export function newGame(seed: number, player: Character, partnerGender: Gender =
     etiquettes: [],
     insidePhrases: [],
     lingering: [],
+    friends: [],
     log: [],
     pos: { map: 'compound', tile: [2, 8] },
   };
