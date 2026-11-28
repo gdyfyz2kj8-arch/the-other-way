@@ -196,6 +196,24 @@
       "kind": "scene",
       "label": "Merkato \u00b7 7 actions",
       "scene": "market"
+    },
+    {
+      "tile": [
+        10,
+        5
+      ],
+      "kind": "scene",
+      "label": "The elders' meeting \u00b7 8 actions",
+      "scene": "shimagle"
+    },
+    {
+      "tile": [
+        6,
+        6
+      ],
+      "kind": "scene",
+      "label": "A private talk \u00b7 9 actions",
+      "scene": "fight"
     }
   ]
 }

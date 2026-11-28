@@ -97,3 +97,64 @@ test('portrait shows the turn-sideways overlay', async ({ browser }) => {
   await page.goto('/');
   await expect(page.locator('#rotate')).toBeVisible();
 });
+
+test("the elders' meeting, then a big fight that ends in a conflict style", async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: LANDSCAPE, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
+  const page = await ctx.newPage();
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('/');
+  await page.waitForTimeout(800);
+  await tapGame(page, 640, 300);
+  await page.waitForTimeout(300);
+  await tapGame(page, 640, 500);
+  await expect.poll(() => activeScene(page)).toBe('CharacterSelect');
+  await page.waitForTimeout(1200);
+  await tapGame(page, 113, 286);
+  await tapGame(page, 1130, 34);
+  await expect.poll(() => activeScene(page)).toBe('Explore');
+  await expect.poll(() => page.evaluate(() => !!(window as any).__game.scene.getScene('Explore').player?.active)).toBe(true);
+
+  const bw = 198, gap = 10, left = (1280 - (bw * 6 + gap * 5)) / 2;
+  const col = (i: number) => left + bw / 2 + i * (bw + gap);
+  const row0 = 590 - 2 * 72 + 31 - 4;
+  const go = async (tile: [number, number]) => {
+    await page.evaluate((t) => (window as any).__game.scene.getScene('Explore').walkTo(t), tile);
+    await expect.poll(() => activeScene(page), { timeout: 15000 }).toBe('Social');
+    await page.waitForTimeout(1500);
+  };
+
+  // Week 4: the elders meet. Defer to the grandfather all evening.
+  await page.evaluate(() => { (window as any).__session.state.week = 4; });
+  await go([10, 5]);
+  await page.screenshot({ path: 'test-results/09-shimagle-start.png' });
+  for (let i = 0; i < 8; i++) {
+    await tapGame(page, col(2), row0); // Defer
+    await tapGame(page, 510, 52); // the grandfather
+    await page.waitForTimeout(1200);
+  }
+  await page.waitForTimeout(1800);
+  await page.screenshot({ path: 'test-results/10-shimagle-end.png' });
+  await tapGame(page, 640, 430);
+  await expect.poll(() => activeScene(page)).toBe('Explore');
+  await expect.poll(() => page.evaluate(() => !!(window as any).__game.scene.getScene('Explore').player?.active)).toBe(true);
+
+  // Week 6, approved: the first big fight. Be honest all night, then choose "Work it out".
+  await page.evaluate(() => { const s = (window as any).__session.state; s.week = 6; s.flags.approved = true; });
+  await go([6, 6]);
+  await page.screenshot({ path: 'test-results/11-fight-start.png' });
+  for (let i = 0; i < 8; i++) {
+    await tapGame(page, col(4), row0); // Be Honest
+    await tapGame(page, 640, 90); // the partner
+    await page.waitForTimeout(1200);
+  }
+  await page.waitForTimeout(1500);
+  await page.screenshot({ path: 'test-results/12-fight-finale.png' });
+  await tapGame(page, 25 + 150 + 3 * 310, 590 - 92); // Work it out
+  await page.waitForTimeout(2500);
+  await page.screenshot({ path: 'test-results/13-fight-end.png' });
+  const st = await page.evaluate(() => JSON.parse(localStorage.getItem('otw.save.v1')!));
+  expect(st.flags.fights).toBe(1);
+  expect(st.log.some((e: { kind: string }) => e.kind === 'big-fight')).toBe(true);
+  expect(errors).toEqual([]);
+});

@@ -5,6 +5,7 @@ import { Title } from './scenes/Title';
 import { CharacterSelect } from './scenes/CharacterSelect';
 import { Explore } from './scenes/Explore';
 import { Social } from './scenes/Social';
+import { session } from './game';
 
 const game = new Phaser.Game({
   type: Phaser.AUTO,
@@ -28,3 +29,4 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
 }
 
 (window as unknown as { __game: Phaser.Game }).__game = game;
+if (import.meta.env.DEV) (window as unknown as { __session: typeof session }).__session = session; // for tests

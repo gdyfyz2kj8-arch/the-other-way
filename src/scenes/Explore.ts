@@ -6,6 +6,8 @@ import compound from '../data/ethiopia/compound.json';
 import { session, saveNow } from '../game';
 import { SECRETS } from '../core/secrets';
 import { reveal } from '../core/week';
+import { availability } from '../core/calendar';
+import type { SceneId } from '../data/ethiopia/scenes';
 
 const TOP: Record<number, number> = { 0: 0xc9a27a, 2: 0x8c2f39, 3: 0x7fa65a, 4: 0x6f9a4a, 5: 0xb5835a };
 const BLOCK_TOP = 0x8a6a52;
@@ -13,7 +15,7 @@ const BLOCK_SIDE_L = 0x5e4636;
 const BLOCK_SIDE_R = 0x4a372a;
 const ORIGIN = { x: W / 2, y: 70 };
 
-type Hotspot = { tile: number[]; kind: string; label: string; scene?: 'dinner' | 'coffee' | 'market' };
+type Hotspot = { tile: number[]; kind: string; label: string; scene?: SceneId };
 
 export class Explore extends Phaser.Scene {
   private player!: Phaser.GameObjects.Container;
@@ -140,6 +142,8 @@ export class Explore extends Phaser.Scene {
     const spot = (compound.hotspots as Hotspot[]).find((h) => h.tile[0] === this.tile[0] && h.tile[1] === this.tile[1]);
     if (!spot) return;
     if (spot.scene) {
+      const open = availability(st, spot.scene);
+      if (!open.open) return this.say(open.why ?? 'Not yet.');
       this.cameras.main.fadeOut(350);
       this.cameras.main.once('camerafadeoutcomplete', () => this.scene.start('Social', { sceneId: spot.scene }));
     }

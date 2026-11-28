@@ -44,6 +44,8 @@ export interface GameState {
   secret: SecretState;
   /** How much the partner doubts YOU (rises if you're caught hiding things). */
   suspicionOfYou: number;
+  /** Story progress: approved (the elders said yes), fights (count), married… */
+  flags: Record<string, boolean | number>;
   log: LogEntry[];
   pos: { map: string; tile: [number, number] };
 }
@@ -78,6 +80,7 @@ export function newGame(seed: number, player: Character, partnerGender: Gender =
     friends: [],
     secret: newSecret(player.seed),
     suspicionOfYou: 0,
+    flags: {},
     log: [],
     pos: { map: 'compound', tile: [2, 8] },
   };

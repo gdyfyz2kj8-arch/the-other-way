@@ -34,6 +34,7 @@ export function load(storage: Storage | undefined = defaultStorage()): GameState
     data.friends ??= [];
     data.secret ??= newSecret(data.player.seed);
     data.suspicionOfYou ??= 0;
+    data.flags ??= {};
     data.player.region ??= 'any';
     data.partner.region ??= 'east-africa';
     for (const r of data.relatives ?? []) r.region ??= 'east-africa';

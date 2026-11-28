@@ -8,7 +8,9 @@ import { generateCharacter, type Character } from '../core/characters';
 import { meetFriend, type Friend } from '../core/friends';
 import { session, saveNow, clamp } from '../game';
 import { CULTURES, familyPull } from '../data/cultures';
-import { ETHIOPIA_SCENES, earnedReward, type SceneDef } from '../data/ethiopia/scenes';
+import { ETHIOPIA_SCENES, earnedReward, forbiddenMove, type SceneDef, type SceneId } from '../data/ethiopia/scenes';
+import { resolveConflict, CONFLICT_STYLES, type ConflictStyle } from '../core/conflict';
+import { FIGHT_TOPICS, pickFightTopic, type FightTopic } from '../core/calendar';
 import { stageFor, perceive, xpFrom, canPreview, STAGES } from '../core/competence';
 import { endWeek } from '../core/week';
 
@@ -20,7 +22,7 @@ const ALL_MOVES: Move[] = [
 const NO_TARGET: Move[] = ['excuse'];
 // Amharic-English phrases a couple can coin together (ቆንጆ = beautiful, እሺ = okay).
 const PHRASES = ['ቆንጆ honey', 'ishi, babe', 'betam cute', 'a shiro emergency', 'the coffee look'];
-const ROLE_LABEL: Record<string, string> = { partner: 'your partner', elder: 'grandfather', mother: 'mother', brother: 'brother', vendor: 'scarf vendor', stranger: 'a stranger' };
+const ROLE_LABEL: Record<string, string> = { partner: 'your partner', elder: 'grandfather', mother: 'mother', brother: 'brother', vendor: 'scarf vendor', stranger: 'a stranger', advocate: 'your stand-in elder' };
 
 /** One social scene (dinner, coffee ceremony, Merkato…), driven by its SceneDef. */
 export class Social extends Phaser.Scene {
@@ -40,16 +42,21 @@ export class Social extends Phaser.Scene {
   private moveButtons: ReturnType<typeof button>[] = [];
   private rng = makeRng(Date.now());
   private busy = false;
+  private vulnerability = 0; // honest moments that landed (for consensus in a big fight)
+  private topic: FightTopic | null = null;
+  private finaleButtons: Phaser.GameObjects.Container[] = [];
+  private fightOutcome = '';
 
   constructor() { super('Social'); }
 
-  async create(data: { sceneId?: SceneDef['id'] }) {
+  async create(data: { sceneId?: SceneId }) {
     const st = session.state;
     if (!st) return this.scene.start('Title');
     this.def = ETHIOPIA_SCENES[data?.sceneId ?? 'dinner'];
     this.cameras.main.fadeIn(300);
     this.rng = makeRng(st.seed + st.week * 101 + this.def.id.length);
-    Object.assign(this, { challenge: null, pending: null, lastHidden: null, moveButtons: [], busy: false, honored: 0 });
+    Object.assign(this, { challenge: null, pending: null, lastHidden: null, moveButtons: [], busy: false, honored: 0, vulnerability: 0, finaleButtons: [], fightOutcome: '' });
+    this.topic = this.def.finale === 'conflict' ? pickFightTopic(st) : null;
     this.seatBars = new Map();
     this.local = new Map();
     this.drawSetting();
@@ -62,6 +69,11 @@ export class Social extends Phaser.Scene {
       if (who === 'partner') c = st.partner;
       else if (who === 'vendor') c = this.unique((n) => generateCharacter(st.seed + st.week * 17 + n, 'm', 'ethiopia'));
       else if (who === 'stranger') { this.stranger = this.unique((n) => meetFriend(st.seed + st.week * 29 + n, this.def.reward?.friend ?? 'chance')); c = this.stranger; }
+      else if (who === 'advocate') {
+        const base = this.unique((n) => generateCharacter(st.seed + 404 + n, 'm', 'ethiopia'));
+        c = { ...base, name: `Ato ${base.name}`, age: 68 };
+        this.local.set('advocate', 50);
+      }
       else c = st.relatives.find((r) => r.id === who);
       if (!c) continue;
       people.set(who, c);
@@ -77,7 +89,7 @@ export class Social extends Phaser.Scene {
 
     const spots = actors.length === 4
       ? [[W / 2 - 370, 140], [W / 2 - 130, 52], [W / 2 + 130, 52], [W / 2 + 370, 140]]
-      : [[W / 2 - 340, 120], [W / 2, 60], [W / 2 + 340, 120]];
+      : actors.length === 3 ? [[W / 2 - 340, 120], [W / 2, 60], [W / 2 + 340, 120]] : [[W / 2, 90]];
     for (const [i, a] of actors.entries()) {
       const key = await loadFace(this, people.get(a.id)!);
       if (!this.scene.isActive()) return;
@@ -102,7 +114,7 @@ export class Social extends Phaser.Scene {
       this.moveButtons.push(button(this, bx, by, bw, bh, MOVE_LABELS[m], () => this.pick(m), i % 2 ? COLORS.teal : COLORS.clay));
     });
     this.rollTopic();
-    this.log(this.def.intro);
+    this.log(this.topic ? `${FIGHT_TOPICS[this.topic].title}. ${FIGHT_TOPICS[this.topic].setup(st.partner.name)} The last of your ${this.def.spec.actions} actions decides how it ends.` : this.def.intro);
     this.refreshAp();
   }
 
@@ -131,6 +143,13 @@ export class Social extends Phaser.Scene {
       for (let i = 0; i < 6; i++) g.fillStyle(0xf3e6cf, 1).fillCircle(W / 2 + 30 + i * 20, 214, 7); // little sini cups
       g.fillStyle(0xcfcfcf, 0.35).fillEllipse(W / 2 - 120, 150, 30, 80); // incense smoke
       text(this, W / 2 + 90, 180, 'abol · tona · baraka', 16, '#e8dcc0').setOrigin(0.5);
+    } else if (this.def.setting === 'shimagle') {
+      g.fillStyle(0x4a3226, 1).fillRect(0, 230, W, 360); // the sitting room
+      g.fillStyle(0x6b2a1a, 0.5).fillRect(0, 222, W, 8); // a woven runner along the wall
+    } else if (this.def.setting === 'fight') {
+      g.fillStyle(0x10141f, 1).fillRect(0, 0, W, H); // late at night
+      g.fillStyle(0x2d3e50, 1).fillRect(80, 120, 180, 120); // a window
+      g.fillStyle(0xf3e6cf, 0.9).fillCircle(200, 160, 16); // the moon over Addis
     } else {
       const awnings = [0xc8553d, 0xf2a541, 0x2e6f74, 0x8c2f39, 0x5b4b8a, 0x3d6b35];
       awnings.forEach((c, i) => g.fillStyle(c, 1).fillTriangle(60 + i * 200, 250, 160 + i * 200, 210, 260 + i * 200, 250));
@@ -171,7 +190,7 @@ export class Social extends Phaser.Scene {
 
   private pick(m: Move) {
     if (this.busy || this.ctx.ap <= 0) return;
-    if (NO_TARGET.includes(m)) return this.apply(m, 'partner');
+    if (NO_TARGET.includes(m)) return this.apply(m, this.ctx.actors[0].id);
     this.pending = m;
     const st = session.state!;
     const hint = m === 'joke' && canPreview(stageFor(st.meters.language))
@@ -202,8 +221,11 @@ export class Social extends Phaser.Scene {
     }
 
     // 2) Your move.
-    const r = resolveMove(this.ctx, m, target, this.rng.next(), { topic: m === 'joke' ? this.nextTopic : undefined });
+    const forbidden = forbiddenMove(this.def, m, target);
+    if (forbidden && this.ctx.ap > 0) this.ctx.ap -= 1;
+    const r = forbidden ?? resolveMove(this.ctx, m, target, this.rng.next(), { topic: m === 'joke' ? this.nextTopic : undefined });
     if (!r.ok) return this.log(r.text);
+    if (m === 'share-true' && r.outcome === 'land' && target === 'partner') this.vulnerability += 1;
     if (m === 'joke') this.rollTopic();
     const familyDelta = Object.entries(r.deltas.standing ?? {}).filter(([id]) => !this.local.has(id)).reduce((a, [, b]) => a + b, 0);
     if (familyDelta < 0) r.deltas.loveThem = (r.deltas.loveThem ?? 0) + Math.round(familyDelta * familyPull(CULTURE) / 2);
@@ -256,8 +278,50 @@ export class Social extends Phaser.Scene {
       st.log.push({ week: st.week, kind: 'counter', text: say, weight: 1 });
       saveNow();
       this.busy = false;
-      if (this.ctx.ap <= 0) this.time.delayedCall(1400, () => this.finish());
+      if (this.def.finale === 'conflict' && this.ctx.ap === 1) this.time.delayedCall(1200, () => this.showConflictFinale());
+      else if (this.ctx.ap <= 0) this.time.delayedCall(1400, () => this.finish());
     });
+  }
+
+  /** The last action of a big fight: choose how it ends (Romano's four styles). */
+  private showConflictFinale() {
+    this.moveButtons.forEach((b) => b.setVisible(false));
+    this.challenge = null;
+    this.counterText.setText('');
+    this.log(`Last action. How does this end?${this.vulnerability ? `  (${this.vulnerability} honest moment${this.vulnerability > 1 ? 's' : ''} landed tonight.)` : '  (Nothing honest has landed tonight. Working it out will be hard.)'}`);
+    const styles = Object.keys(CONFLICT_STYLES) as ConflictStyle[];
+    const bw = 300, gap = 10, left = (W - (bw * 4 + gap * 3)) / 2;
+    styles.forEach((style, i) => {
+      const x = left + bw / 2 + i * (bw + gap);
+      const b = button(this, x, H - 92, bw, 70, CONFLICT_STYLES[style].label, () => this.endFight(style), [COLORS.clay, COLORS.teal, 0x5b4b8a, 0x3d6b35][i]);
+      const blurb = text(this, x, H - 44, CONFLICT_STYLES[style].blurb, 14, COLORS.sand, { align: 'center', wordWrap: { width: bw - 10 } }).setOrigin(0.5, 0);
+      this.finaleButtons.push(b, this.add.container(0, 0, [blurb]));
+    });
+    saveNow();
+  }
+
+  private endFight(style: ConflictStyle) {
+    const st = session.state!;
+    this.finaleButtons.forEach((b) => b.destroy());
+    const res = resolveConflict(style, { roll: this.rng.next(), vulnerability: this.vulnerability });
+    this.ctx.ap = 0;
+    this.applyDeltas(res.deltas, stakesScale(this.def.spec.stakes));
+    for (const id of Object.keys(st.standing)) st.standing[id] = clamp(st.standing[id] + (res.familyStanding ?? 0));
+    const touched = this.topic ? FIGHT_TOPICS[this.topic].value.filter((v) => st.player.values.includes(v)) : [];
+    if (res.lingering) {
+      const extra = touched.length ? 1 : 0; // giving in on one of YOUR values hurts longer
+      st.lingering.push({ spirit: res.lingering.spirit - extra, weeksLeft: res.lingering.weeks, why: this.topic ?? 'a fight' });
+    }
+    st.flags.fights = Number(st.flags.fights ?? 0) + 1;
+    st.log.push({
+      week: st.week, kind: 'big-fight',
+      text: `${this.topic ? FIGHT_TOPICS[this.topic].title : 'A fight'}: ${CONFLICT_STYLES[res.style].label}${res.valueBroken && touched.length ? ` (gave up on ${touched.join(', ')})` : ''}`,
+      weight: 9,
+    });
+    for (let i = 0; i < res.weeksCost - 1; i++) endWeek(st); // consensus takes longer
+    this.fightOutcome = `${CONFLICT_STYLES[res.style].label}: ${res.text}` + (res.valueBroken && touched.length ? `  That one cost you some ${touched.join(' and ')}.` : '');
+    this.refreshAp();
+    this.finish();
   }
 
   private applyDeltas(d: Deltas, scale = 1) {
@@ -280,8 +344,16 @@ export class Social extends Phaser.Scene {
 
   private finish() {
     const st = session.state!;
-    const got = earnedReward(this.def, this.honored, { etiquettes: st.etiquettes, friends: st.friends.length });
+    const fam = st.relatives.map((r) => st.standing[r.id] ?? 40);
+    const got = earnedReward(this.def, this.honored, { etiquettes: st.etiquettes, friends: st.friends.length }, fam.reduce((a, b) => a + b, 0) / fam.length);
     const news: string[] = [];
+    if (got.approval) {
+      st.flags.approved = true;
+      st.log.push({ week: st.week, kind: 'approved', text: 'The elders agreed the match', weight: 9 });
+      news.push('★ The elders agreed. The family approves the match. The wedding can be planned.');
+    } else if (this.def.reward?.approval) {
+      news.push('The elders want to meet again. Win over more of the family first.');
+    }
     if (got.etiquette) {
       st.etiquettes.push(got.etiquette);
       st.log.push({ week: st.week, kind: 'etiquette', text: `Earned the ${got.etiquette} etiquette`, weight: 5 });
@@ -296,7 +368,7 @@ export class Social extends Phaser.Scene {
     saveNow();
     this.moveButtons.forEach((b) => b.setVisible(false));
     this.log(`${this.def.endLine}\nTheir love: ${Math.round(st.meters.loveThem)} · Your spirit: ${Math.round(st.meters.spirit)} · $${st.player.money.toLocaleString()}`);
-    this.counterText.setText([...news, ...week].join('\n'));
+    this.counterText.setText([this.fightOutcome, ...news, ...week].filter(Boolean).join('\n'));
     button(this, W / 2, 430, 320, 60, 'Back to the compound', () => {
       st.pos.tile = [5, 8];
       saveNow();

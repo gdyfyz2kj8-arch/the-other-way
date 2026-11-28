@@ -7,7 +7,7 @@ import type { Trait, Value } from './characters';
 export type Move =
   | 'flirt' | 'joke' | 'compliment' | 'defer' | 'share-true' | 'show-off' | 'hold-hands' | 'excuse'
   | 'inside-joke' | 'ask-theirs' | 'share-yours' | 'check';
-export type Role = 'partner' | 'mother' | 'brother' | 'elder' | 'vendor' | 'stranger';
+export type Role = 'partner' | 'mother' | 'brother' | 'elder' | 'vendor' | 'stranger' | 'advocate';
 export type Outcome = 'land' | 'flat' | 'offend' | 'no-ap';
 
 export interface Actor {

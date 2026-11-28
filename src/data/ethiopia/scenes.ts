@@ -1,12 +1,13 @@
 import { SCENES, type SceneSpec, type SceneArchetype } from '../../core/scene';
 import type { CounterPool } from '../../core/counter';
-import type { Move } from '../../core/social';
+import type { Move, MoveResult } from '../../core/social';
 
-export type CastMember = 'partner' | 'mother' | 'brother' | 'elder' | 'vendor' | 'stranger';
-export type Setting = 'dinner' | 'coffee' | 'market';
+export type CastMember = 'partner' | 'mother' | 'brother' | 'elder' | 'vendor' | 'stranger' | 'advocate';
+export type Setting = 'dinner' | 'coffee' | 'market' | 'shimagle' | 'fight';
+export type SceneId = 'dinner' | 'coffee' | 'market' | 'shimagle' | 'fight';
 
 export interface SceneDef {
-  id: 'dinner' | 'coffee' | 'market';
+  id: SceneId;
   archetype: SceneArchetype;
   spec: SceneSpec;
   /** Closing line: "Dinner is over." */
@@ -17,11 +18,15 @@ export interface SceneDef {
   pool: CounterPool;
   /** Moves that make no sense here (e.g. no "Our Thing" with a fabric vendor). */
   hidden?: Move[];
-  /** What you can earn: an etiquette, or a new friend. */
-  reward?: { etiquette?: string; friend?: string; needHonored: number };
+  /** Moves that are out of turn here, unless aimed at these cast members. */
+  forbidden?: { moves: Move[]; except: CastMember[]; text: string };
+  /** The last action is a special choice instead of a move. */
+  finale?: 'conflict';
+  /** What you can earn: an etiquette, a new friend, or the family's approval. */
+  reward?: { etiquette?: string; friend?: string; approval?: boolean; needHonored: number; needFamily?: number };
 }
 
-export const ETHIOPIA_SCENES: Record<SceneDef['id'], SceneDef> = {
+export const ETHIOPIA_SCENES: Record<SceneId, SceneDef> = {
   dinner: {
     id: 'dinner', archetype: 'family-meal', spec: SCENES.dinner, setting: 'dinner', endLine: 'Dinner is over. The family walks you to the gate.',
     cast: ['partner', 'mother', 'elder', 'brother'],
@@ -105,12 +110,112 @@ export const ETHIOPIA_SCENES: Record<SceneDef['id'], SceneDef> = {
     hidden: ['inside-joke', 'hold-hands'],
     reward: { friend: 'a language exchange at Merkato', needHonored: 2 },
   },
+  shimagle: {
+    id: 'shimagle', archetype: 'elders-negotiation', spec: SCENES.shimagle, setting: 'shimagle',
+    endLine: 'The elders stand, shake hands all round, and say nothing about what was decided. Then the mother hugs you.',
+    cast: ['advocate', 'elder', 'mother', 'brother'],
+    intro: 'The shimagle: elders meet to agree the match. You are not really supposed to speak. Your stand-in elder speaks for you. Work through him, defer to the family, and keep your opinions to yourself.',
+    forbidden: {
+      moves: ['joke', 'flirt', 'show-off', 'share-yours', 'hold-hands', 'inside-joke'],
+      except: ['advocate'],
+      text: 'You speak out of turn. Every elder in the room looks at your stand-in, as if to ask: did you not explain anything to this person?',
+    },
+    pool: {
+      family: false,
+      challenges: [
+        {
+          by: 'brother', id: 'telosh',
+          text: 'The brother lists what the family expects as telosh: gold for the bride\'s side, a sheep, traditional clothes. He looks straight at you.',
+          expects: ['defer', 'share-true'], bonus: { standing: { brother: 8, mother: 4 } }, penalty: { standing: { brother: -8 }, suspicion: 2 },
+          goodText: 'You nod and let your elder answer with numbers. The brother seems satisfied. For now.',
+          badText: 'Your face says "a SHEEP?" before your mouth can stop it. The brother notes it.',
+        },
+        {
+          by: 'elder', id: 'lineage',
+          text: 'The grandfather asks about your family going back seven generations. Your stand-in turns to you, pen ready.',
+          expects: ['share-true', 'defer'], bonus: { standing: { elder: 8 } }, penalty: { standing: { elder: -6 } },
+          goodText: 'You give what you know honestly, including the great-uncle nobody talks about. The grandfather appreciates the honesty more than the lineage.',
+          badText: 'You make up a great-grandfather. Your stand-in writes it down. You will have to remember him forever now.',
+        },
+        {
+          by: 'mother', id: 'church',
+          text: 'The mother asks, gently, whether the wedding will be in the church. The room waits.',
+          expects: ['defer', 'share-true', 'ask-theirs'], bonus: { standing: { mother: 9, elder: 4 } }, penalty: { standing: { mother: -8 } },
+          goodText: 'You say yes, and ask what it will involve. She holds your hand, briefly. That says a lot, here.',
+          badText: 'You hesitate. Her smile stays, but something behind it closes.',
+        },
+        {
+          by: 'advocate', id: 'brief',
+          text: 'Your stand-in elder leans over and whispers: "Tell me one true thing about why you love this family\'s child. I will say it better."',
+          expects: ['share-true', 'compliment'], bonus: { standing: { advocate: 10, elder: 4, mother: 4 } }, penalty: { standing: { advocate: -4 } },
+          goodText: 'You tell him. He stands and says it in Amharic, slower and grander. The mother wipes her eyes.',
+          badText: 'You shrug. He sighs and improvises something about your "excellent teeth."',
+        },
+      ],
+      ambient: [
+        { by: 'elder', text: 'pours a drink for your stand-in elder. A good sign, apparently.', deltas: {} },
+        { by: 'mother', text: 'brings out roasted barley (kolo) and watches you eat it.', deltas: {} },
+        { by: 'advocate', text: 'says something long that makes the whole room laugh. You laugh too, a second late.', deltas: { language: 1 } },
+      ],
+    },
+    hidden: ['inside-joke', 'hold-hands', 'flirt'],
+    reward: { approval: true, needHonored: 3, needFamily: 50 },
+  },
+  fight: {
+    id: 'fight', archetype: 'big-fight', spec: SCENES.bigFight, setting: 'fight',
+    endLine: 'It is very late. The fight is over, one way or another.',
+    cast: ['partner'],
+    intro: '',
+    finale: 'conflict',
+    pool: {
+      family: false,
+      challenges: [
+        {
+          by: 'partner', id: 'family-first',
+          text: '"In my family, we help each other. That is what family IS. Why is that so hard for you?"',
+          expects: ['share-true', 'ask-theirs'], bonus: { loveThem: 5 }, penalty: { loveThem: -5 },
+          goodText: 'You tell them honestly what scares you about it, and ask what it means to them. Their shoulders drop a little.',
+          badText: 'You argue the point. You are right, technically. It does not help at all.',
+        },
+        {
+          by: 'partner', id: 'never-asked',
+          text: '"You never even asked what I want. You just decided."',
+          expects: ['ask-theirs', 'check'], bonus: { loveThem: 6 }, penalty: { loveThem: -6 },
+          goodText: 'So you ask. And you listen. It takes a while. It is worth it.',
+          badText: 'You explain what you want again, louder.',
+        },
+        {
+          by: 'partner', id: 'silence',
+          text: 'They go quiet and look at the floor for a long time.',
+          expects: ['share-true', 'defer', 'compliment'], bonus: { loveThem: 4, loveYou: 3 }, penalty: { loveThem: -3 },
+          goodText: 'You sit with them in it, and then say the thing you were afraid to say. They look up.',
+          badText: 'You fill the silence with an argument. They look away again.',
+        },
+      ],
+      ambient: [
+        { by: 'partner', text: 'paces to the window and back.', deltas: {} },
+        { by: 'partner', text: 'switches to Amharic, mid-sentence, on the angriest part.', deltas: { language: 1 } },
+        { by: 'partner', text: 'laughs once, despite themselves, then remembers they are angry.', deltas: { loveThem: 1 } },
+      ],
+    },
+    hidden: ['hold-hands', 'show-off', 'share-yours'],
+  },
 };
 
-/** Did the scene earn its reward? */
-export function earnedReward(def: SceneDef, honored: number, already: { etiquettes: string[]; friends: number }): { etiquette?: string; friend?: string } {
+/** A move that is out of turn in this scene: an automatic offense, or null. */
+export function forbiddenMove(def: SceneDef, move: Move, target: string): MoveResult | null {
+  const f = def.forbidden;
+  if (!f || !f.moves.includes(move) || f.except.includes(target as CastMember)) return null;
+  const family = def.cast.filter((c) => !f.except.includes(c) && c !== 'partner');
+  return { ok: true, outcome: 'offend', text: f.text, deltas: { standing: Object.fromEntries(family.map((c) => [c, -5])) } };
+}
+
+/** Did the scene earn its reward? familyAvg = average standing with the family. */
+export function earnedReward(def: SceneDef, honored: number, already: { etiquettes: string[]; friends: number }, familyAvg = 50): { etiquette?: string; friend?: string; approval?: boolean } {
   const r = def.reward;
   if (!r || honored < r.needHonored) return {};
+  if (r.needFamily && familyAvg < r.needFamily) return {};
+  if (r.approval) return { approval: true };
   if (r.etiquette && !already.etiquettes.includes(r.etiquette)) return { etiquette: r.etiquette };
   if (r.friend && already.friends === 0) return { friend: r.friend };
   return {};
