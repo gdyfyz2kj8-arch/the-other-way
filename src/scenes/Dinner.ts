@@ -7,6 +7,7 @@ import { makeRng } from '../core/rng';
 import { session, saveNow, clamp } from '../game';
 import { CULTURES, familyPull } from '../data/cultures';
 import { stageFor, perceive, xpFrom, canPreview, STAGES } from '../core/competence';
+import { endWeek } from '../core/week';
 
 const SPEC = SCENES.dinner; // 6 actions, everyday stakes
 const CULTURE = CULTURES.ethiopia;
@@ -229,11 +230,11 @@ export class Dinner extends Phaser.Scene {
 
   private finish() {
     const st = session.state!;
-    st.week += 1;
+    const week = endWeek(st);
     saveNow();
     this.moveButtons.forEach((b) => b.setEnabled(false));
-    this.counterText.setText('');
     this.log(`Dinner is over. ${st.partner.name} walks you to the gate.\nTheir love: ${Math.round(st.meters.loveThem)} · Your spirit: ${Math.round(st.meters.spirit)} · The family is watching.`);
+    this.counterText.setText(week.join('\n'));
     button(this, W / 2, 400, 320, 60, 'Back to the compound', () => {
       st.pos.tile = [7, 4];
       saveNow();

@@ -4,9 +4,10 @@ import { generateCharacter, type Character } from '../core/characters';
 import { randomSeed } from '../core/rng';
 import { newGame } from '../core/state';
 import { session, saveNow } from '../game';
+import { SECRETS, drawSecret } from '../core/secrets';
 
 const CARD_W = 196;
-const CARD_H = 404;
+const CARD_H = 448;
 
 export class CharacterSelect extends Phaser.Scene {
   private chosen: Character | null = null;
@@ -55,7 +56,8 @@ export class CharacterSelect extends Phaser.Scene {
     const vals = text(this, 0, 58, `Values\n${p.values.join(' · ')}`, 16, COLORS.cream, { align: 'center', wordWrap: { width: CARD_W - 20 } }).setOrigin(0.5, 0);
     const traits = text(this, 0, vals.y + vals.height + 8, p.traits.join(', '), 16, '#f2a541', { fontStyle: 'italic' }).setOrigin(0.5, 0);
     const money = text(this, 0, traits.y + traits.height + 8, `$${p.money.toLocaleString()} saved`, 16, COLORS.sand).setOrigin(0.5, 0);
-    c.add([bg, face, name, town, vals, traits, money]);
+    const secret = text(this, 0, money.y + money.height + 6, `🤫 ${SECRETS[drawSecret(p.seed)].label}`, 15, '#e8a0a0', { fontStyle: 'italic' }).setOrigin(0.5, 0);
+    c.add([bg, face, name, town, vals, traits, money, secret]);
     c.setSize(CARD_W, CARD_H).setInteractive({ useHandCursor: true });
     c.on('pointerup', () => {
       this.chosen = p;

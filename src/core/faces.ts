@@ -73,7 +73,8 @@ export function faceSvg(seed: number, opts: FaceOpts): string {
   const ea = opts.region === 'east-africa';
   const skin = r.pick(ea ? SKIN.slice(3) : SKIN);
   const hair = r.pick(ea ? HAIR.slice(0, 3) : HAIR);
-  const iris = r.pick(ea ? IRIS.slice(0, 2).concat(IRIS[5]) : IRIS);
+  const darkSkin = SKIN.indexOf(skin) >= 5;
+  const iris = r.pick(ea || (darkSkin && r.next() < 0.9) ? IRIS.slice(0, 2).concat(IRIS[5]) : IRIS);
   const shirt = r.pick(SHIRT);
   const accent = r.pick(SHIRT);
   const bg = r.pick(BG);

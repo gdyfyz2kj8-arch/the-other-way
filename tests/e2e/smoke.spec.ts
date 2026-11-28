@@ -37,6 +37,11 @@ test('title → character select → compound → family dinner', async ({ brows
   await page.waitForTimeout(1200);
   await page.screenshot({ path: 'test-results/03-compound.png' });
 
+  await tapGame(page, 120, 590 - 46); // open "Your secret"
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: 'test-results/03b-secret.png' });
+  await tapGame(page, 640 + 240, 450); // Close
+  await page.waitForTimeout(300);
   await tapGame(page, 300, 300); // tap somewhere on the map: must not freeze
   await page.waitForTimeout(800);
   await page.evaluate(() => (window as any).__game.scene.getScene('Explore').walkTo([7, 3]));

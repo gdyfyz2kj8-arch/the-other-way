@@ -1,6 +1,7 @@
 import { makeRng } from './rng';
 import { generateCharacter, generatePartner, type Character, type Gender, type Partner } from './characters';
 import type { Friend } from './friends';
+import { newSecret, type SecretState } from './secrets';
 
 export type RelativeRole = 'mother' | 'brother' | 'elder';
 
@@ -39,6 +40,10 @@ export interface GameState {
   lingering: { spirit: number; weeksLeft: number; why: string }[];
   /** Friends outside the relationship. */
   friends: Friend[];
+  /** The player's own hidden side hustle. */
+  secret: SecretState;
+  /** How much the partner doubts YOU (rises if you're caught hiding things). */
+  suspicionOfYou: number;
   log: LogEntry[];
   pos: { map: string; tile: [number, number] };
 }
@@ -71,6 +76,8 @@ export function newGame(seed: number, player: Character, partnerGender: Gender =
     insidePhrases: [],
     lingering: [],
     friends: [],
+    secret: newSecret(player.seed),
+    suspicionOfYou: 0,
     log: [],
     pos: { map: 'compound', tile: [2, 8] },
   };

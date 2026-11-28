@@ -4,6 +4,8 @@ import { isoToScreen, screenToIso, TILE_W, TILE_H } from '../core/iso';
 import { findPath, type Tile } from '../core/path';
 import compound from '../data/ethiopia/compound.json';
 import { session, saveNow } from '../game';
+import { SECRETS } from '../core/secrets';
+import { reveal } from '../core/week';
 
 const TOP: Record<number, number> = { 0: 0xc9a27a, 2: 0x8c2f39, 3: 0x7fa65a, 4: 0x6f9a4a, 5: 0xb5835a };
 const BLOCK_TOP = 0x8a6a52;
@@ -162,6 +164,37 @@ export class Explore extends Phaser.Scene {
       add(text(this, W - 20, 20, 'Saves are off on this device.', 16, '#f2a541').setOrigin(1, 0));
     }
     add(button(this, W - 110, H - 46, 190, 60, 'Title', () => this.scene.start('Title'), COLORS.teal));
+    add(button(this, 120, H - 46, 210, 60, '🤫 Your secret', () => this.secretPanel(), 0x8c2f39));
+  }
+
+  private secretPanel() {
+    const st = session.state!;
+    const def = SECRETS[st.secret.id];
+    const layer = this.add.container(0, 0).setScrollFactor(0).setDepth(50);
+    const shade = this.add.rectangle(0, 0, W, H, 0x000000, 0.7).setOrigin(0).setInteractive();
+    const panel = this.add.graphics().fillStyle(0x2a201a, 1).fillRoundedRect(W / 2 - 360, 60, 720, 450, 22);
+    const title = text(this, W / 2, 90, `🤫 ${def.label}`, 30, COLORS.cream, { fontStyle: '800' }).setOrigin(0.5, 0);
+    const body = st.secret.revealed
+      ? `It's out in the open now. ${st.partner.name} knows.`
+      : `${def.description}\n\n+$${def.weeklyIncome} a week · Hidden for ${st.secret.weeksHidden} weeks\nChance it slips out: ${Math.round(st.secret.risk / 2)}% a week${st.secret.active ? '' : ' (you\'ve gone quiet)'}\n${st.partner.name} doesn't know.`;
+    const t = text(this, W / 2, 150, body, 21, COLORS.sand, { align: 'center', wordWrap: { width: 640 } }).setOrigin(0.5, 0);
+    layer.add([shade, panel, title, t]);
+    const close = () => layer.destroy();
+    if (!st.secret.revealed) {
+      layer.add(button(this, W / 2 - 240, 450, 220, 64, st.secret.active ? 'Go quiet' : 'Start again', () => {
+        st.secret.active = !st.secret.active;
+        saveNow();
+        close();
+        this.say(st.secret.active ? 'Back in business. The risk starts climbing again.' : 'You pause it. No money, but the risk cools off week by week.');
+      }, COLORS.teal));
+      layer.add(button(this, W / 2, 450, 240, 64, `Tell ${st.partner.name}`, () => {
+        const lines = reveal(st, 'confess', Math.random());
+        saveNow();
+        close();
+        this.say(lines.join(' '));
+      }));
+    }
+    layer.add(button(this, W / 2 + 240, 450, 200, 64, 'Close', close, 0x5b4b8a));
   }
 
   private say(s: string) {
