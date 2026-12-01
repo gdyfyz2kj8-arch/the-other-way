@@ -79,7 +79,8 @@ describe('inside phrases', () => {
 });
 
 describe('culture data', () => {
-  it('Ethiopia: PDA 2, family approval 5', () => {
-    expect(CULTURES.ethiopia).toMatchObject({ pdaTolerance: 2, familyApproval: 5 });
+  it('Ethiopia, from WVS Wave 7: PDA 2, family approval 4, and religion, marriage and family as taboo topics', () => {
+    expect(CULTURES.ethiopia).toMatchObject({ pdaTolerance: 2, familyApproval: 4 });
+    expect(CULTURES.ethiopia.taboos).toEqual(['religion', 'marriage', 'family']);
   });
 });

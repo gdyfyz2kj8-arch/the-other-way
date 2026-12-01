@@ -299,7 +299,7 @@ test('holidays, Amharic, the phrasebook, fasting, a cold war and a confessional'
   await page.waitForTimeout(1500);
   expect(await page.evaluate(() => (window as any).__game.scene.getScene('Social').run.def.id)).toBe('meskel');
   await page.screenshot({ path: 'test-results/22-meskel-start.png' });
-  await tapMove(page, 'amharic');
+  await tapMove(page, 'speak');
   await page.waitForTimeout(200);
   await tapGame(page, 640 - 370, 140); // the first seat
   await page.waitForTimeout(1300);

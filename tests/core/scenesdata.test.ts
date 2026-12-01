@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { ETHIOPIA_SCENES, earnedReward } from '../../src/data/ethiopia/scenes';
+import { ETHIOPIA_SCENES } from '../../src/data/ethiopia';
+import { earnedReward } from '../../src/data/scenes';
 import { counterMove } from '../../src/core/counter';
 import { newSceneCtx, type Actor } from '../../src/core/social';
 import { makeRng } from '../../src/core/rng';
@@ -39,9 +40,9 @@ describe('Ethiopia scenes', () => {
   });
 
   it('the Ethiopia pack fills the shared archetypes with its own scenes', () => {
-    const p = PACKS.ethiopia.scenes;
-    expect(p['family-meal']?.id).toBe('dinner');
-    expect(p['hospitality-ritual']?.id).toBe('coffee');
-    expect(p.market?.id).toBe('market');
+    const p = PACKS.ethiopia!.scenes;
+    expect(p.dinner.archetype).toBe('family-meal');
+    expect(p.coffee.archetype).toBe('hospitality-ritual');
+    expect(p.market.archetype).toBe('market');
   });
 });

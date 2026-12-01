@@ -5,7 +5,10 @@
 import { newGame, type GameState } from '../src/core/state';
 import { generateCharacter } from '../src/core/characters';
 import { SceneRun, ALL_MOVES, NO_TARGET } from '../src/core/sceneRun';
-import { ETHIOPIA_SCENES, type SceneId } from '../src/data/ethiopia/scenes';
+import type { SceneId } from '../src/data/scenes';
+import { pack } from '../src/data/packs';
+import { sceneDef, isFasting } from '../src/data/pack';
+import type { CountryId } from '../src/core/country';
 import { availability } from '../src/core/calendar';
 import { nextScheme, applySchemeChoice, type SchemeChoice } from '../src/core/scheme';
 import { endWeek, reveal, curtainCall } from '../src/core/week';
@@ -14,7 +17,6 @@ import { makeRng, type Rng } from '../src/core/rng';
 import type { Move } from '../src/core/social';
 import type { ConflictStyle } from '../src/core/conflict';
 import { BALANCE } from '../src/core/balance';
-import { HOLIDAYS, isFasting } from '../src/data/ethiopia/seasons';
 import type { ConfessionKind } from '../src/core/confessional';
 
 export type Policy = 'spammer' | 'thoughtful' | 'random' | 'casual';
@@ -47,7 +49,7 @@ function choose(p: Policy, run: SceneRun, r: Rng): Pick {
     for (const move of ['ask-theirs', 'compliment', 'defer'] as Move[]) if (id !== 'partner') options.push({ move, target: id });
   }
   if (ids.includes('partner')) for (const move of ['share-true', 'ask-theirs', 'joke', 'compliment', 'inside-joke'] as Move[]) options.push({ move, target: 'partner' });
-  if (run.st.phrasebook.length > 1) options.push({ move: 'amharic', target: r.pick(ids) });
+  if (run.st.phrasebook.length > 1) options.push({ move: 'speak', target: r.pick(ids) });
   // A cold war: go first.
   for (const id of ids) if (run.st.coldWars.some((c) => c.with === id)) return { move: 'share-true', target: id };
   const fresh = options.filter((o) => moves.includes(o.move) && !(run.ctx.used[`${o.move}:${o.target}`] >= 1));
@@ -66,7 +68,7 @@ function schemeChoice(p: Policy, r: Rng): SchemeChoice {
   return 'ask';
 }
 
-const STORY: SceneId[] = ['confrontation', 'wedding', 'fight', 'shimagle', ...HOLIDAYS.map((h) => h.id)];
+const STORY: SceneId[] = ['confrontation', 'wedding', 'fight', 'shimagle'];
 const DAILY: SceneId[] = ['dinner', 'coffee', 'market'];
 
 export interface RunResult {
@@ -78,10 +80,12 @@ export interface RunResult {
   spirit: number; drained: number; family: number; weeks: number;
 }
 
-export function simulate(seed: number, p: Policy): RunResult {
+export function simulate(seed: number, p: Policy, country: CountryId = 'ethiopia'): RunResult {
   const r = makeRng(seed * 13 + 7);
   const player = generateCharacter(seed, r.next() < 0.5 ? 'f' : 'm', 'usa');
-  const st: GameState = newGame(seed, player);
+  const st: GameState = newGame(seed, player, undefined, country);
+  const cp = pack(country);
+  const story = [...STORY, ...cp.holidays.map((h) => h.id)];
   const res: RunResult = { ending: 'flight-home', motive: st.partner.motive, policy: p, love: {}, maxedWeek: null, approvedWeek: null, marriedWeek: null, spirit: 0, drained: 0, family: 0, weeks: 0, coldWars: 0, words: 0, holidays: 0, fasted: false, caughtTranslations: 0, confessionals: 0 };
   let daily = 0;
   while (st.week <= 52 && st.meters.spirit > 0 && !st.flags.exposed) {
@@ -94,13 +98,13 @@ export function simulate(seed: number, p: Policy): RunResult {
       const ev = nextScheme(st);
       if (ev) applySchemeChoice(st, ev, schemeChoice(p, r));
     }
-    if (isFasting(st.week) && st.flags.fasting === undefined) st.flags.fasting = p === 'thoughtful' || (p === 'casual' && r.next() < 0.5) || (p === 'random' && r.next() < 0.5);
+    if (isFasting(cp, st.week) && st.flags.fasting === undefined) st.flags.fasting = p === 'thoughtful' || (p === 'casual' && r.next() < 0.5) || (p === 'random' && r.next() < 0.5);
     // One scene a week; the random player sometimes takes a quiet week.
     if (p === 'random' && r.next() < 0.15) { endWeek(st); continue; }
-    let id = STORY.find((s) => availability(st, s).open && (s !== 'confrontation' || p !== 'spammer'));
+    let id = story.find((s) => availability(st, s).open && (s !== 'confrontation' || p !== 'spammer'));
     if (id === 'fight' && r.next() < 0.5) id = undefined; // fights aren't always that week
     if (!id) id = DAILY[daily++ % DAILY.length];
-    const run = new SceneRun(st, ETHIOPIA_SCENES[id], seed * 31 + st.week);
+    const run = new SceneRun(st, sceneDef(cp, id), seed * 31 + st.week);
     let guard = 30;
     while (!run.over && guard-- > 0) {
       if (run.finaleDue && run.def.finale === 'conflict') { run.endFight(fightStyle(p, run, r)); break; }
@@ -139,10 +143,10 @@ const pct = (n: number, d: number) => `${Math.round((100 * n) / Math.max(1, d))}
 const avg = (ys: number[]) => { const xs = ys.filter((x) => typeof x === 'number' && !isNaN(x)); return xs.length ? Math.round(xs.reduce((a, b) => a + b, 0) / xs.length) : NaN; };
 const med = (xs: number[]) => { const s = xs.filter((x) => x !== null).sort((a, b) => a - b); return s.length ? s[Math.floor(s.length / 2)] : NaN; };
 
-export function report(runs = 600) {
+export function report(runs = 600, country: CountryId = 'ethiopia') {
   const lines: string[] = [];
   for (const p of ['thoughtful', 'casual', 'random', 'spammer'] as Policy[]) {
-    const rs = Array.from({ length: runs }, (_, i) => simulate(1000 + i, p));
+    const rs = Array.from({ length: runs }, (_, i) => simulate(1000 + i, p, country));
     const sincere = rs.filter((x) => x.motive === 'sincere');
     const schemers = rs.filter((x) => x.motive !== 'sincere');
     const endings = (xs: RunResult[]) => Object.entries(xs.reduce<Record<string, number>>((a, x) => ((a[x.ending] = (a[x.ending] ?? 0) + 1), a), {}))
@@ -163,4 +167,7 @@ if (process.argv.includes('--old')) {
   // The rules before this balance pass, for comparison.
   Object.assign(BALANCE, { driftMarried: 0, startLove: 60, floor: 1, easyBelow: 100, driftPerWeek: 0, driftAbove: 101, driftApart: 0, repeatShare: 1, repeatFlatAt: 999 });
 }
-if (process.argv[1]?.endsWith('sim.ts')) console.log(report(Number(process.argv[2] ?? 600)));
+if (process.argv[1]?.endsWith('sim.ts')) {
+  const country = (process.argv.find((a) => a.startsWith('--country='))?.slice(10) ?? 'ethiopia') as CountryId;
+  console.log(`Country: ${country}`, report(Number(process.argv[2] ?? 600), country));
+}

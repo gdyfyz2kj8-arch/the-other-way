@@ -1,24 +1,25 @@
-import type { SceneArchetype } from '../core/scene';
-import { ETHIOPIA_SCENES, type SceneDef } from './ethiopia/scenes';
+import type { CountryPack } from './pack';
+import type { CountryId } from '../core/country';
+import { ETHIOPIA } from './ethiopia';
+import { MEXICO } from './mexico';
+import { JAPAN } from './japan';
+import { EGYPT } from './egypt';
+import { PHILIPPINES } from './philippines';
+import { VIETNAM } from './vietnam';
 
 /**
- * Country content packs. Each fills the shared scene archetypes with its own
- * customs, cast, challenges and rewards. Adding a country = adding a pack;
- * the engine doesn't change.
+ * Country content packs. Adding a country = adding a pack; the engine doesn't change.
  */
-export interface CountryPack {
-  country: string;
-  scenes: Partial<Record<SceneArchetype, SceneDef>>;
-  /** The country's calendar: holidays that reuse the same slots with their own meaning. */
-  holidays: SceneDef[];
-}
-const isHoliday = (d: SceneDef) => !!d.sets?.startsWith('holiday:');
-
-export const PACKS: Record<string, CountryPack> = {
-  ethiopia: {
-    country: 'ethiopia',
-    scenes: Object.fromEntries(Object.values(ETHIOPIA_SCENES).filter((d) => !isHoliday(d)).map((d) => [d.archetype, d])),
-    holidays: Object.values(ETHIOPIA_SCENES).filter(isHoliday),
-  },
-  // japan: { country: 'japan', scenes: { 'hospitality-ritual': teaCeremony, ... } }  (2027 patch)
+export const PACKS: Partial<Record<CountryId, CountryPack>> = {
+  ethiopia: ETHIOPIA,
+  mexico: MEXICO,
+  japan: JAPAN,
+  egypt: EGYPT,
+  philippines: PHILIPPINES,
+  vietnam: VIETNAM,
 };
+
+/** The pack for a country (falls back to Ethiopia, the first map). */
+export const pack = (id: string): CountryPack => PACKS[id as CountryId] ?? ETHIOPIA;
+export const packOf = (st: { country: string }) => pack(st.country);
+export const availablePacks = () => Object.values(PACKS) as CountryPack[];

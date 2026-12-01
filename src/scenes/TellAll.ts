@@ -3,6 +3,7 @@ import { W, H, COLORS, text, button, loadFace } from '../ui/kit';
 import { session, saveNow } from '../game';
 import { computeEnding, ENDINGS } from '../core/endings';
 import { curtainCall } from '../core/week';
+import { ABOUT_WVS } from '../core/credits';
 import { libraryTellAll, type TellAllLine } from '../core/tellall/library';
 import { chooseTellAllEngine, detectEnv } from '../core/tellall/capability';
 import { aiTellAll } from '../core/tellall/ai';
@@ -79,6 +80,7 @@ export class TellAll extends Phaser.Scene {
     this.speakerText.setColor(COLOR[l.speaker]);
     this.lineText.setText(l.text).setFontSize(l.speaker === 'VERDICT' ? 30 : 24);
     if (this.i === this.lines.length - 1) {
+      text(this, W / 2, H - 112, ABOUT_WVS.short, 13, '#c9b79c', { fontStyle: 'italic', align: 'center', wordWrap: { width: W - 200 } }).setOrigin(0.5);
       button(this, W / 2, H - 60, 320, 64, 'Start a new life', () => {
         try { localStorage.removeItem('otw.save.v1'); } catch { /* saves are off */ }
         session.state = null;

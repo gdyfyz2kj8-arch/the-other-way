@@ -8,13 +8,15 @@ import { makeRng as rng2 } from './rng';
 import { coldWarTick } from './pride';
 import { airEpisode } from './confessional';
 import { learnWord } from './language';
-import { isFasting, isRainy, seasonNote } from '../data/ethiopia/seasons';
+import { packOf } from '../data/packs';
+import { fill, isFasting, inSeason, nextHoliday, type CountryPack } from '../data/pack';
 
 const clamp = (v: number) => Math.max(0, Math.min(100, v));
 
 /** Everything that happens when a week ends. Returns lines to show the player. */
 export function endWeek(st: GameState): string[] {
   const out: string[] = [];
+  const p = packOf(st);
   const r = makeRng(st.seed * 7 + st.week * 131);
   // The honeymoon fades a little every week; faster from the top, and faster still apart.
   const together = st.flags.togetherWeek === st.week;
@@ -39,13 +41,13 @@ export function endWeek(st: GameState): string[] {
   }
 
   // The calendar: fasting season and the long rains.
-  if (isFasting(st.week)) {
+  if (isFasting(p, st.week)) {
     const elders = ['mother', 'elder'].filter((id) => id in st.standing);
     if (st.flags.fasting) {
       st.meters.spirit = clamp(st.meters.spirit - 1);
       for (const id of elders) st.standing[id] = clamp(st.standing[id] + 1);
       st.flags.fastWeeks = Number(st.flags.fastWeeks ?? 0) + 1;
-      if (Number(st.flags.fastWeeks) >= 6) st.flags.fasted = true;
+      if (Number(st.flags.fastWeeks) >= Math.max(2, Math.ceil(((p.fast!.to - p.fast!.from) + 1) * 0.75))) st.flags.fasted = true;
     } else if (st.flags.fasting === false) {
       for (const id of elders) st.standing[id] = clamp(st.standing[id] - 1);
     }
@@ -54,12 +56,12 @@ export function endWeek(st: GameState): string[] {
       out.push('Filming eating videos during the fast feels… riskier than usual.');
     }
   }
-  if (isRainy(st.week) && !st.friends.length) {
+  if (inSeason(p, st.week) && !st.friends.length) {
     st.meters.spirit = clamp(st.meters.spirit - 1);
-    if (st.week % 3 === 0) out.push('Rain on the tin roof, all day. You have nobody to call.');
+    if (st.week % 3 === 0) out.push(p.season!.lonely);
   }
   st.week += 1;
-  const note = seasonNote(st.week);
+  const note = weekNote(p, st.week);
   if (note) out.push(note);
 
   // Lingering effects (e.g. weeks after giving in on something big).
@@ -91,7 +93,7 @@ export function endWeek(st: GameState): string[] {
   // and may catch something your partner translated… creatively.
   const tutor = st.friends.find((f) => /language/i.test(f.metThrough));
   if (tutor && st.week % 3 === 0) {
-    const w = learnWord(st);
+    const w = learnWord(st, p.lang.words);
     if (w) out.push(`${tutor.name} teaches you a new word: ${w.am} (${w.roman}), "${w.means}."`);
   }
   const slip = tutor && st.mistranslations.find((m) => !m.caught);
@@ -106,7 +108,7 @@ export function endWeek(st: GameState): string[] {
   if (st.week > 6 && !st.flags.exposed) {
     for (const f of st.friends) {
       const w = friendWarning(f, st.partner.motive, r);
-      if (w) { st.meters.suspicion = clamp(st.meters.suspicion + w.suspicion); out.push(w.text); break; }
+      if (w) { st.meters.suspicion = clamp(st.meters.suspicion + w.suspicion); out.push(fill(w.text, p)); break; }
     }
   }
   return out;
@@ -121,6 +123,15 @@ export function curtainCall(st: GameState): string[] {
   const lines = reveal(st, 'caught', rng2(st.seed * 5 + 52).next());
   st.log.push({ week: st.week, kind: 'tellall-bombshell', text: `The host reveals ${SECRETS[st.secret.id].label.toLowerCase()} on live TV`, weight: 10 });
   return lines;
+}
+
+/** What the calendar says at the start of a week: a one-off note, a holiday coming, a season beginning. */
+export function weekNote(p: CountryPack, week: number): string | null {
+  if (p.notes[week]) return p.notes[week];
+  const h = nextHoliday(p, week);
+  if (h && h.week - 1 === week) return `${h.name} is coming: ${h.when}. The family is already preparing.`;
+  if (p.season && week === p.season.from) return p.season.arrives;
+  return null;
 }
 
 export function reveal(st: GameState, how: 'confess' | 'caught', roll: number): string[] {

@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { W, H, COLORS, text, button } from '../ui/kit';
 import { load } from '../core/save';
 import { session } from '../game';
+import { ABOUT_WVS } from '../core/credits';
 
 export class Title extends Phaser.Scene {
   constructor() { super('Title'); }
@@ -40,5 +41,18 @@ export class Title extends Phaser.Scene {
     } else {
       button(this, W / 2, H - 90, 340, 72, 'Start a new life', () => this.scene.start('CharacterSelect'));
     }
+    button(this, W - 130, 40, 220, 50, '📊 About the data', () => this.aboutPanel(), 0x5b4b8a);
+  }
+
+  /** Credits for the World Values Survey: what it is, what it shaped, and the citation. */
+  private aboutPanel() {
+    const layer = this.add.container(0, 0).setDepth(50);
+    const shade = this.add.rectangle(0, 0, W, H, 0x000000, 0.85).setOrigin(0).setInteractive();
+    const panel = this.add.graphics().fillStyle(0x2a201a, 1).fillRoundedRect(80, 30, W - 160, H - 60, 22);
+    const title = text(this, W / 2, 54, ABOUT_WVS.title, 30, COLORS.cream, { fontStyle: '800' }).setOrigin(0.5, 0);
+    const body = text(this, 120, 110, ABOUT_WVS.body.join('\n\n'), 19, COLORS.sand, { wordWrap: { width: W - 240 }, lineSpacing: 4 });
+    const cite = text(this, 120, H - 170, `Source: ${ABOUT_WVS.citation}`, 14, '#c9b79c', { wordWrap: { width: W - 240 }, fontStyle: 'italic' });
+    layer.add([shade, panel, title, body, cite]);
+    layer.add(button(this, W / 2, H - 70, 200, 56, 'Close', () => layer.destroy(), 0x5b4b8a));
   }
 }

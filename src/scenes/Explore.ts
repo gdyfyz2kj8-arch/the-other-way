@@ -1,32 +1,31 @@
 import Phaser from 'phaser';
+import { cultureNotes } from '../core/wvs';
+import { ABOUT_WVS } from '../core/credits';
 import { W, H, COLORS, text, loadFace, meterBar, button } from '../ui/kit';
 import { isoToScreen, screenToIso, TILE_W, TILE_H } from '../core/iso';
 import { findPath, type Tile } from '../core/path';
-import compound from '../data/ethiopia/compound.json';
 import { session, saveNow } from '../game';
 import { SECRETS } from '../core/secrets';
 import { reveal } from '../core/week';
 import { availability } from '../core/calendar';
 import { endWeek } from '../core/week';
 import { nextScheme, applySchemeChoice } from '../core/scheme';
-import type { SceneId } from '../data/ethiopia/scenes';
-import { holidayThisWeek, isFasting, HOLIDAYS } from '../data/ethiopia/seasons';
-import { WORDS } from '../core/language';
-import { SCENES } from '../core/scene';
+import { packOf } from '../data/packs';
+import { holidayThisWeek, nextHoliday, isFasting, sceneDef, type CountryPack, type Hotspot } from '../data/pack';
 
-const TOP: Record<number, number> = { 0: 0xc9a27a, 2: 0x8c2f39, 3: 0x7fa65a, 4: 0x6f9a4a, 5: 0xb5835a };
+const BASE_TOP: Record<number, number> = { 0: 0xc9a27a, 2: 0x8c2f39, 3: 0x7fa65a, 4: 0x6f9a4a, 5: 0xb5835a };
 const BLOCK_TOP = 0x8a6a52;
 const BLOCK_SIDE_L = 0x5e4636;
 const BLOCK_SIDE_R = 0x4a372a;
 const ORIGIN = { x: W / 2, y: 70 };
 
-type Hotspot = { tile: number[]; kind: string; label: string; scene?: SceneId };
 
 export class Explore extends Phaser.Scene {
   private player!: Phaser.GameObjects.Container;
   private tile: Tile = [5, 9];
   private walking = false;
   private toast?: Phaser.GameObjects.Text;
+  private pack!: CountryPack;
 
   constructor() { super('Explore'); }
 
@@ -34,6 +33,7 @@ export class Explore extends Phaser.Scene {
     const st = session.state;
     if (!st) return this.scene.start('Title');
     if (st.week > 52 || st.meters.spirit <= 0 || st.flags.exposed) return this.scene.start('TellAll');
+    this.pack = packOf(st);
     this.tile = st.pos.tile;
     this.cameras.main.setBackgroundColor('#2a201a');
 
@@ -43,7 +43,7 @@ export class Explore extends Phaser.Scene {
     // the partner waits by the house door
     const pKey = await loadFace(this, st.partner);
     const meKey = await loadFace(this, st.player);
-    world.add(this.token(6, 4, pKey, st.partner.name));
+    world.add(this.token(this.pack.map.partnerTile[0], this.pack.map.partnerTile[1], pKey, st.partner.name));
     this.player = this.token(this.tile[0], this.tile[1], meKey, 'You');
     world.add(this.player);
 
@@ -61,20 +61,21 @@ export class Explore extends Phaser.Scene {
     this.hud();
     const ev = st.week % 2 === 0 && st.flags.schemeWeek !== st.week ? nextScheme(st) : null;
     if (ev) return this.schemePanel(ev);
-    if (isFasting(st.week) && st.flags.fasting === undefined) return this.fastPanel();
+    if (isFasting(this.pack, st.week) && st.flags.fasting === undefined) return this.fastPanel();
     if (data?.arriving) {
-      this.say(`Week 1. You landed at Bole this morning. ${st.partner.name} met you with flowers… and a handshake. A firm one.`);
+      this.say(this.pack.arrival(st.partner.name));
     } else if (data?.note) {
       this.say(`Week ${st.week}. ${data.note}`);
     } else {
-      this.say(`Week ${st.week}. The compound is quiet. Somewhere, someone is roasting coffee.`);
+      this.say(`Week ${st.week}. A quiet morning in ${this.pack.city}. Somewhere, someone is cooking for twelve.`);
     }
   }
 
   private drawMap(world: Phaser.GameObjects.Container) {
     const g = this.add.graphics();
     world.add(g);
-    const grid = compound.grid;
+    const grid = this.pack.map.grid;
+    const TOP = { ...BASE_TOP, ...this.pack.map.palette };
     for (let y = 0; y < grid.length; y++) {
       for (let x = 0; x < grid[0].length; x++) {
         const t = grid[y][x];
@@ -92,11 +93,14 @@ export class Explore extends Phaser.Scene {
         }
       }
     }
-    for (const h of compound.hotspots as Hotspot[]) {
+    for (const h of this.pack.map.hotspots) {
       const { x, y } = isoToScreen(h.tile[0], h.tile[1]);
-      const hol = holidayThisWeek(session.state!.week);
-      const next = HOLIDAYS.find((x) => x.week > session.state!.week);
-      const name = h.kind === 'holiday' ? (hol ? `✦ ${hol.name} · ${SCENES[hol.id].actions} actions` : next ? `Next holiday: ${next.name} (wk ${next.week})` : 'No more holidays this year') : h.label;
+      const st = session.state!;
+      const hol = holidayThisWeek(this.pack, st.week, st.flags);
+      const next = nextHoliday(this.pack, st.week);
+      const def = h.scene === 'holiday' ? null : this.pack.scenes[h.scene];
+      const name = def ? `${def.spec.title} · ${def.spec.actions} actions`
+        : hol ? `✦ ${hol.name} · ${hol.scene.spec.actions} actions` : next ? `Next holiday: ${next.name} (wk ${next.week})` : 'No more holidays this year';
       const label = text(this, ORIGIN.x + x, ORIGIN.y + y - 30, name, 18, COLORS.cream, { backgroundColor: '#000000aa', padding: { x: 8, y: 4 } }).setOrigin(0.5);
       world.add(label);
     }
@@ -131,7 +135,7 @@ export class Explore extends Phaser.Scene {
 
   private walkTo(target: Tile) {
     if (this.walking || !this.player?.active) return;
-    const path = findPath(compound.grid, this.tile, target).slice(1);
+    const path = findPath(this.pack.map.grid, this.tile, target).slice(1);
     if (!path.length) return;
     this.walking = true;
     const step = () => {
@@ -154,19 +158,19 @@ export class Explore extends Phaser.Scene {
     const st = session.state!;
     st.pos.tile = this.tile;
     saveNow();
-    const spot = (compound.hotspots as Hotspot[]).find((h) => h.tile[0] === this.tile[0] && h.tile[1] === this.tile[1]);
+    const spot: Hotspot | undefined = this.pack.map.hotspots.find((h) => h.tile[0] === this.tile[0] && h.tile[1] === this.tile[1]);
     if (!spot) return;
-    if (spot.kind === 'holiday') {
-      const hol = holidayThisWeek(st.week);
-      if (!hol) return this.say('No holiday this week. The calendar has 13 months; one will come.');
-      spot.scene = hol.id;
+    let sceneId: string = spot.scene;
+    if (spot.scene === 'holiday') {
+      const hol = holidayThisWeek(this.pack, st.week, st.flags);
+      if (!hol) return this.say('No holiday this week. One will come; the family will make sure of it.');
+      sceneId = hol.id;
     }
-    if (spot.scene) {
-      const open = availability(st, spot.scene);
-      if (!open.open) return this.say(open.why ?? 'Not yet.');
-      this.cameras.main.fadeOut(350);
-      this.cameras.main.once('camerafadeoutcomplete', () => this.scene.start('Social', { sceneId: spot.scene }));
-    }
+    const open = availability(st, sceneId);
+    if (!open.open) return this.say(open.why ?? 'Not yet.');
+    sceneDef(this.pack, sceneId); // must exist
+    this.cameras.main.fadeOut(350);
+    this.cameras.main.once('camerafadeoutcomplete', () => this.scene.start('Social', { sceneId }));
   }
 
   private hud() {
@@ -174,9 +178,10 @@ export class Explore extends Phaser.Scene {
     const panel = this.add.graphics().setScrollFactor(0);
     panel.fillStyle(0x000000, 0.45).fillRoundedRect(12, 12, 410, 118, 14);
     const add = <T extends Phaser.GameObjects.GameObject>(o: T) => (o as unknown as Phaser.GameObjects.Components.ScrollFactor).setScrollFactor(0) && o;
-    add(text(this, 28, 22, `Week ${st.week} of 52 · Addis Ababa`, 20, COLORS.cream, { fontStyle: '700' }));
+    add(text(this, 28, 22, `Week ${st.week} of 52 · ${this.pack.city}`, 20, COLORS.cream, { fontStyle: '700' }));
     const love = meterBar(this, 28, 78, 170, '❤ Their love', COLORS.clay);
     const spirit = meterBar(this, 230, 78, 170, '✦ Your spirit', COLORS.gold);
+    [...love.parts, ...spirit.parts].forEach(add); // the HUD stays put while the map camera moves
     if (st.coldWars.length) {
       const who = st.coldWars.map((c) => (c.with === 'partner' ? st.partner.name : st.relatives.find((r) => r.id === c.with)?.name ?? c.with));
       add(text(this, 28, 140, `❄ Cold war with ${who.join(', ')}. Someone has to go first.`, 16, '#a8d0ff', { backgroundColor: '#00000088', padding: { x: 8, y: 4 } }));
@@ -184,13 +189,13 @@ export class Explore extends Phaser.Scene {
     add(text(this, 28, 96, `$${st.player.money.toLocaleString()} · ${st.friends.length} friend${st.friends.length === 1 ? '' : 's'} · ${st.etiquettes.length ? st.etiquettes.join(', ') : 'no etiquettes yet'}`, 15, COLORS.sand, { wordWrap: { width: 380 } }));
     love.set(st.meters.loveThem);
     spirit.set(st.meters.spirit);
-    this.children.list.slice(-4).forEach((o) => (o as unknown as Phaser.GameObjects.Components.ScrollFactor).setScrollFactor?.(0));
     if (session.saveWarning) {
       add(text(this, W - 20, 20, 'Saves are off on this device.', 16, '#f2a541').setOrigin(1, 0));
     }
     add(button(this, W - 110, H - 46, 190, 60, 'Title', () => this.scene.start('Title'), COLORS.teal));
     add(button(this, 120, H - 46, 210, 60, '🤫 Your secret', () => this.secretPanel(), 0x8c2f39));
     add(button(this, 120, H - 116, 210, 60, `📖 Phrasebook (${st.phrasebook.length})`, () => this.phrasebookPanel(), COLORS.teal));
+    add(button(this, 120, H - 186, 210, 60, '📊 By the numbers', () => this.numbersPanel(), 0x4a6b3a));
     add(button(this, W - 110, H - 116, 190, 60, 'Quiet week ▸', () => {
       const lines = endWeek(st);
       saveNow();
@@ -220,24 +225,51 @@ export class Explore extends Phaser.Scene {
     layer.setScrollFactor(0, 0, true); // buttons must stay put while the map camera moves
   }
 
-  /** Abiy Tsom: fast with the family, or don't. */
+  /** A fasting season (Abiy Tsom, Ramadan, Lent): fast with the family, or don't. */
   private fastPanel() {
     const st = session.state!;
     const layer = this.add.container(0, 0).setScrollFactor(0).setDepth(50);
     const shade = this.add.rectangle(0, 0, W, H, 0x000000, 0.7).setOrigin(0).setInteractive();
     const panel = this.add.graphics().fillStyle(0x2a201a, 1).fillRoundedRect(W / 2 - 380, 70, 760, 430, 22);
-    const title = text(this, W / 2, 96, 'Abiy Tsom, the great fast', 28, COLORS.cream, { fontStyle: '800' }).setOrigin(0.5, 0);
-    const body = text(this, W / 2, 160, `Fifty-five days without meat, dairy or eggs, ending at Fasika. ${st.partner.name}'s family keeps it strictly. Nobody says you have to. Everybody will notice.`, 22, COLORS.sand, { align: 'center', wordWrap: { width: 680 } }).setOrigin(0.5, 0);
+    const fast = this.pack.fast!;
+    const title = text(this, W / 2, 96, fast.name, 28, COLORS.cream, { fontStyle: '800' }).setOrigin(0.5, 0);
+    const body = text(this, W / 2, 160, fast.prompt(st.partner.name), 22, COLORS.sand, { align: 'center', wordWrap: { width: 680 } }).setOrigin(0.5, 0);
     layer.add([shade, panel, title, body]);
-    const choose = (fast: boolean) => {
-      st.flags.fasting = fast;
-      st.log.push({ week: st.week, kind: 'fast', text: fast ? 'Kept the great fast with the family' : 'Decided not to keep the fast', weight: 5 });
+    const choose = (yes: boolean) => {
+      st.flags.fasting = yes;
+      st.log.push({ week: st.week, kind: 'fast', text: yes ? `Kept ${fast.name.split(',')[0]} with the family` : `Decided not to keep ${fast.name.split(',')[0]}`, weight: 5 });
       saveNow();
       layer.destroy();
-      this.say(fast ? 'Shiro, lentils and a great deal of injera for the next two months. The mother approves, quietly.' : 'You\'ll eat as usual. The mother says nothing, which you will hear about later.');
+      this.say(yes ? fast.yes : fast.no);
     };
     layer.add(button(this, W / 2 - 170, 430, 300, 66, 'Fast with them', () => choose(true), COLORS.teal));
     layer.add(button(this, W / 2 + 170, 430, 300, 66, 'Not this year', () => choose(false), 0x5b4b8a));
+    layer.setScrollFactor(0, 0, true);
+  }
+
+  /** What the World Values Survey says about this country, next to the US. */
+  private numbersPanel() {
+    const layer = this.add.container(0, 0).setScrollFactor(0).setDepth(50);
+    const shade = this.add.rectangle(0, 0, W, H, 0x000000, 0.75).setOrigin(0).setInteractive();
+    const panel = this.add.graphics().fillStyle(0x2a201a, 1).fillRoundedRect(W / 2 - 470, 40, 940, 620, 22);
+    const title = text(this, W / 2, 62, `${this.pack.name.replace(/^the /, 'The ')}, by the numbers`, 28, COLORS.cream, { fontStyle: '800' }).setOrigin(0.5, 0);
+    layer.add([shade, panel, title]);
+    const here = this.pack.name.replace(/^the /, '');
+    layer.add(text(this, W / 2 + 150, 112, here, 16, '#f2a541', { fontStyle: '700' }).setOrigin(0.5, 0));
+    layer.add(text(this, W / 2 + 330, 112, 'US', 16, '#8fb8de', { fontStyle: '700' }).setOrigin(0.5, 0));
+    cultureNotes(this.pack.id).forEach((n, i) => {
+      const y = 140 + i * 48;
+      layer.add(text(this, W / 2 - 440, y, `% who ${n.label}`, 17, COLORS.sand, { wordWrap: { width: 470 } }));
+      const g = this.add.graphics();
+      g.fillStyle(0x000000, 0.35).fillRect(W / 2 + 60, y + 2, 180, 12).fillRect(W / 2 + 260, y + 2, 140, 12);
+      g.fillStyle(COLORS.gold, 1).fillRect(W / 2 + 60, y + 2, 180 * n.here, 12);
+      g.fillStyle(0x8fb8de, 1).fillRect(W / 2 + 260, y + 2, 140 * n.us, 12);
+      layer.add([g,
+        text(this, W / 2 + 150, y + 18, `${Math.round(n.here * 100)}%`, 15, COLORS.cream).setOrigin(0.5, 0),
+        text(this, W / 2 + 330, y + 18, `${Math.round(n.us * 100)}%`, 15, COLORS.cream).setOrigin(0.5, 0)]);
+    });
+    layer.add(text(this, W / 2, 600, ABOUT_WVS.short, 14, COLORS.sand, { fontStyle: 'italic', align: 'center', wordWrap: { width: 880 } }).setOrigin(0.5, 1));
+    layer.add(button(this, W / 2, 630, 200, 44, 'Close', () => layer.destroy(), COLORS.teal));
     layer.setScrollFactor(0, 0, true);
   }
 
@@ -246,7 +278,8 @@ export class Explore extends Phaser.Scene {
     const layer = this.add.container(0, 0).setScrollFactor(0).setDepth(50);
     const shade = this.add.rectangle(0, 0, W, H, 0x000000, 0.75).setOrigin(0).setInteractive();
     const panel = this.add.graphics().fillStyle(0x2a201a, 1).fillRoundedRect(60, 30, W - 120, 520, 22);
-    const title = text(this, W / 2, 46, `📖 Phrasebook · ${st.phrasebook.length} of ${WORDS.length} words`, 26, COLORS.cream, { fontStyle: '800' }).setOrigin(0.5, 0);
+    const WORDS = this.pack.lang.words;
+    const title = text(this, W / 2, 46, `📖 ${this.pack.lang.name} phrasebook · ${st.phrasebook.length} of ${WORDS.length} words`, 26, COLORS.cream, { fontStyle: '800' }).setOrigin(0.5, 0);
     layer.add([shade, panel, title]);
     WORDS.forEach((w, i) => {
       const known = st.phrasebook.includes(w.id);

@@ -36,40 +36,13 @@ export interface LastAction {
   outcome: Outcome;
 }
 
-const GURSHA: Challenge = {
-  id: 'gursha',
-  text: 'She holds out a bite of injera wrapped around doro wat, straight to your mouth. Gursha.',
-  expects: ['defer', 'compliment'],
-  bonus: { standing: { mother: 8 }, loveThem: 3 },
-  penalty: { standing: { mother: -8 } },
-  goodText: 'You take it. The table erupts. You are, briefly, family.',
-  badText: 'You hesitate. Her hand stays out a second too long. The table goes quiet.',
-};
-
-const SHEBA: Challenge = {
-  id: 'sheba',
-  text: 'The grandfather begins the story of the Queen of Sheba, slowly, watching to see if you care.',
-  expects: ['ask-theirs'],
-  bonus: { standing: { elder: 7 }, language: 3 },
-  penalty: { standing: { elder: -3 } },
-  goodText: 'You ask about Menelik. His eyes light up. The story gets longer, and better.',
-  badText: 'You drift. He notices, and finishes the story for the others.',
-};
-
-const MONEY_Q: Challenge = {
-  id: 'money-question',
-  text: '"So," says the brother, "in America, how much does a house cost? Roughly."',
-  expects: ['share-true', 'ask-theirs'],
-  bonus: { suspicion: -2, standing: { brother: 4 } },
-  penalty: { suspicion: 4 },
-  goodText: 'You answer honestly and turn it back: what does he dream of? The tension eases.',
-  badText: 'You dodge it. He smiles like he learned something anyway.',
-};
-
 const name = (ctx: SceneCtx, id: string) => ctx.actors.find((a) => a.id === id)?.name ?? id;
 const present = (ctx: SceneCtx, id: string) => ctx.actors.some((a) => a.id === id);
 
-export function counterMove(ctx: SceneCtx, last: LastAction, rng: Rng, scene: CounterPool = {}): CounterResult {
+/** A country's family-table moments: being fed by hand, the elder's story, the money question. */
+export interface FamilyPool { feed: Challenge; story: Challenge; moneyQ: Challenge; translate: string }
+
+export function counterMove(ctx: SceneCtx, last: LastAction, rng: Rng, scene: CounterPool = {}, fam?: FamilyPool): CounterResult {
   const { move, target, outcome } = last;
 
   // Someone defends a relative you offended.
@@ -86,9 +59,9 @@ export function counterMove(ctx: SceneCtx, last: LastAction, rng: Rng, scene: Co
       return { actorId: 'partner', text: `${name(ctx, 'partner')} bumps your foot under the table. "Later," they whisper.`, deltas: { loveYou: 2 } };
     }
   }
-  // Warmth with the mother can turn into gursha.
-  if (target === 'mother' && outcome === 'land' && present(ctx, 'mother') && rng.next() < 0.5) {
-    return { actorId: 'mother', text: `${name(ctx, 'mother')} smiles and reaches for the injera.`, deltas: {}, challenge: GURSHA };
+  // Warmth with the mother can turn into being fed by hand (gursha, in Ethiopia).
+  if (fam && target === 'mother' && outcome === 'land' && present(ctx, 'mother') && rng.next() < 0.5) {
+    return { actorId: 'mother', text: `${name(ctx, 'mother')} smiles and reaches for the food.`, deltas: {}, challenge: fam.feed };
   }
   // Too much talk about home: the elder pushes back.
   if (move === 'share-yours' && present(ctx, 'elder') && rng.next() < 0.5) {
@@ -99,11 +72,11 @@ export function counterMove(ctx: SceneCtx, last: LastAction, rng: Rng, scene: Co
     ...(scene.challenges ?? []).map((ch) => () => (present(ctx, ch.by) ? { actorId: ch.by, text: `${name(ctx, ch.by)} turns to you.`, deltas: {}, challenge: ch } : null)),
     ...(scene.ambient ?? []).map((a) => () => (present(ctx, a.by) ? { actorId: a.by, text: `${name(ctx, a.by)} ${a.text}`, deltas: a.deltas } : null)),
   ];
-  const family: (() => CounterResult | null)[] = scene.family === false ? [] : [
-    () => (present(ctx, 'brother') ? { actorId: 'brother', text: `${name(ctx, 'brother')} leans back.`, deltas: {}, challenge: MONEY_Q } : null),
-    () => (present(ctx, 'elder') ? { actorId: 'elder', text: `${name(ctx, 'elder')} clears his throat.`, deltas: {}, challenge: SHEBA } : null),
+  const family: (() => CounterResult | null)[] = scene.family === false || !fam ? [] : [
+    () => (present(ctx, 'brother') ? { actorId: 'brother', text: `${name(ctx, 'brother')} leans back.`, deltas: {}, challenge: fam.moneyQ } : null),
+    () => (present(ctx, 'elder') ? { actorId: 'elder', text: `${name(ctx, 'elder')} clears his throat.`, deltas: {}, challenge: fam.story } : null),
     () => (present(ctx, 'mother') ? { actorId: 'mother', text: `${name(ctx, 'mother')} puts another helping on your plate. Refusing is not an option.`, deltas: { spirit: -1 } } : null),
-    () => (present(ctx, 'mother') ? { actorId: 'mother', text: `${name(ctx, 'mother')} says something long and warm in Amharic. Your partner translates: "She says welcome." It was much longer than "welcome."`, deltas: { suspicion: 1 } } : null),
+    () => (present(ctx, 'mother') ? { actorId: 'mother', text: `${name(ctx, 'mother')} ${fam.translate}`, deltas: { suspicion: 1 } } : null),
     () => ({ actorId: 'partner', text: `${name(ctx, 'partner')} refills your coffee without being asked.`, deltas: { loveYou: 1 } }),
   ];
   // Scene-specific beats come first more often than not.

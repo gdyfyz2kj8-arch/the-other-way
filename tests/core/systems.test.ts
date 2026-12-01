@@ -3,13 +3,19 @@ import { newGame, type GameState } from '../../src/core/state';
 import { generateCharacter } from '../../src/core/characters';
 import { makeRng } from '../../src/core/rng';
 import { SceneRun } from '../../src/core/sceneRun';
-import { ETHIOPIA_SCENES } from '../../src/data/ethiopia/scenes';
+import { ETHIOPIA, ETHIOPIA_SCENES } from '../../src/data/ethiopia';
 import { endWeek } from '../../src/core/week';
 import { answerSting, stingChallenge, startColdWar, tryBreakIce, coldWarTick, COLD_WAR_WEEKS } from '../../src/core/pride';
 import { rivalsFor, rivalOf, jealousy, saboteurChallenge } from '../../src/core/family';
 import { confessionalMoment, confessionalOptions, recordConfessional, airEpisode, AIR_EVERY } from '../../src/core/confessional';
-import { WORDS, word, wordFits, learnWord } from '../../src/core/language';
-import { holidayThisWeek, seasonNote, isFasting } from '../../src/data/ethiopia/seasons';
+import { word as wordIn, wordFits, learnWord } from '../../src/core/language';
+const WORDS = ETHIOPIA.lang.words;
+const word = (id: string) => wordIn(WORDS, id);
+import { holidayThisWeek as hol, isFasting as fasting } from '../../src/data/pack';
+import { weekNote } from '../../src/core/week';
+const holidayThisWeek = (w: number) => hol(ETHIOPIA, w);
+const seasonNote = (w: number) => weekNote(ETHIOPIA, w);
+const isFasting = (w: number) => fasting(ETHIOPIA, w);
 import { availability } from '../../src/core/calendar';
 import { libraryTellAll } from '../../src/core/tellall/library';
 import { load, save } from '../../src/core/save';
@@ -113,17 +119,17 @@ describe('the phrasebook and the translator', () => {
   it('you start knowing hello, and learn words in order', () => {
     const g = game();
     expect(g.phrasebook).toEqual(['selam']);
-    expect(learnWord(g)?.id).toBe(WORDS[1].id);
+    expect(learnWord(g, WORDS)?.id).toBe(WORDS[1].id);
   });
   it('the right word in the right place lands; the wrong place is a blunder', () => {
     const g = game();
     g.phrasebook.push('buna', 'beqa');
     const run = new SceneRun(g, ETHIOPIA_SCENES.coffee, 4);
     run.nextWord = word('buna');
-    expect(run.play('amharic', 'elder').outcome).toBe('land');
+    expect(run.play('speak', 'elder').outcome).toBe('land');
     expect(wordFits(word('beqa'), { sceneId: 'dinner', target: 'mother', afterOffend: false })).toBe(false);
     run.nextWord = word('beqa');
-    expect(run.play('amharic', 'mother').outcome).toBe('offend'); // you told your mother-in-law ENOUGH
+    expect(run.play('speak', 'mother').outcome).toBe('offend'); // you told your mother-in-law ENOUGH
     expect(g.log.some((l) => l.kind === 'word-blunder')).toBe(true);
   });
   it('a language-exchange friend catches a creative translation', () => {

@@ -66,6 +66,7 @@ export function meterBar(scene: Phaser.Scene, x: number, y: number, w: number, l
   const g = scene.add.graphics();
   const t = text(scene, x, y - 22, label, 16, COLORS.sand);
   return {
+    parts: [g, t] as Phaser.GameObjects.GameObject[],
     set(v: number) {
       g.clear();
       g.fillStyle(0x000000, 0.35).fillRoundedRect(x, y, w, 10, 5);

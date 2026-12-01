@@ -6,9 +6,22 @@ import { makeRng, type Rng } from './rng';
  */
 export interface FaceOpts {
   gender: 'f' | 'm';
-  /** 'east-africa' keeps skin, hair and eyes in ranges typical for the region. */
-  region?: 'any' | 'east-africa';
+  /** Keeps skin, hair and eyes in ranges typical for the region. Same face shapes everywhere: no caricature. */
+  region?: Region;
 }
+
+export type Region = 'any' | 'east-africa' | 'central-africa' | 'mesoamerica' | 'east-asia' | 'north-africa' | 'southeast-asia' | 'mekong';
+
+/** Index ranges into SKIN and HAIR, and whether irises stay dark. */
+const REGIONS: Record<Exclude<Region, 'any'>, { skin: [number, number]; hair: [number, number]; darkIris: boolean }> = {
+  'east-africa': { skin: [4, 8], hair: [0, 2], darkIris: true },
+  'central-africa': { skin: [5, 8], hair: [0, 1], darkIris: true },
+  mesoamerica: { skin: [2, 6], hair: [0, 3], darkIris: true },
+  'east-asia': { skin: [0, 3], hair: [0, 2], darkIris: true },
+  'north-africa': { skin: [2, 5], hair: [0, 3], darkIris: false },
+  'southeast-asia': { skin: [2, 5], hair: [0, 2], darkIris: true },
+  mekong: { skin: [1, 4], hair: [0, 1], darkIris: true },
+};
 
 const SKIN = ['#f6d7c3', '#eec1a1', '#e0a982', '#c98e66', '#b07650', '#8d5a3b', '#6f4429', '#55321d', '#3f2414'];
 const HAIR = ['#1a1110', '#2b1a12', '#3e2618', '#5a3a22', '#8a5a2b', '#b07b3d', '#d8b26a', '#9a9a9a', '#6b2a1a'];
@@ -70,11 +83,11 @@ function hairFront(style: HairStyle, c: string, accent: string): string {
 
 export function faceSvg(seed: number, opts: FaceOpts): string {
   const r = makeRng(seed * 7919 + (opts.gender === 'f' ? 1 : 2));
-  const ea = opts.region === 'east-africa';
-  const skin = r.pick(ea ? SKIN.slice(4) : SKIN);
-  const hair = r.pick(ea ? HAIR.slice(0, 3) : HAIR);
+  const reg = opts.region && opts.region !== 'any' ? REGIONS[opts.region] : null;
+  const skin = r.pick(reg ? SKIN.slice(reg.skin[0], reg.skin[1] + 1) : SKIN);
+  const hair = r.pick(reg ? HAIR.slice(reg.hair[0], reg.hair[1] + 1) : HAIR);
   const darkSkin = SKIN.indexOf(skin) >= 5;
-  const iris = r.pick(ea || (darkSkin && r.next() < 0.9) ? IRIS.slice(0, 2).concat(IRIS[5]) : IRIS);
+  const iris = r.pick(reg?.darkIris || (darkSkin && r.next() < 0.9) ? IRIS.slice(0, 2).concat(IRIS[5]) : IRIS);
   const shirt = r.pick(SHIRT);
   const accent = r.pick(SHIRT);
   const bg = r.pick(BG);

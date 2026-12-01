@@ -5,14 +5,20 @@ import { randomSeed } from '../core/rng';
 import { newGame } from '../core/state';
 import { session, saveNow } from '../game';
 import { SECRETS, drawSecret } from '../core/secrets';
+import { availablePacks, pack } from '../data/packs';
+import type { CountryId } from '../core/country';
+import { cultureNotes } from '../core/wvs';
 
 const CARD_W = 196;
-const CARD_H = 448;
+const CARD_H = 444;
 
 export class CharacterSelect extends Phaser.Scene {
   private chosen: Character | null = null;
   private cards: Phaser.GameObjects.Container[] = [];
   private go!: ReturnType<typeof button>;
+  private country: CountryId = 'ethiopia';
+  private chips: { id: CountryId; redraw: () => void }[] = [];
+  private blurb!: Phaser.GameObjects.Text;
 
   constructor() { super('CharacterSelect'); }
 
@@ -20,8 +26,9 @@ export class CharacterSelect extends Phaser.Scene {
     this.add.rectangle(0, 0, W, H, 0x1b1410).setOrigin(0);
     text(this, W / 2, 34, 'Who falls in love this time?', 34, COLORS.cream, { fontStyle: '700' }).setOrigin(0.5);
     button(this, 110, 34, 160, 56, '↻ Reroll', () => this.roll(), COLORS.teal);
-    this.go = button(this, W - 150, 34, 260, 56, 'Fly to Addis ✈', () => this.start());
+    this.go = button(this, W - 150, 34, 260, 56, 'Fly to Addis Ababa ✈', () => this.start());
     this.go.setEnabled(false);
+    this.destinations();
     this.roll();
   }
 
@@ -37,7 +44,7 @@ export class CharacterSelect extends Phaser.Scene {
     for (const [i, p] of people.entries()) {
       const key = await loadFace(this, p);
       if (!this.scene.isActive()) return;
-      this.cards.push(this.card(gap + CARD_W / 2 + i * (CARD_W + gap), 84 + CARD_H / 2, p, key));
+      this.cards.push(this.card(gap + CARD_W / 2 + i * (CARD_W + gap), 70 + CARD_H / 2, p, key));
     }
   }
 
@@ -68,9 +75,48 @@ export class CharacterSelect extends Phaser.Scene {
     return c;
   }
 
+  /** The row of destinations: one chip per country pack. */
+  private destinations() {
+    const packs = availablePacks();
+    const cw = 186, ch = 54, y = 574;
+    const gap = (W - packs.length * cw) / (packs.length + 1);
+    text(this, W / 2, y - 44, 'Where are you flying?', 18, COLORS.sand).setOrigin(0.5);
+    packs.forEach((p, i) => {
+      const x = gap + cw / 2 + i * (cw + gap);
+      const c = this.add.container(x, y);
+      const g = this.add.graphics();
+      const label = text(this, 0, 4, p.name.replace(/^the /, 'The '), 20, COLORS.cream, { fontStyle: '700' }).setOrigin(0.5);
+      const redraw = () => {
+        const on = this.country === p.id;
+        g.clear();
+        g.fillStyle(on ? 0x4a3226 : COLORS.panel, 1).fillRoundedRect(-cw / 2, -ch / 2, cw, ch, 12);
+        // the flag's colors, as a stripe along the top
+        p.colors.forEach((col, k) => g.fillStyle(col, 1).fillRect(-cw / 2 + 10 + k * ((cw - 20) / p.colors.length), -ch / 2 + 6, (cw - 20) / p.colors.length, 6));
+        if (on) g.lineStyle(3, COLORS.gold, 1).strokeRoundedRect(-cw / 2, -ch / 2, cw, ch, 12);
+      };
+      c.add([g, label]);
+      c.setSize(cw, ch).setInteractive({ useHandCursor: true });
+      c.on('pointerup', () => this.pick(p.id as CountryId));
+      this.chips.push({ id: p.id as CountryId, redraw });
+    });
+    this.blurb = text(this, W / 2, y + 52, '', 16, COLORS.sand, { align: 'center', fontStyle: 'italic', wordWrap: { width: W - 120 } }).setOrigin(0.5, 0);
+    this.pick(this.country);
+  }
+
+  private pick(id: CountryId) {
+    this.country = id;
+    this.chips.forEach((c) => c.redraw());
+    const p = pack(id);
+    this.go.setLabel(`Fly to ${p.city} ✈`);
+    // one WVS fact: the biggest gap from the US, so the choice means something
+    const notes = cultureNotes(id).sort((a, b) => Math.abs(b.here - b.us) - Math.abs(a.here - a.us));
+    const n = notes[0];
+    this.blurb.setText(n ? `In ${p.name}, ${Math.round(n.here * 100)}% ${n.label} (US: ${Math.round(n.us * 100)}%). World Values Survey, Wave 7.` : '');
+  }
+
   private start() {
     if (!this.chosen) return;
-    session.state = newGame(randomSeed(), this.chosen);
+    session.state = newGame(randomSeed(), this.chosen, undefined, this.country);
     saveNow();
     this.scene.start('Explore', { arriving: true });
   }

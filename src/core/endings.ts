@@ -1,4 +1,5 @@
 import { BALANCE } from './balance';
+import { pack } from '../data/packs';
 import type { GameState } from './state';
 
 export type Ending = 'true-love' | 'good-on-paper' | 'technically-married' | 'lost-myself' | 'wise-as-sheba' | 'flight-home';
@@ -13,6 +14,11 @@ export const ENDINGS: Record<Ending, { title: string; tone: string }> = {
 };
 
 /** Which ending this run earned. Called at week 52, or earlier if spirit hits zero or a schemer is exposed. */
+/** An ending's title in this country (the hidden wise ending is named for a local figure). */
+export function endingTitle(e: Ending, country: string): string {
+  return e === 'wise-as-sheba' ? pack(country).wise.title : ENDINGS[e].title;
+}
+
 export function computeEnding(st: GameState): Ending {
   if (st.meters.spirit <= 0 || st.flags.gaveUp) return 'flight-home';
   if (st.flags.exposed && st.partner.motive !== 'sincere') return 'wise-as-sheba';

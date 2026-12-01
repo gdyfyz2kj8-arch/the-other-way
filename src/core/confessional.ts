@@ -24,7 +24,7 @@ export function confessionalMoment(st: GameState, from: number): LogEntry | null
 }
 
 const ROAST: Record<string, string> = {
-  Proud: 'acts like the Queen of Sheba herself, but cannot find the remote',
+  Proud: 'acts like {wiseFigure} herself, but cannot find the remote',
   Stubborn: 'has never once, in recorded history, been wrong. Just ask',
   Jealous: 'checks my phone more than I do',
   Flashy: 'wore sunglasses indoors. To church',

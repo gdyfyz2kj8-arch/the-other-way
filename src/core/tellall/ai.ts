@@ -1,9 +1,10 @@
 import type { GameState } from '../state';
 import type { Ending } from '../endings';
-import { ENDINGS } from '../endings';
+import { endingTitle, ENDINGS } from '../endings';
 import { buildTellAllPrompt, type RunLog } from './prompt';
 import type { TellAllLine } from './library';
 import { SECRETS } from '../secrets';
+import { packOf } from '../../data/packs';
 
 const SPEAKERS: TellAllLine['speaker'][] = ['HOST', 'YOU', 'PARTNER', 'FAMILY', 'AUDIENCE', 'VERDICT'];
 
@@ -13,8 +14,8 @@ export function runLogFor(st: GameState, ending: Ending): RunLog {
   return {
     playerName: st.player.name,
     partnerName: st.partner.name,
-    country: 'Ethiopia',
-    ending: `${ENDINGS[ending].title} (${ENDINGS[ending].tone})`,
+    country: packOf(st).name,
+    ending: `${endingTitle(ending, st.country)} (${ENDINGS[ending].tone})`,
     partnerMotive: motive,
     bombshell: `The brother knew the whole time. ${st.player.name}'s own secret: ${SECRETS[st.secret.id].label}${st.secret.revealed ? ' (already out)' : ' (never told)'}.`,
     moments: st.log.filter((e) => e.kind !== 'counter' && e.kind !== 'move').map((e) => {
@@ -53,6 +54,6 @@ export async function aiTellAll(st: GameState, ending: Ending, onProgress: (s: s
   });
   const lines = parseScript(reply.choices[0]?.message?.content ?? '', { you: st.player.name, them: st.partner.name });
   if (lines.length < 6) throw new Error('too short');
-  if (!lines.some((l) => l.speaker === 'VERDICT')) lines.push({ speaker: 'VERDICT', text: ENDINGS[ending].title });
+  if (!lines.some((l) => l.speaker === 'VERDICT')) lines.push({ speaker: 'VERDICT', text: endingTitle(ending, st.country) });
   return lines;
 }

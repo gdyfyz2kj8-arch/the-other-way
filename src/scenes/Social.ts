@@ -2,9 +2,10 @@ import Phaser from 'phaser';
 import { W, H, COLORS, text, button, loadFace } from '../ui/kit';
 import { MOVE_LABELS, type Move, type Actor } from '../core/social';
 import { session, saveNow } from '../game';
-import { ETHIOPIA_SCENES, type SceneDef, type SceneId } from '../data/ethiopia/scenes';
+import type { SceneDef, SceneId } from '../data/scenes';
+import { packOf } from '../data/packs';
+import { sceneDef } from '../data/pack';
 import { CONFLICT_STYLES, type ConflictStyle } from '../core/conflict';
-import { FIGHT_TOPICS } from '../core/calendar';
 import { stageFor, canPreview, STAGES } from '../core/competence';
 import { SceneRun, ALL_MOVES, NO_TARGET } from '../core/sceneRun';
 import { rivalryReason } from '../core/family';
@@ -12,7 +13,7 @@ import type { ConfessionKind } from '../core/confessional';
 
 /** Keyboard shortcuts for the move buttons, in order. */
 const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', 'q', 'w', 'e'];
-const ROLE_LABEL: Record<string, string> = { partner: 'your partner', elder: 'grandfather', mother: 'mother', brother: 'brother', vendor: 'scarf vendor', stranger: 'a stranger', advocate: 'your stand-in elder' };
+
 
 /** One social scene (dinner, coffee ceremony, Merkato…): draws a SceneRun and takes taps. */
 export class Social extends Phaser.Scene {
@@ -36,7 +37,7 @@ export class Social extends Phaser.Scene {
   async create(data: { sceneId?: SceneId }) {
     const st = session.state;
     if (!st) return this.scene.start('Title');
-    this.def = ETHIOPIA_SCENES[data?.sceneId ?? 'dinner'];
+    this.def = sceneDef(packOf(st), data?.sceneId ?? 'dinner');
     this.cameras.main.fadeIn(300);
     Object.assign(this, { pending: null, moveButtons: [], moveIds: [], busy: false, finaleButtons: [], backButton: null, confessionalButtons: [] });
     this.seatBars = new Map();
@@ -67,7 +68,7 @@ export class Social extends Phaser.Scene {
     moves.forEach((m, i) => {
       const bx = left + bw / 2 + (i % perRow) * (bw + gap);
       const by = H - 2 * (bh + gap) + bh / 2 + Math.floor(i / perRow) * (bh + gap) - 4;
-      const b = button(this, bx, by, bw, bh, MOVE_LABELS[m], () => this.pick(m), i % 2 ? COLORS.teal : COLORS.clay);
+      const b = button(this, bx, by, bw, bh, this.label(m), () => this.pick(m), i % 2 ? COLORS.teal : COLORS.clay);
       b.add(text(this, -bw / 2 + 8, -bh / 2 + 4, KEYS[i].toUpperCase(), 13, '#f3e6cf99', { fontStyle: '700' }));
       this.moveButtons.push(b);
       this.moveIds.push(m);
@@ -79,7 +80,8 @@ export class Social extends Phaser.Scene {
       if (i >= 0 && i < this.moveIds.length && this.moveButtons[i]?.visible) this.pick(this.moveIds[i]);
     });
     const topic = this.run.topic;
-    let intro = topic ? `${FIGHT_TOPICS[topic].title}. ${FIGHT_TOPICS[topic].setup(st.partner.name)} The last of your ${this.def.spec.actions} actions decides how it ends.` : this.def.intro;
+    const fight = topic ? this.run.pack.fights[topic] : null;
+    let intro = fight ? `${fight.title}. ${fight.setup(st.partner.name)} The last of your ${this.def.spec.actions} actions decides how it ends.` : this.def.intro;
     if (this.def.id === 'dinner' && !st.flags.rivalTold) {
       st.flags.rivalTold = true;
       intro += `\nFamily politics: ${rivalryReason(st)}`;
@@ -91,51 +93,108 @@ export class Social extends Phaser.Scene {
 
   private drawSetting() {
     const g = this.add.graphics();
+    const p = this.run.pack;
+    const label = this.def.props?.label;
+    const tag = (y: number, color = '#5a3a22', size = 17) => label && text(this, W / 2, y, label, size, color).setOrigin(0.5);
+    const flag = (i: number) => p.colors[i % 3];
     g.fillGradientStyle(0x3b2a20, 0x3b2a20, 0x24190f, 0x24190f, 1).fillRect(0, 0, W, H);
-    if (this.def.setting === 'dinner') {
-      g.fillStyle(0x6b4a2f, 1).fillEllipse(W / 2, 195, 600, 150);
-      g.fillStyle(0xd9c3a0, 1).fillEllipse(W / 2, 190, 280, 60);
-      text(this, W / 2, 190, 'injera · doro wat · shiro', 17, '#5a3a22').setOrigin(0.5);
-    } else if (this.def.setting === 'coffee') {
-      g.fillStyle(0x5f7f3a, 1).fillEllipse(W / 2, 210, 640, 140); // fresh grass strewn on the floor
-      g.fillStyle(0x2b1a12, 1).fillCircle(W / 2 - 30, 196, 26).fillRect(W / 2 - 34, 160, 8, 18); // the jebena
-      g.fillStyle(0x7a3b22, 1).fillCircle(W / 2 - 30, 190, 22);
-      for (let i = 0; i < 6; i++) g.fillStyle(0xf3e6cf, 1).fillCircle(W / 2 + 30 + i * 20, 214, 7); // little sini cups
-      g.fillStyle(0xcfcfcf, 0.35).fillEllipse(W / 2 - 120, 150, 30, 80); // incense smoke
-      text(this, W / 2 + 90, 180, 'abol · tona · baraka', 16, '#e8dcc0').setOrigin(0.5);
-    } else if (this.def.setting === 'shimagle') {
-      g.fillStyle(0x4a3226, 1).fillRect(0, 230, W, 360); // the sitting room
-      g.fillStyle(0x6b2a1a, 0.5).fillRect(0, 222, W, 8); // a woven runner along the wall
-    } else if (this.def.setting === 'wedding') {
-      g.fillStyle(0x5a3d2b, 1).fillRect(0, 230, W, 360); // the hall's wooden floor
-      for (let i = 0; i < 14; i++) g.fillStyle([0x078930, 0xfcdd09, 0xda121a][i % 3], 1).fillTriangle(i * 95, 0, i * 95 + 95, 0, i * 95 + 47, 34); // bunting
-      g.fillStyle(0xf2a541, 0.25).fillEllipse(W / 2, 236, 900, 40);
-    } else if (this.def.setting === 'bonfire') {
-      g.fillStyle(0x141a2e, 1).fillRect(0, 0, W, 240); // dusk
-      g.fillStyle(0x3a2a1c, 1).fillRect(0, 240, W, 350);
-      g.fillStyle(0xf2a541, 0.9).fillTriangle(W / 2 - 70, 250, W / 2 + 70, 250, W / 2, 120); // the demera
-      g.fillStyle(0xe5484d, 0.8).fillTriangle(W / 2 - 40, 250, W / 2 + 40, 250, W / 2, 160);
-      g.fillStyle(0xf3e6cf, 1).fillRect(W / 2 - 3, 96, 6, 34).fillRect(W / 2 - 14, 104, 28, 6); // the cross on top
-      for (let i = 0; i < 9; i++) g.fillStyle(0xfcdd09, 1).fillCircle(90 + i * 135, 236, 7); // meskel daisies along the ground line
-    } else if (this.def.setting === 'river') {
-      g.fillStyle(0xbfd8e8, 1).fillRect(0, 0, W, 240); // dawn
-      g.fillStyle(0x2e6f74, 1).fillRect(0, 230, W, 360);
-      for (let i = 0; i < 12; i++) g.fillStyle(0xf3e6cf, 0.5).fillEllipse(60 + i * 110, 300 + (i % 3) * 30, 70, 10); // ripples
-      for (let i = 0; i < 6; i++) g.fillStyle([0xda121a, 0xfcdd09, 0x078930][i % 3], 1).fillRect(100 + i * 200, 150, 40, 60); // processional umbrellas
-    } else if (this.def.setting === 'feast') {
-      g.fillStyle(0x5a3d2b, 1).fillRect(0, 230, W, 360);
-      g.fillStyle(0x6b4a2f, 1).fillEllipse(W / 2, 195, 700, 160);
-      g.fillStyle(0xd9c3a0, 1).fillEllipse(W / 2, 190, 360, 70);
-      text(this, W / 2, 190, 'doro wat · kitfo · tej · dabo', 17, '#5a3a22').setOrigin(0.5);
-    } else if (this.def.setting === 'fight') {
-      g.fillStyle(0x10141f, 1).fillRect(0, 0, W, H); // late at night
-      g.fillStyle(0x2d3e50, 1).fillRect(80, 120, 180, 120); // a window
-      g.fillStyle(0xf3e6cf, 0.9).fillCircle(200, 160, 16); // the moon over Addis
-    } else {
-      const awnings = [0xc8553d, 0xf2a541, 0x2e6f74, 0x8c2f39, 0x5b4b8a, 0x3d6b35];
-      awnings.forEach((c, i) => g.fillStyle(c, 1).fillTriangle(60 + i * 200, 250, 160 + i * 200, 210, 260 + i * 200, 250));
-      for (let i = 0; i < 6; i++) g.fillStyle(0x5a3a22, 1).fillRect(70 + i * 200, 250, 180, 18);
-      text(this, W / 2, 238, 'Merkato', 20, '#f3e6cf', { fontStyle: '700' }).setOrigin(0.5);
+    switch (this.def.setting) {
+      case 'dinner':
+        g.fillStyle(0x6b4a2f, 1).fillEllipse(W / 2, 195, 600, 150);
+        g.fillStyle(0xd9c3a0, 1).fillEllipse(W / 2, 190, 280, 60);
+        tag(190);
+        break;
+      case 'coffee':
+        g.fillStyle(0x5f7f3a, 1).fillEllipse(W / 2, 210, 640, 140); // fresh grass strewn on the floor
+        g.fillStyle(0x2b1a12, 1).fillCircle(W / 2 - 30, 196, 26).fillRect(W / 2 - 34, 160, 8, 18); // the pot
+        g.fillStyle(0x7a3b22, 1).fillCircle(W / 2 - 30, 190, 22);
+        for (let i = 0; i < 6; i++) g.fillStyle(0xf3e6cf, 1).fillCircle(W / 2 + 30 + i * 20, 214, 7); // little cups
+        g.fillStyle(0xcfcfcf, 0.35).fillEllipse(W / 2 - 120, 150, 30, 80); // incense smoke
+        tag(180, '#e8dcc0', 16);
+        break;
+      case 'tea': // tatami, a low table, a single scroll
+        g.fillStyle(0xcdbf8a, 1).fillRect(0, 230, W, H - 230);
+        for (let i = 0; i < 8; i++) g.lineStyle(2, 0x9c8f5e, 1).strokeRect(i * 160, 230, 160, 120);
+        g.fillStyle(0xeee6d0, 1).fillRect(W / 2 - 40, 40, 80, 150); // the hanging scroll
+        g.fillStyle(0x2b2b2b, 1).fillRect(W / 2 - 4, 70, 8, 90);
+        g.fillStyle(0x3a2a1c, 1).fillCircle(W / 2 + 160, 250, 22); // the kettle
+        g.fillStyle(0x6f8f4f, 1).fillCircle(W / 2 - 160, 250, 14); // a bowl of matcha
+        tag(214, '#3a2a1c', 16);
+        break;
+      case 'market': {
+        for (let i = 0; i < 6; i++) g.fillStyle([0xc8553d, 0xf2a541, 0x2e6f74, 0x8c2f39, 0x5b4b8a, 0x3d6b35][i], 1).fillTriangle(60 + i * 200, 250, 160 + i * 200, 210, 260 + i * 200, 250);
+        for (let i = 0; i < 6; i++) g.fillStyle(0x5a3a22, 1).fillRect(70 + i * 200, 250, 180, 18);
+        tag(238, '#f3e6cf', 20);
+        break;
+      }
+      case 'shimagle':
+        g.fillStyle(0x4a3226, 1).fillRect(0, 230, W, 360); // the sitting room
+        g.fillStyle(0x6b2a1a, 0.5).fillRect(0, 222, W, 8);
+        tag(244, '#e8dcc0', 16);
+        break;
+      case 'wedding':
+        g.fillStyle(0x5a3d2b, 1).fillRect(0, 230, W, 360); // the hall's wooden floor
+        for (let i = 0; i < 14; i++) g.fillStyle(flag(i), 1).fillTriangle(i * 95, 0, i * 95 + 95, 0, i * 95 + 47, 34); // bunting
+        g.fillStyle(0xf2a541, 0.25).fillEllipse(W / 2, 236, 900, 40);
+        tag(244, '#f3e6cf', 16);
+        break;
+      case 'shrine': // a torii gate and gravel
+        g.fillStyle(0x24324a, 1).fillRect(0, 0, W, 240);
+        g.fillStyle(0xbdb5a6, 1).fillRect(0, 240, W, 350);
+        g.fillStyle(0xc0392b, 1).fillRect(W / 2 - 150, 90, 20, 160).fillRect(W / 2 + 130, 90, 20, 160).fillRect(W / 2 - 190, 84, 380, 18).fillRect(W / 2 - 160, 120, 320, 12);
+        tag(266, '#3a2a1c', 16);
+        break;
+      case 'altar': // an ofrenda / a family altar: candles, flowers, photos
+        g.fillStyle(0x1d1420, 1).fillRect(0, 0, W, H);
+        for (let t = 0; t < 3; t++) g.fillStyle(0x5a2a5a - t * 0x080008, 1).fillRect(W / 2 - 260 + t * 40, 150 + t * 40, 520 - t * 80, 40);
+        for (let i = 0; i < 18; i++) g.fillStyle(this.def.props?.colors?.[i % 2] ?? 0xf2a541, 1).fillCircle(W / 2 - 250 + i * 29, 246, 8); // flowers
+        for (let i = 0; i < 7; i++) g.fillStyle(0xf3e6cf, 1).fillRect(W / 2 - 180 + i * 60, 120, 8, 26).fillStyle(0xf2a541, 0.9).fillCircle(W / 2 - 176 + i * 60, 114, 6); // candles
+        tag(282, '#f3e6cf', 16);
+        break;
+      case 'street': // a procession or a fiesta: lights strung across the street
+        g.fillStyle(0x161a2a, 1).fillRect(0, 0, W, 250);
+        g.fillStyle(0x4a4038, 1).fillRect(0, 250, W, 340);
+        for (let i = 0; i < 30; i++) g.fillStyle(flag(i), 1).fillCircle(20 + i * 42, 40 + Math.sin(i / 2) * 16, 6); // string lights
+        tag(266, '#f3e6cf', 16);
+        break;
+      case 'courtyard': // a family courtyard: tiles, a fountain or a tree, plastic chairs
+        g.fillStyle(0xd8c49a, 1).fillRect(0, 230, W, 360);
+        for (let i = 0; i < 16; i++) g.lineStyle(1, 0xb39a6b, 1).strokeRect(i * 80, 230, 80, 80);
+        g.fillStyle(0x3d6b35, 1).fillCircle(140, 200, 60).fillCircle(W - 140, 200, 60);
+        tag(244, '#5a3a22', 16);
+        break;
+      case 'bonfire':
+        g.fillStyle(0x141a2e, 1).fillRect(0, 0, W, 240); // dusk
+        g.fillStyle(0x3a2a1c, 1).fillRect(0, 240, W, 350);
+        g.fillStyle(0xf2a541, 0.9).fillTriangle(W / 2 - 70, 250, W / 2 + 70, 250, W / 2, 120);
+        g.fillStyle(0xe5484d, 0.8).fillTriangle(W / 2 - 40, 250, W / 2 + 40, 250, W / 2, 160);
+        if (this.def.props?.colors?.[0] !== undefined) {
+          g.fillStyle(this.def.props.colors[0], 1);
+          for (let i = 0; i < 9; i++) g.fillCircle(90 + i * 135, 236, 7); // flowers along the ground line
+        } else {
+          g.fillStyle(0xf3e6cf, 1).fillRect(W / 2 - 3, 96, 6, 34).fillRect(W / 2 - 14, 104, 28, 6); // the cross on top of the demera
+          for (let i = 0; i < 9; i++) g.fillStyle(0xfcdd09, 1).fillCircle(90 + i * 135, 236, 7); // meskel daisies along the ground line
+        }
+        tag(266, '#f3e6cf', 16);
+        break;
+      case 'river':
+        g.fillStyle(0xbfd8e8, 1).fillRect(0, 0, W, 240); // dawn
+        g.fillStyle(0x2e6f74, 1).fillRect(0, 230, W, 360);
+        for (let i = 0; i < 12; i++) g.fillStyle(0xf3e6cf, 0.5).fillEllipse(60 + i * 110, 300 + (i % 3) * 30, 70, 10);
+        for (let i = 0; i < 6; i++) g.fillStyle(flag(i), 1).fillRect(100 + i * 200, 150, 40, 60); // processional umbrellas / banners
+        tag(272, '#f3e6cf', 16);
+        break;
+      case 'feast':
+        g.fillStyle(0x5a3d2b, 1).fillRect(0, 230, W, 360);
+        g.fillStyle(0x6b4a2f, 1).fillEllipse(W / 2, 195, 700, 160);
+        g.fillStyle(0xd9c3a0, 1).fillEllipse(W / 2, 190, 360, 70);
+        tag(190);
+        break;
+      case 'fight':
+        g.fillStyle(0x10141f, 1).fillRect(0, 0, W, H); // late at night
+        g.fillStyle(0x2d3e50, 1).fillRect(80, 120, 180, 120); // a window
+        g.fillStyle(0xf3e6cf, 0.9).fillCircle(200, 160, 16); // the moon over the city
+        break;
     }
   }
 
@@ -145,7 +204,9 @@ export class Social extends Phaser.Scene {
     const face = this.add.image(0, 0, key).setDisplaySize(84, 100);
     const mask = this.make.graphics({}).fillCircle(x, y, 44);
     face.setMask(mask.createGeometryMask());
-    const name = text(this, 0, 54, `${a.name} · ${ROLE_LABEL[a.id] ?? a.role}`, 16, COLORS.cream, { align: 'center' }).setOrigin(0.5, 0);
+    const p = this.run.pack;
+    const role: Record<string, string> = { partner: 'your partner', ...p.roles, vendor: 'vendor', stranger: 'a stranger', advocate: p.advocate.label };
+    const name = text(this, 0, 54, `${a.name} · ${role[a.id] ?? a.role}`, 16, COLORS.cream, { align: 'center' }).setOrigin(0.5, 0);
     const bar = this.add.graphics();
     c.add([ring, face, name, bar]);
     this.seatBars.set(a.id, bar);
@@ -172,9 +233,9 @@ export class Social extends Phaser.Scene {
     const w = this.run.nextWord;
     const hint = m === 'joke' && canPreview(stageFor(st.meters.language))
       ? `  (It'll be about ${t}${this.ctx.taboos.includes(t) ? ', which is risky here' : ''}.)`
-      : m === 'amharic' && w ? (canPreview(stageFor(st.meters.language)) ? `  (You'll try ${w.am}, ${w.roman}: "${w.means}.")` : `  (Something comes to mind: ${w.am}…)`) : '';
-    if (m === 'amharic' && !w) return this.log('You don\'t know any Amharic yet. Ask about theirs, and listen.');
-    this.log(`${MOVE_LABELS[m]}: who at? Click someone.${hint}`);
+      : m === 'speak' && w ? (canPreview(stageFor(st.meters.language)) ? `  (You'll try ${w.am}, ${w.roman}: "${w.means}.")` : `  (Something comes to mind: ${w.am}…)`) : '';
+    if (m === 'speak' && !w) return this.log(`You don't know any ${this.run.pack.lang.name} yet. Ask about theirs, and listen.`);
+    this.log(`${this.label(m)}: who at? Click someone.${hint}`);
   }
 
   private aim(id: string) {
@@ -302,4 +363,7 @@ export class Social extends Phaser.Scene {
   }
 
   private log(s: string) { this.logText.setText(s); }
+
+  /** A move's button label, in this country's words ("Try Amharic", "Try Spanish"…). */
+  private label(m: Move) { return m === 'speak' ? this.run.pack.lang.move : MOVE_LABELS[m]; }
 }

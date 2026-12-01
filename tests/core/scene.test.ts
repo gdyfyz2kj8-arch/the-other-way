@@ -1,3 +1,4 @@
+import { ETHIOPIA_FAMILY } from '../../src/data/ethiopia/family';
 import { describe, it, expect } from 'vitest';
 import { SCENES, stakesScale } from '../../src/core/scene';
 import { counterMove, resolveChallenge, type Challenge } from '../../src/core/counter';
@@ -46,7 +47,7 @@ describe('counter-actions', () => {
   it('a warm moment with the mother can become a gursha challenge you must answer', () => {
     const ctx = newSceneCtx({ pdaTolerance: 2, isPublic: true, actors: family, playerValues: [], playerTraits: [] });
     let found: Challenge | undefined;
-    for (let s = 0; s < 40 && !found; s++) found = counterMove(ctx, { move: 'compliment', target: 'mother', outcome: 'land' }, makeRng(s)).challenge;
+    for (let s = 0; s < 40 && !found; s++) found = counterMove(ctx, { move: 'compliment', target: 'mother', outcome: 'land' }, makeRng(s), {}, ETHIOPIA_FAMILY).challenge;
     expect(found).toBeDefined();
     expect(resolveChallenge(found!, 'defer').deltas.standing?.mother).toBeGreaterThan(0);
     expect(resolveChallenge(found!, 'excuse').deltas.standing?.mother).toBeLessThan(0);

@@ -16,8 +16,8 @@ export interface Friend extends Character {
   disclosures: number;
 }
 
-export function meetFriend(seed: number, metThrough: string): Friend {
-  const c = generateCharacter(seed, makeRng(seed).next() < 0.5 ? 'f' : 'm', 'ethiopia');
+export function meetFriend(seed: number, metThrough: string, country = 'ethiopia'): Friend {
+  const c = generateCharacter(seed, makeRng(seed).next() < 0.5 ? 'f' : 'm', country);
   return { ...c, id: `friend-${seed}`, metThrough, purpose: 'task', obligation: 'unknown', closeness: 10, timesTogether: 0, disclosures: 0 };
 }
 
@@ -44,7 +44,7 @@ const WARNINGS: Record<Exclude<Motive, 'sincere'>, string> = {
   money: 'mentions, carefully, that your partner\'s cousin has been asking around about "investors."',
   visa: 'asks why your partner keeps talking about embassy appointments.',
   'family-pressured': 'says your partner\'s mother has been telling the neighbors the wedding is "already arranged."',
-  'secret-past': 'goes quiet when you mention your partner\'s name, then says, "Ask about Bahir Dar."',
+  'secret-past': 'goes quiet when you mention your partner\'s name, then says, "Ask about {secretTown}."',
 };
 
 /** Close friends notice what you can't. Returns a clue, or null. */

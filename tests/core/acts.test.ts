@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { ETHIOPIA_SCENES, earnedReward, forbiddenMove } from '../../src/data/ethiopia/scenes';
-import { availability, FIGHT_TOPICS, pickFightTopic } from '../../src/core/calendar';
+import { ETHIOPIA, ETHIOPIA_SCENES } from '../../src/data/ethiopia';
+import { earnedReward, forbiddenMove } from '../../src/data/scenes';
+import { availability, pickFightTopic } from '../../src/core/calendar';
 import { newGame } from '../../src/core/state';
 import { generateCharacter } from '../../src/core/characters';
 
@@ -33,8 +34,8 @@ describe('the big fight', () => {
     expect(def.finale).toBe('conflict');
   });
   it('fight topics each touch a core value', () => {
-    for (const t of Object.values(FIGHT_TOPICS)) expect(t.value.length).toBeGreaterThan(0);
-    expect(FIGHT_TOPICS[pickFightTopic(game())]).toBeDefined();
+    for (const t of Object.values(ETHIOPIA.fights)) expect(t.value.length).toBeGreaterThan(0);
+    expect(ETHIOPIA.fights[pickFightTopic(game())]).toBeDefined();
   });
 });
 

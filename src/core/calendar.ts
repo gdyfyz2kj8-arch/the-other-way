@@ -1,32 +1,25 @@
 import { makeRng } from './rng';
 import type { GameState } from './state';
-import type { Value } from './characters';
-import type { SceneId } from '../data/ethiopia/scenes';
-import { HOLIDAYS, holidayThisWeek } from '../data/ethiopia/seasons';
+import type { SceneId } from '../data/scenes';
+import { packOf } from '../data/packs';
+import { holidayThisWeek } from '../data/pack';
+import { gap } from './wvs';
 
-/** What a big fight is about. Each topic touches values, so giving in can cost you. */
-export const FIGHT_TOPICS = {
-  money: {
-    title: 'The money for the shop',
-    setup: (partner: string) => `${partner}'s brother needs money to open a shop. ${partner} already said yes. With your money.`,
-    value: ['Independence', 'Generosity', 'Family'] as Value[],
-  },
-  home: {
-    title: 'Where we will live',
-    setup: (partner: string) => `${partner} wants to live with the family after the wedding, "for a few years." You assumed you would get your own place.`,
-    value: ['Independence', 'Freedom', 'Family'] as Value[],
-  },
-  church: {
-    title: 'The baptism',
-    setup: (partner: string) => `${partner} expects you to be baptized Orthodox before the wedding. You were not expecting that.`,
-    value: ['Faith', 'Tradition', 'Honesty'] as Value[],
-  },
-} as const;
-export type FightTopic = keyof typeof FIGHT_TOPICS;
+export type FightTopic = string;
 
+/** What this run's next big fight is about, from the country's own topics. */
 export function pickFightTopic(st: GameState): FightTopic {
   const done = Number(st.flags.fights ?? 0);
-  const order = makeRng(st.seed * 3 + 1).shuffle(Object.keys(FIGHT_TOPICS) as FightTopic[]);
+  // The widest WVS gaps between the partner's country and the US come up first (a weighted shuffle).
+  const r = makeRng(st.seed * 3 + 1);
+  const fights = packOf(st).fights;
+  const left = Object.keys(fights);
+  const order: string[] = [];
+  while (left.length) {
+    const pick = r.weighted(left.map((k) => [k, 0.05 + gap(st.country, fights[k].basis)] as [string, number]));
+    order.push(pick);
+    left.splice(left.indexOf(pick), 1);
+  }
   return order[done % order.length];
 }
 
@@ -59,9 +52,10 @@ export function availability(st: GameState, id: SceneId): { open: boolean; why?:
       if (st.meters.suspicion < 40) return { open: false, why: 'You have a feeling, but no proof. (Suspicion 40+.)' };
       return { open: true };
     default: {
-      const h = HOLIDAYS.find((x) => x.id === id)!;
+      const h = packOf(st).holidays.find((x) => x.id === id);
+      if (!h) return { open: false, why: 'Nothing happening there.' };
       if (st.flags[`holiday:${id}`]) return { open: false, why: `You already celebrated ${h.name} this year.` };
-      if (holidayThisWeek(st.week)?.id !== id) return { open: false, why: `${h.name} is around week ${h.week}.` };
+      if (holidayThisWeek(packOf(st), st.week, st.flags)?.id !== id) return { open: false, why: `${h.name} is around week ${h.week}.` };
       return { open: true };
     }
   }

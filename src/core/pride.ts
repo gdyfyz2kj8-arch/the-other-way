@@ -9,18 +9,18 @@ import type { GameState } from './state';
  * stop speaking: a cold war that costs you an action in every scene they're in
  * until someone breaks first.
  */
-export const SWALLOW: Move[] = ['defer', 'share-true', 'ask-theirs', 'amharic'];
+export const SWALLOW: Move[] = ['defer', 'share-true', 'ask-theirs', 'speak'];
 export const DOUBLE_DOWN: Move[] = ['show-off', 'joke', 'share-yours', 'flirt'];
 export const BREAK_ICE: Move[] = ['share-true', 'defer', 'compliment'];
 export const COLD_WAR_WEEKS = 3;
 export const PROUD = 55;
 
 const STINGS: Record<string, string[]> = {
-  partner: ['"You always make it about you. Always."', '"My cousin\'s husband learned Amharic in three months. Just saying."', '"You embarrassed me tonight, and you don\'t even know how."'],
+  partner: ['"You always make it about you. Always."', '"My cousin\'s husband learned {lang} in three months. Just saying."', '"You embarrassed me tonight, and you don\'t even know how."'],
   mother: ['"In my day, a guest brought something when they came to dinner."', '"You eat like a bird. Are you sick, or just American?"', '"My son could have married a doctor."'],
-  brother: ['"Your Amharic sounds like a goat that went to college."', '"In America, do they teach you to sit like that?"', '"Nice shoes. Very… expensive."'],
+  brother: ['"Your {lang} sounds like a goat that went to college."', '"In America, do they teach you to sit like that?"', '"Nice shoes. Very… expensive."'],
   elder: ['"Americans. Always in a hurry to get nowhere."', '"You speak a great deal for someone who has been here a month."'],
-  vendor: ['"For you, ferenji price. Double."'],
+  vendor: ['"For you, {foreigner} price. Double."'],
   stranger: ['"You are the one who married into that family? Brave."'],
   advocate: ['"I can speak for you. Can you, for once, not speak?"'],
 };
@@ -30,8 +30,8 @@ export function stingChance(theirPride: number, yourPride: number): number {
   return Math.min(0.3, 0.06 + Math.max(0, theirPride + yourPride - 90) / 400);
 }
 
-export function stingChallenge(actor: { id: string; name: string }, rng: Rng): Challenge {
-  const line = rng.pick(STINGS[actor.id] ?? STINGS.stranger);
+export function stingChallenge(actor: { id: string; name: string }, rng: Rng, local: Record<string, string[]> = {}): Challenge {
+  const line = rng.pick([...(STINGS[actor.id] ?? STINGS.stranger), ...(local[actor.id] ?? [])]);
   const warm: Deltas = actor.id === 'partner' ? { loveThem: 5 } : { standing: { [actor.id]: 5 } };
   return {
     id: `sting:${actor.id}`,

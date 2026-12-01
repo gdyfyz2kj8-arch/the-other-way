@@ -33,7 +33,7 @@ export const rivalryReason = (st: Pick<GameState, 'rivals'>) => WHY[st.rivals.jo
 
 export function jealousLine(rival: string, name: string, of: string): string {
   return rival === 'mother'
-    ? `(${name} noticed how warm you were with ${of}. She passes the injera to someone else first.)`
+    ? `(${name} noticed how warm you were with ${of}. She passes the {staple} to someone else first.)`
     : rival === 'elder'
       ? `(${name} watches you laughing with ${of} and says nothing, which is worse.)`
       : `(${name} rolls his eyes so hard at you and ${of} that the table notices.)`;

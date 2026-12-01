@@ -7,7 +7,7 @@ import { BALANCE } from './balance';
  */
 export type Move =
   | 'flirt' | 'joke' | 'compliment' | 'defer' | 'share-true' | 'show-off' | 'hold-hands' | 'excuse'
-  | 'inside-joke' | 'ask-theirs' | 'share-yours' | 'check' | 'amharic';
+  | 'inside-joke' | 'ask-theirs' | 'share-yours' | 'check' | 'speak';
 export type Role = 'partner' | 'mother' | 'brother' | 'elder' | 'vendor' | 'stranger' | 'advocate';
 export type Outcome = 'land' | 'flat' | 'offend' | 'no-ap';
 
@@ -78,7 +78,7 @@ export const MOVE_LABELS: Record<Move, string> = {
   'ask-theirs': 'Ask About Theirs',
   'share-yours': 'Talk About Home',
   check: 'What Did You Mean?',
-  amharic: 'Try Amharic',
+  speak: 'Try the Language', // each country pack relabels it: "Try Amharic", "Try Spanish"…
 };
 
 /** Topics a joke or honest moment can touch, for taboo checks. */
@@ -140,8 +140,8 @@ export function resolveMove(ctx: SceneCtx, move: Move, targetId: string, roll: n
 }
 
 function resolveFresh(ctx: SceneCtx, move: Move, targetId: string, roll: number, opts: { topic?: Topic; word?: WordTry | null } = {}): MoveResult {
-  if (move === 'amharic' && !opts.word) {
-    return { ok: false, outcome: 'no-ap', text: 'You don\'t know any Amharic yet. Ask about theirs, and listen.', deltas: {} };
+  if (move === 'speak' && !opts.word) {
+    return { ok: false, outcome: 'no-ap', text: 'You don\'t know any of the language yet. Ask about theirs, and listen.', deltas: {} };
   }
   if (ctx.ap <= 0) return { ok: false, outcome: 'no-ap', text: 'You are out of moves this round.', deltas: {} };
   if (move === 'inside-joke' && !ctx.insidePhrases.length) {
@@ -185,7 +185,7 @@ function resolveFresh(ctx: SceneCtx, move: Move, targetId: string, roll: number,
       // Adapting a behavior to their customs is not giving up who you are.
       // (Real value betrayals happen in big conflicts: see conflict.ts.)
       if (roll < BALANCE.deferMiss) return res('flat', `You defer to ${target.name}, who was too busy talking to notice.`, { playerPride: -1 }, { adaptation: true });
-      return res('land', `You lower your eyes and let ${target.name} have the last word. When in Addis…`,
+      return res('land', `You lower your eyes and let ${target.name} have the last word. When in Rome… well, not Rome.`,
         { ...warm(6), playerPride: -3 }, { adaptation: true });
     case 'share-true': {
       const honest = ctx.playerValues.includes('Honesty') ? 'Honesty' : undefined;
@@ -234,7 +234,7 @@ function resolveFresh(ctx: SceneCtx, move: Move, targetId: string, roll: number,
     }
     case 'check':
       return res('land', `"Can I ask what you meant by that?" A short pause, then a real answer.`, { language: 3 }, { reveal: true });
-    case 'amharic': {
+    case 'speak': {
       const w = opts.word!;
       if (w.fits) return res('land', w.land, { ...warm(7), language: 3 });
       if (w.rude) return res('offend', w.blunder, { ...warm(-6), language: 2, playerPride: 3 });
