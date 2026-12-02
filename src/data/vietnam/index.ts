@@ -10,7 +10,7 @@ import { spec, fightScene, confrontationScene, mapFrom, holiday } from '../share
  * - having children is a duty to society: 73% agree (Q37), US 10%: Vietnam's first big fight
  * - caring for an ill parent a child's duty: 92% (Q38): living with the in-laws
  * - 46% never discuss politics with friends (Q200): politics is a taboo topic
- * - 76% would not want an unmarried couple as neighbors (Q22); divorce justifiable 5.2 / 10 (Q185)
+ * - 65% would not want an unmarried couple as neighbors (Q25); divorce justifiable 5.2 / 10 (Q185)
  * - no fasting season in the pack: Buddhist vegetarian days on the 1st and 15th are flavor only
  */
 

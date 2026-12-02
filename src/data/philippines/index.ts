@@ -12,7 +12,7 @@ import { spec, fightScene, confrontationScene, mapFrom, holiday } from '../share
  *   (97% also want to make their parents proud, Q27, but so do 81% of Americans: no gap)
  * - caring for an ill parent a child's duty: 83% (Q38): remittances and the family fund
  * - 30% trust people of another nationality (Q63), more than most packs: a warmer welcome
- * - only 17% never discuss politics (Q200); 18% would not want an unmarried couple as neighbors (Q22)
+ * - only 17% never discuss politics (Q200); 16% would not want an unmarried couple as neighbors (Q25)
  */
 
 const words: Word[] = [
