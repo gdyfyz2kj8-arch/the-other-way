@@ -42,8 +42,12 @@ async function leaveScene(page: Page, shot?: string) {
 const activeScene = (page: Page) =>
   page.evaluate(() => (window as any).__game.scene.getScenes(true).map((s: any) => s.scene.key).join(','));
 
+/** The first-time tips cover the screen; the other tests have seen them already. */
+const skipTips = (ctx: import('@playwright/test').BrowserContext) => ctx.addInitScript(() => { localStorage.setItem('tow-tips-map', '1'); localStorage.setItem('tow-tips-scene', '1'); });
+
 test('title → character select → compound → family dinner', async ({ browser }) => {
   const ctx = await browser.newContext({ viewport: DESKTOP });
+  await skipTips(ctx);
   const page = await ctx.newPage();
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -118,6 +122,7 @@ test('title → character select → compound → family dinner', async ({ brows
 
 test('fills a desktop window, with keyboard shortcuts', async ({ browser }) => {
   const ctx = await browser.newContext({ viewport: { width: 1920, height: 1080 } });
+  await skipTips(ctx);
   const page = await ctx.newPage();
   await page.goto('/');
   await page.waitForTimeout(800);
@@ -131,6 +136,7 @@ test('fills a desktop window, with keyboard shortcuts', async ({ browser }) => {
 
 test("the elders' meeting, then a big fight that ends in a conflict style", async ({ browser }) => {
   const ctx = await browser.newContext({ viewport: DESKTOP });
+  await skipTips(ctx);
   const page = await ctx.newPage();
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -190,6 +196,7 @@ test("the elders' meeting, then a big fight that ends in a conflict style", asyn
 
 test('wedding → married-life ask → confrontation → Tell-All', async ({ browser }) => {
   const ctx = await browser.newContext({ viewport: DESKTOP });
+  await skipTips(ctx);
   const page = await ctx.newPage();
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -262,6 +269,7 @@ test('wedding → married-life ask → confrontation → Tell-All', async ({ bro
 
 test('holidays, Amharic, the phrasebook, fasting, a cold war and a confessional', async ({ browser }) => {
   const ctx = await browser.newContext({ viewport: DESKTOP });
+  await skipTips(ctx);
   const page = await ctx.newPage();
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));

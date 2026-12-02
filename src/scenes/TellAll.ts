@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { W, H, COLORS, text, button, loadFace } from '../ui/kit';
+import { W, H, COLORS, text, button, loadFace, DISPLAY } from '../ui/kit';
 import { session, saveNow } from '../game';
 import { computeEnding, ENDINGS } from '../core/endings';
 import { curtainCall } from '../core/week';
@@ -9,7 +9,7 @@ import { chooseTellAllEngine, detectEnv } from '../core/tellall/capability';
 import { aiTellAll } from '../core/tellall/ai';
 
 const COLOR: Record<TellAllLine['speaker'], string> = {
-  HOST: '#f2a541', YOU: '#f3e6cf', PARTNER: '#e8a0a0', FAMILY: '#a8d0c8', AUDIENCE: '#9a9a9a', VERDICT: '#ffffff',
+  HOST: '#e8b14a', YOU: '#f3ead4', PARTNER: '#e8a0a0', FAMILY: '#a8d0c8', AUDIENCE: '#9a9a9a', VERDICT: '#ffffff',
 };
 
 /** The reunion special: the year, replayed on the couch. */
@@ -30,10 +30,10 @@ export class TellAll extends Phaser.Scene {
     saveNow();
 
     const g = this.add.graphics();
-    g.fillGradientStyle(0x2a0f2e, 0x2a0f2e, 0x0f0a14, 0x0f0a14, 1).fillRect(0, 0, W, H);
-    for (let i = 0; i < 9; i++) g.fillStyle(0xf2a541, 0.08).fillTriangle(W / 2, -40, i * 160 - 40, H, i * 160 + 40, H); // stage lights
-    g.fillStyle(0x8c2f39, 1).fillRoundedRect(W / 2 - 360, 250, 720, 80, 30); // the couch
-    text(this, W / 2, 30, 'THE TELL-ALL', 44, '#f2a541', { fontStyle: '900' }).setOrigin(0.5, 0);
+    g.fillGradientStyle(0x1f2c56, 0x1f2c56, 0x2b2d42, 0x2b2d42, 1).fillRect(0, 0, W, H);
+    for (let i = 0; i < 9; i++) g.fillStyle(0xe8b14a, 0.08).fillTriangle(W / 2, -40, i * 160 - 40, H, i * 160 + 40, H); // stage lights
+    g.fillStyle(COLORS.rust, 1).fillRoundedRect(W / 2 - 360, 250, 720, 80, 30); // the couch
+    text(this, W / 2, 30, 'The Tell-All', 48, '#e8b14a', { fontFamily: DISPLAY }).setOrigin(0.5, 0);
     text(this, W / 2, 84, ENDINGS[ending].title, 22, COLORS.sand, { fontStyle: 'italic' }).setOrigin(0.5, 0);
 
     for (const [who, x] of [[st.player, W / 2 - 180], [st.partner, W / 2 + 180]] as const) {
@@ -43,7 +43,7 @@ export class TellAll extends Phaser.Scene {
       img.setMask(mask.createGeometryMask());
     }
 
-    this.speakerText = text(this, W / 2, 352, '', 22, '#f2a541', { fontStyle: '800' }).setOrigin(0.5, 0);
+    this.speakerText = text(this, W / 2, 352, '', 22, '#e8b14a', { fontStyle: '800' }).setOrigin(0.5, 0);
     this.lineText = text(this, W / 2, 388, '', 24, COLORS.cream, { align: 'center', wordWrap: { width: W - 200 } }).setOrigin(0.5, 0);
 
     const engine = chooseTellAllEngine(detectEnv());

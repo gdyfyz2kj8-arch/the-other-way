@@ -1,7 +1,9 @@
 import Phaser from 'phaser';
 import { cultureNotes } from '../core/wvs';
 import { ABOUT_WVS } from '../core/credits';
-import { W, H, COLORS, text, loadFace, meterBar, button } from '../ui/kit';
+import { W, H, COLORS, text, loadFace, loadBody, meterBar, button, DISPLAY } from '../ui/kit';
+import { PASTEL } from '../ui/theme';
+import { showGuide, seenTips, MAP_TIPS, HOW_TO_PLAY } from '../ui/tutorial';
 import { isoToScreen, screenToIso, TILE_W, TILE_H } from '../core/iso';
 import { findPath, type Tile } from '../core/path';
 import { session, saveNow } from '../game';
@@ -13,10 +15,20 @@ import { nextScheme, applySchemeChoice } from '../core/scheme';
 import { packOf } from '../data/packs';
 import { holidayThisWeek, nextHoliday, isFasting, sceneDef, type CountryPack, type Hotspot } from '../data/pack';
 
-const BASE_TOP: Record<number, number> = { 0: 0xc9a27a, 2: 0x8c2f39, 3: 0x7fa65a, 4: 0x6f9a4a, 5: 0xb5835a };
-const BLOCK_TOP = 0x8a6a52;
-const BLOCK_SIDE_L = 0x5e4636;
-const BLOCK_SIDE_R = 0x4a372a;
+const BASE_TOP: Record<number, number> = { 0: 0xc9a27a, 2: COLORS.rust, 3: 0x7fa65a, 4: 0x6f9a4a, 5: 0xb5835a };
+// walls are hedges and garden walls in soft painted greens
+const BLOCK_TOP = PASTEL.seafoam;
+const BLOCK_SIDE_L = 0x4f8580;
+const BLOCK_SIDE_R = 0x3e6a66;
+/** Soften a country's color toward warm linen, the way gouache dries lighter. */
+const soften = (c: number, k = 0.3) => {
+  const ch = (s: number) => Math.round(((c >> s) & 255) * (1 - k) + ((PASTEL.linen >> s) & 255) * k);
+  return (ch(16) << 16) | (ch(8) << 8) | ch(0);
+};
+const jitterOf = (c: number, j: number) => {
+  const ch = (s: number) => Math.min(255, ((c >> s) & 255) + j * (s === 16 ? 3 : s === 8 ? 2 : 1));
+  return (ch(16) << 16) | (ch(8) << 8) | ch(0);
+};
 const ORIGIN = { x: W / 2, y: 70 };
 
 
@@ -35,7 +47,8 @@ export class Explore extends Phaser.Scene {
     if (st.week > 52 || st.meters.spirit <= 0 || st.flags.exposed) return this.scene.start('TellAll');
     this.pack = packOf(st);
     this.tile = st.pos.tile;
-    this.cameras.main.setBackgroundColor('#2a201a');
+    this.cameras.main.setBackgroundColor('#1f2c56');
+    this.add.graphics().setScrollFactor(0).setDepth(-10).fillGradientStyle(PASTEL.night, PASTEL.night, PASTEL.evening, PASTEL.evening, 1).fillRect(0, 0, W, H); // the evening sky behind the map
 
     const world = this.add.container(0, 0);
     this.drawMap(world);
@@ -43,9 +56,19 @@ export class Explore extends Phaser.Scene {
     // the partner waits by the house door
     const pKey = await loadFace(this, st.partner);
     const meKey = await loadFace(this, st.player);
-    world.add(this.token(this.pack.map.partnerTile[0], this.pack.map.partnerTile[1], pKey, st.partner.name));
-    this.player = this.token(this.tile[0], this.tile[1], meKey, 'You');
+    const pBody = await loadBody(this, st.partner);
+    const meBody = await loadBody(this, st.player);
+    world.add(this.token(this.pack.map.partnerTile[0], this.pack.map.partnerTile[1], pKey, st.partner.name, pBody));
+    this.player = this.token(this.tile[0], this.tile[1], meKey, 'You', meBody);
     world.add(this.player);
+    // draw back to front: whoever stands lower on the screen is nearer, walls included
+    const sortWorld = () => {
+      for (const o of world.list) if (o instanceof Phaser.GameObjects.Container) o.setDepth(o.y);
+      world.sort('depth');
+    };
+    sortWorld();
+    this.events.on('update', sortWorld);
+    this.events.once('shutdown', () => this.events.off('update', sortWorld));
 
     this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
     this.cameras.main.setDeadzone(260, 140);
@@ -59,6 +82,7 @@ export class Explore extends Phaser.Scene {
     });
 
     this.hud();
+    if (!seenTips('map')) showGuide(this, MAP_TIPS, undefined, 'map');
     const ev = st.week % 2 === 0 && st.flags.schemeWeek !== st.week ? nextScheme(st) : null;
     if (ev) return this.schemePanel(ev);
     if (isFasting(this.pack, st.week) && st.flags.fasting === undefined) return this.fastPanel();
@@ -72,7 +96,7 @@ export class Explore extends Phaser.Scene {
   }
 
   private drawMap(world: Phaser.GameObjects.Container) {
-    const g = this.add.graphics();
+    const g = this.add.graphics().setDepth(-100000); // the floor, under everything
     world.add(g);
     const grid = this.pack.map.grid;
     const TOP = { ...BASE_TOP, ...this.pack.map.palette };
@@ -81,28 +105,36 @@ export class Explore extends Phaser.Scene {
         const t = grid[y][x];
         const { x: sx, y: sy } = isoToScreen(x, y);
         const px = ORIGIN.x + sx, py = ORIGIN.y + sy;
-        const jitter = ((x * 7 + y * 13) % 5) * 0x030201;
+        const j = (x * 7 + y * 13) % 5;
         if (t === 1) {
+          // each wall block is its own drawing, so people behind it are hidden and people in front aren't
           const hgt = 46;
+          const g = this.add.graphics().setDepth(py + TILE_H * 0.75);
+          world.add(g);
           g.fillStyle(BLOCK_SIDE_L).fillPoints([{ x: px - TILE_W / 2, y: py + TILE_H / 2 - hgt }, { x: px, y: py + TILE_H - hgt }, { x: px, y: py + TILE_H }, { x: px - TILE_W / 2, y: py + TILE_H / 2 }], true);
           g.fillStyle(BLOCK_SIDE_R).fillPoints([{ x: px, y: py + TILE_H - hgt }, { x: px + TILE_W / 2, y: py + TILE_H / 2 - hgt }, { x: px + TILE_W / 2, y: py + TILE_H / 2 }, { x: px, y: py + TILE_H }], true);
-          g.fillStyle(BLOCK_TOP + jitter).fillPoints(this.diamond(px, py - hgt), true);
+          g.fillStyle(jitterOf(BLOCK_TOP, j)).fillPoints(this.diamond(px, py - hgt), true);
         } else {
-          g.fillStyle((TOP[t] ?? TOP[0]) + jitter).fillPoints(this.diamond(px, py), true);
+          g.fillStyle(jitterOf(soften(TOP[t] ?? TOP[0]), j)).fillPoints(this.diamond(px, py), true);
           g.lineStyle(1, 0x000000, 0.08).strokePoints(this.diamond(px, py), true);
         }
       }
     }
+    // Only what you can actually do this week gets a label and a glowing spot.
+    const st = session.state!;
     for (const h of this.pack.map.hotspots) {
       const { x, y } = isoToScreen(h.tile[0], h.tile[1]);
-      const st = session.state!;
       const hol = holidayThisWeek(this.pack, st.week, st.flags);
-      const next = nextHoliday(this.pack, st.week);
-      const def = h.scene === 'holiday' ? null : this.pack.scenes[h.scene];
-      const name = def ? `${def.spec.title} · ${def.spec.actions} actions`
-        : hol ? `✦ ${hol.name} · ${hol.scene.spec.actions} actions` : next ? `Next holiday: ${next.name} (wk ${next.week})` : 'No more holidays this year';
-      const label = text(this, ORIGIN.x + x, ORIGIN.y + y - 30, name, 18, COLORS.cream, { backgroundColor: '#000000aa', padding: { x: 8, y: 4 } }).setOrigin(0.5);
-      world.add(label);
+      const id = h.scene === 'holiday' ? hol?.id : h.scene;
+      if (!id || !availability(st, id).open) continue;
+      const def = h.scene === 'holiday' ? hol!.scene : this.pack.scenes[h.scene];
+      const name = h.scene === 'holiday' ? `✦ ${hol!.name}` : def.spec.title;
+      const glow = this.add.graphics().setDepth(-99999);
+      glow.fillStyle(PASTEL.gold, 0.45).fillPoints(this.diamond(ORIGIN.x + x, ORIGIN.y + y), true);
+      world.add(glow);
+      this.tweens.add({ targets: glow, alpha: 0.35, duration: 900, yoyo: true, repeat: -1 });
+      const label = text(this, ORIGIN.x + x, ORIGIN.y + y - 30, name, 18, COLORS.cream, { backgroundColor: '#10303add', padding: { x: 8, y: 4 } }).setOrigin(0.5);
+      world.add(label.setDepth(100000));
     }
   }
 
@@ -115,19 +147,21 @@ export class Explore extends Phaser.Scene {
     return { x: ORIGIN.x + x, y: ORIGIN.y + y + TILE_H / 2 };
   }
 
-  private token(tx: number, ty: number, faceKey: string, name: string) {
+  private token(tx: number, ty: number, faceKey: string, name: string, bodyKey: string) {
     const { x, y } = this.tilePos(tx, ty);
     const c = this.add.container(x, y);
-    const shadow = this.add.ellipse(0, 4, 54, 18, 0x000000, 0.3);
-    const ring = this.add.circle(0, -40, 32, COLORS.gold);
-    const face = this.add.image(0, -40, faceKey).setDisplaySize(56, 67);
-    const mask = this.make.graphics({}).fillCircle(0, 0, 29);
+    const HEAD = -84; // the head sits on the body's neck; the feet stand on the tile
+    const shadow = this.add.ellipse(0, 2, 50, 16, 0x000000, 0.3);
+    const body = this.add.image(0, -72, bodyKey).setOrigin(0.5, 0).setDisplaySize(56, 76.5);
+    const ring = this.add.circle(0, HEAD, 28, COLORS.gold);
+    const face = this.add.image(0, HEAD, faceKey).setDisplaySize(50, 60);
+    const mask = this.make.graphics({}).fillCircle(0, 0, 25.5);
     face.setMask(mask.createGeometryMask());
-    const label = text(this, 0, -86, name, 16, COLORS.cream, { fontStyle: '700', backgroundColor: '#00000088', padding: { x: 6, y: 2 } }).setOrigin(0.5);
-    c.add([shadow, ring, face, label]);
+    const label = text(this, 0, HEAD - 44, name, 16, COLORS.cream, { fontStyle: '700', backgroundColor: '#10303acc', padding: { x: 6, y: 2 } }).setOrigin(0.5);
+    c.add([shadow, body, ring, face, label]);
     c.setData('mask', mask);
     c.on('destroy', () => mask.destroy());
-    const sync = () => mask.setPosition(c.x, c.y - 40);
+    const sync = () => mask.setPosition(c.x, c.y + HEAD);
     sync();
     this.events.on('update', sync);
     return c;
@@ -173,34 +207,51 @@ export class Explore extends Phaser.Scene {
     this.cameras.main.once('camerafadeoutcomplete', () => this.scene.start('Social', { sceneId }));
   }
 
+  /** The next thing on the calendar, so the player knows what's ahead without a map full of locked doors. */
+  private comingUp(): string {
+    const st = session.state!;
+    const soon: [number, string][] = [];
+    if (!st.flags.approved) soon.push([Math.max(st.week, 4), 'the elders meet']);
+    else if (!st.flags.married) {
+      if (!st.flags.fights) soon.push([Math.max(st.week, 6), 'your first big fight']);
+      soon.push([Math.max(st.week, 12), 'the wedding']);
+    }
+    const hol = nextHoliday(this.pack, st.week);
+    if (hol) soon.push([hol.week, hol.name]);
+    const first = soon.filter(([w]) => w > st.week).sort((a, b) => a[0] - b[0])[0];
+    return first ? `Coming up: ${first[1]} (week ${first[0]})` : 'Glowing spots are what you can do this week.';
+  }
+
   private hud() {
     const st = session.state!;
     const panel = this.add.graphics().setScrollFactor(0);
-    panel.fillStyle(0x000000, 0.45).fillRoundedRect(12, 12, 410, 118, 14);
+    panel.fillStyle(COLORS.panel, 0.92).fillRoundedRect(12, 12, 410, 132, 14);
     const add = <T extends Phaser.GameObjects.GameObject>(o: T) => (o as unknown as Phaser.GameObjects.Components.ScrollFactor).setScrollFactor(0) && o;
-    add(text(this, 28, 22, `Week ${st.week} of 52 · ${this.pack.city}`, 20, COLORS.cream, { fontStyle: '700' }));
+    add(text(this, 28, 20, `Week ${st.week} of 52 · ${this.pack.city}`, 21, COLORS.cream, { fontFamily: DISPLAY }));
     const love = meterBar(this, 28, 78, 170, '❤ Their love', COLORS.clay);
     const spirit = meterBar(this, 230, 78, 170, '✦ Your spirit', COLORS.gold);
     [...love.parts, ...spirit.parts].forEach(add); // the HUD stays put while the map camera moves
+    add(text(this, 28, 116, this.comingUp(), 15, COLORS.sand, { fontStyle: 'italic' }));
     if (st.coldWars.length) {
       const who = st.coldWars.map((c) => (c.with === 'partner' ? st.partner.name : st.relatives.find((r) => r.id === c.with)?.name ?? c.with));
-      add(text(this, 28, 140, `❄ Cold war with ${who.join(', ')}. Someone has to go first.`, 16, '#a8d0ff', { backgroundColor: '#00000088', padding: { x: 8, y: 4 } }));
+      add(text(this, 28, 152, `❄ Cold war with ${who.join(', ')}. Someone has to go first.`, 16, '#a8d0ff', { backgroundColor: '#10303acc', padding: { x: 8, y: 4 } }));
     }
     add(text(this, 28, 96, `$${st.player.money.toLocaleString()} · ${st.friends.length} friend${st.friends.length === 1 ? '' : 's'} · ${st.etiquettes.length ? st.etiquettes.join(', ') : 'no etiquettes yet'}`, 15, COLORS.sand, { wordWrap: { width: 380 } }));
     love.set(st.meters.loveThem);
     spirit.set(st.meters.spirit);
     if (session.saveWarning) {
-      add(text(this, W - 20, 20, 'Saves are off on this device.', 16, '#f2a541').setOrigin(1, 0));
+      add(text(this, W - 20, 20, 'Saves are off on this device.', 16, '#e8b14a').setOrigin(1, 0));
     }
     add(button(this, W - 110, H - 46, 190, 60, 'Title', () => this.scene.start('Title'), COLORS.teal));
-    add(button(this, 120, H - 46, 210, 60, '🤫 Your secret', () => this.secretPanel(), 0x8c2f39));
+    add(button(this, W - 60, 40, 80, 50, '❓', () => showGuide(this, [...MAP_TIPS, ...HOW_TO_PLAY.slice(1)]), COLORS.plum));
+    add(button(this, 120, H - 46, 210, 60, '🤫 Your secret', () => this.secretPanel(), COLORS.rust));
     add(button(this, 120, H - 116, 210, 60, `📖 Phrasebook (${st.phrasebook.length})`, () => this.phrasebookPanel(), COLORS.teal));
     add(button(this, 120, H - 186, 210, 60, '📊 By the numbers', () => this.numbersPanel(), 0x4a6b3a));
     add(button(this, W - 110, H - 116, 190, 60, 'Quiet week ▸', () => {
       const lines = endWeek(st);
       saveNow();
       this.scene.restart({ note: lines.join(' ') || 'A quiet week. You read, you nap, you learn three new words.' });
-    }, 0x5b4b8a));
+    }, COLORS.plum));
   }
 
   /** Married life: the partner asks for something. */
@@ -208,7 +259,7 @@ export class Explore extends Phaser.Scene {
     const st = session.state!;
     const layer = this.add.container(0, 0).setScrollFactor(0).setDepth(50);
     const shade = this.add.rectangle(0, 0, W, H, 0x000000, 0.7).setOrigin(0).setInteractive();
-    const panel = this.add.graphics().fillStyle(0x2a201a, 1).fillRoundedRect(W / 2 - 380, 70, 760, 430, 22);
+    const panel = this.add.graphics().fillStyle(COLORS.panel, 1).fillRoundedRect(W / 2 - 380, 70, 760, 430, 22);
     const title = text(this, W / 2, 96, `Week ${st.week}: ${st.partner.name} asks for something`, 26, COLORS.cream, { fontStyle: '800' }).setOrigin(0.5, 0);
     const body = text(this, W / 2, 160, ev.text(st.partner.name), 22, COLORS.sand, { align: 'center', wordWrap: { width: 680 } }).setOrigin(0.5, 0);
     layer.add([shade, panel, title, body]);
@@ -221,7 +272,7 @@ export class Explore extends Phaser.Scene {
     };
     layer.add(button(this, W / 2 - 245, 440, 230, 66, ev.cost ? `Say yes ($${ev.cost.toLocaleString()})` : 'Let it go', () => choose('comply'), COLORS.clay));
     layer.add(button(this, W / 2, 440, 230, 66, 'Ask questions', () => choose('ask'), COLORS.teal));
-    layer.add(button(this, W / 2 + 245, 440, 230, 66, 'Say no', () => choose('refuse'), 0x5b4b8a));
+    layer.add(button(this, W / 2 + 245, 440, 230, 66, 'Say no', () => choose('refuse'), COLORS.plum));
     layer.setScrollFactor(0, 0, true); // buttons must stay put while the map camera moves
   }
 
@@ -230,7 +281,7 @@ export class Explore extends Phaser.Scene {
     const st = session.state!;
     const layer = this.add.container(0, 0).setScrollFactor(0).setDepth(50);
     const shade = this.add.rectangle(0, 0, W, H, 0x000000, 0.7).setOrigin(0).setInteractive();
-    const panel = this.add.graphics().fillStyle(0x2a201a, 1).fillRoundedRect(W / 2 - 380, 70, 760, 430, 22);
+    const panel = this.add.graphics().fillStyle(COLORS.panel, 1).fillRoundedRect(W / 2 - 380, 70, 760, 430, 22);
     const fast = this.pack.fast!;
     const title = text(this, W / 2, 96, fast.name, 28, COLORS.cream, { fontStyle: '800' }).setOrigin(0.5, 0);
     const body = text(this, W / 2, 160, fast.prompt(st.partner.name), 22, COLORS.sand, { align: 'center', wordWrap: { width: 680 } }).setOrigin(0.5, 0);
@@ -243,7 +294,7 @@ export class Explore extends Phaser.Scene {
       this.say(yes ? fast.yes : fast.no);
     };
     layer.add(button(this, W / 2 - 170, 430, 300, 66, 'Fast with them', () => choose(true), COLORS.teal));
-    layer.add(button(this, W / 2 + 170, 430, 300, 66, 'Not this year', () => choose(false), 0x5b4b8a));
+    layer.add(button(this, W / 2 + 170, 430, 300, 66, 'Not this year', () => choose(false), COLORS.plum));
     layer.setScrollFactor(0, 0, true);
   }
 
@@ -251,11 +302,11 @@ export class Explore extends Phaser.Scene {
   private numbersPanel() {
     const layer = this.add.container(0, 0).setScrollFactor(0).setDepth(50);
     const shade = this.add.rectangle(0, 0, W, H, 0x000000, 0.75).setOrigin(0).setInteractive();
-    const panel = this.add.graphics().fillStyle(0x2a201a, 1).fillRoundedRect(W / 2 - 470, 40, 940, 620, 22);
+    const panel = this.add.graphics().fillStyle(COLORS.panel, 1).fillRoundedRect(W / 2 - 470, 40, 940, 620, 22);
     const title = text(this, W / 2, 62, `${this.pack.name.replace(/^the /, 'The ')}, by the numbers`, 28, COLORS.cream, { fontStyle: '800' }).setOrigin(0.5, 0);
     layer.add([shade, panel, title]);
     const here = this.pack.name.replace(/^the /, '');
-    layer.add(text(this, W / 2 + 150, 112, here, 16, '#f2a541', { fontStyle: '700' }).setOrigin(0.5, 0));
+    layer.add(text(this, W / 2 + 150, 112, here, 16, '#e8b14a', { fontStyle: '700' }).setOrigin(0.5, 0));
     layer.add(text(this, W / 2 + 330, 112, 'US', 16, '#8fb8de', { fontStyle: '700' }).setOrigin(0.5, 0));
     cultureNotes(this.pack.id).forEach((n, i) => {
       const y = 140 + i * 48;
@@ -277,7 +328,7 @@ export class Explore extends Phaser.Scene {
     const st = session.state!;
     const layer = this.add.container(0, 0).setScrollFactor(0).setDepth(50);
     const shade = this.add.rectangle(0, 0, W, H, 0x000000, 0.75).setOrigin(0).setInteractive();
-    const panel = this.add.graphics().fillStyle(0x2a201a, 1).fillRoundedRect(60, 30, W - 120, 520, 22);
+    const panel = this.add.graphics().fillStyle(COLORS.panel, 1).fillRoundedRect(60, 30, W - 120, 520, 22);
     const WORDS = this.pack.lang.words;
     const title = text(this, W / 2, 46, `📖 ${this.pack.lang.name} phrasebook · ${st.phrasebook.length} of ${WORDS.length} words`, 26, COLORS.cream, { fontStyle: '800' }).setOrigin(0.5, 0);
     layer.add([shade, panel, title]);
@@ -287,7 +338,7 @@ export class Explore extends Phaser.Scene {
       layer.add(text(this, x, y, known ? `${w.am}  ${w.roman}` : '· · ·', 22, known ? COLORS.cream : '#6b5a4a', { fontStyle: '700' }));
       layer.add(text(this, x, y + 28, known ? w.means : 'Ask about theirs, and listen.', 15, COLORS.sand, { wordWrap: { width: 520 } }));
     });
-    layer.add(button(this, W / 2, 500, 200, 56, 'Close', () => layer.destroy(), 0x5b4b8a));
+    layer.add(button(this, W / 2, 500, 200, 56, 'Close', () => layer.destroy(), COLORS.plum));
     layer.setScrollFactor(0, 0, true);
   }
 
@@ -296,7 +347,7 @@ export class Explore extends Phaser.Scene {
     const def = SECRETS[st.secret.id];
     const layer = this.add.container(0, 0).setScrollFactor(0).setDepth(50);
     const shade = this.add.rectangle(0, 0, W, H, 0x000000, 0.7).setOrigin(0).setInteractive();
-    const panel = this.add.graphics().fillStyle(0x2a201a, 1).fillRoundedRect(W / 2 - 360, 60, 720, 450, 22);
+    const panel = this.add.graphics().fillStyle(COLORS.panel, 1).fillRoundedRect(W / 2 - 360, 60, 720, 450, 22);
     const title = text(this, W / 2, 90, `🤫 ${def.label}`, 30, COLORS.cream, { fontStyle: '800' }).setOrigin(0.5, 0);
     const body = st.secret.revealed
       ? `It's out in the open now. ${st.partner.name} knows.`
@@ -318,14 +369,14 @@ export class Explore extends Phaser.Scene {
         this.say(lines.join(' '));
       }));
     }
-    layer.add(button(this, W / 2 + 240, 450, 200, 64, 'Close', close, 0x5b4b8a));
+    layer.add(button(this, W / 2 + 240, 450, 200, 64, 'Close', close, COLORS.plum));
     layer.setScrollFactor(0, 0, true);
   }
 
   private say(s: string) {
     this.toast?.destroy();
     this.toast = text(this, W / 2, H - 40, s, 21, COLORS.cream, {
-      backgroundColor: '#1b1410e6', padding: { x: 18, y: 12 }, wordWrap: { width: W - 420 }, align: 'center',
+      backgroundColor: '#10303ae6', padding: { x: 18, y: 12 }, wordWrap: { width: W - 420 }, align: 'center',
     }).setOrigin(0.5, 1).setScrollFactor(0);
     this.time.delayedCall(6500, () => this.toast?.setAlpha(0.0));
   }

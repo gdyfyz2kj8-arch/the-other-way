@@ -1,5 +1,11 @@
 import Phaser from 'phaser';
 import './styles.css';
+import '@fontsource/alegreya-sans/400.css';
+import '@fontsource/alegreya-sans/700.css';
+import '@fontsource/alegreya-sans/800.css';
+import '@fontsource/young-serif/400.css';
+import '@fontsource/caveat/600.css';
+import { loadFonts } from './ui/theme';
 import { W, H } from './ui/kit';
 import { Title } from './scenes/Title';
 import { CharacterSelect } from './scenes/CharacterSelect';
@@ -8,10 +14,11 @@ import { Social } from './scenes/Social';
 import { session } from './game';
 import { TellAll } from './scenes/TellAll';
 
+await loadFonts();
 const game = new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'game',
-  backgroundColor: '#1b1410',
+  backgroundColor: '#10303a',
   width: W,
   height: H,
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },

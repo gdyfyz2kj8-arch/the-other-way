@@ -26,8 +26,9 @@ const REGIONS: Record<Exclude<Region, 'any'>, { skin: [number, number]; hair: [n
 const SKIN = ['#f6d7c3', '#eec1a1', '#e0a982', '#c98e66', '#b07650', '#8d5a3b', '#6f4429', '#55321d', '#3f2414'];
 const HAIR = ['#1a1110', '#2b1a12', '#3e2618', '#5a3a22', '#8a5a2b', '#b07b3d', '#d8b26a', '#9a9a9a', '#6b2a1a'];
 const IRIS = ['#3b2414', '#5a3a1e', '#2f4f3a', '#3a5a7a', '#6b4a2a', '#1f1f1f'];
-const SHIRT = ['#c8553d', '#2e6f74', '#f2a541', '#5b4b8a', '#3d6b35', '#8c2f39', '#2d3e50', '#d98f5c'];
-const BG = ['#f3e6cf', '#e8d5b5', '#dfe7d9', '#e6d3d8', '#d7e1ea'];
+// clothes from the design system and soft painted pastels; portrait grounds are pale washes
+const SHIRT = ['#b8322d', '#1f6f78', '#e8b14a', '#7b5f6e', '#739660', '#cc745e', '#4b5b92', '#69a29d'];
+const BG = ['#f4ecda', '#c7d2d3', '#a8d8b9', '#f6e6b2', '#e8c1c1'];
 const LIP = ['#b5605a', '#9c4a45', '#c97b6e', '#7e3b36', '#a8564d'];
 
 type HairStyle = 'short' | 'curly' | 'afro' | 'long' | 'braids' | 'bun' | 'bald' | 'wrap' | 'fade';
@@ -81,7 +82,8 @@ function hairFront(style: HairStyle, c: string, accent: string): string {
   }
 }
 
-export function faceSvg(seed: number, opts: FaceOpts): string {
+/** The first draws from a face's seed: its colors. Shared by the portrait and the body, so they match. */
+function palette(seed: number, opts: FaceOpts) {
   const r = makeRng(seed * 7919 + (opts.gender === 'f' ? 1 : 2));
   const reg = opts.region && opts.region !== 'any' ? REGIONS[opts.region] : null;
   const skin = r.pick(reg ? SKIN.slice(reg.skin[0], reg.skin[1] + 1) : SKIN);
@@ -91,6 +93,61 @@ export function faceSvg(seed: number, opts: FaceOpts): string {
   const shirt = r.pick(SHIRT);
   const accent = r.pick(SHIRT);
   const bg = r.pick(BG);
+  return { r, skin, hair, darkSkin, iris, shirt, accent, bg };
+}
+
+const PANTS = ['#2d3e50', '#3b3b3b', '#5a4632', '#24364a', '#6b5a45', '#40324a'];
+const SHOES = ['#2b1d14', '#1f1f1f', '#5a3a22', '#7a2f2a', '#e8e2d6'];
+
+/**
+ * A body to stand under the round portrait: shirt and arms in the portrait's
+ * shirt color, hands in its skin, then trousers or a skirt, and shoes.
+ * Drawn on a 120 × 150 canvas with the neck at the top middle; the head is the
+ * portrait, laid over the top. Cartoonish on purpose: mitten hands, bean feet.
+ */
+export function bodySvg(seed: number, opts: FaceOpts): string {
+  const { skin, shirt, accent } = palette(seed, opts);
+  const r = makeRng(seed * 104729 + 17); // its own draws, so faces stay exactly as they were
+  const pants = r.pick(PANTS);
+  const shoes = r.pick(SHOES);
+  const skirt = opts.gender === 'f' && r.next() < 0.5;
+  const sleeve = r.next() < 0.4 ? skin : shirt; // short sleeves now and then
+  const wave = r.next() < 0.3; // one hand up, waving
+  const p: string[] = [];
+  const shade = '#00000022';
+  // legs
+  if (skirt) {
+    p.push(`<rect x="45" y="96" width="11" height="34" rx="5" fill="${skin}"/><rect x="64" y="96" width="11" height="34" rx="5" fill="${skin}"/>`);
+  } else {
+    p.push(`<rect x="42" y="74" width="16" height="58" rx="7" fill="${pants}"/><rect x="62" y="74" width="16" height="58" rx="7" fill="${pants}"/>`);
+    p.push(`<path d="M60 78 L60 120" stroke="${shade}" stroke-width="2"/>`);
+  }
+  // feet: two beans pointing a little outward
+  p.push(`<ellipse cx="45" cy="134" rx="12" ry="6.5" fill="${shoes}" transform="rotate(-8 45 134)"/>`);
+  p.push(`<ellipse cx="75" cy="134" rx="12" ry="6.5" fill="${shoes}" transform="rotate(8 75 134)"/>`);
+  // torso (and the skirt or dress below it)
+  p.push(`<path d="M30 20 Q60 8 90 20 L84 80 Q60 86 36 80 Z" fill="${shirt}"/>`);
+  if (skirt) p.push(`<path d="M37 72 L83 72 L94 104 Q60 112 26 104 Z" fill="${accent}"/>`);
+  else p.push(`<rect x="37" y="72" width="46" height="6" rx="3" fill="${shade}"/>`);
+  // neck
+  p.push(`<rect x="52" y="0" width="16" height="16" rx="5" fill="${skin}"/>`);
+  // arms: a shirt sleeve, then the forearm, then a mitten hand with a thumb
+  const arm = (side: -1 | 1, up: boolean) => {
+    const sx = 60 + side * 28, sy = 22;
+    const ex = 60 + side * (up ? 44 : 36), ey = up ? 2 : 52;
+    const hx = 60 + side * (up ? 46 : 38), hy = up ? -8 : 66;
+    return `<path d="M${sx} ${sy} L${ex} ${ey}" stroke="${shirt}" stroke-width="14" stroke-linecap="round"/>` +
+      `<path d="M${(sx + ex) / 2} ${(sy + ey) / 2} L${ex} ${ey}" stroke="${sleeve}" stroke-width="12" stroke-linecap="round"/>` +
+      `<circle cx="${hx}" cy="${hy}" r="8" fill="${skin}"/>` +
+      `<circle cx="${hx - side * 6}" cy="${hy - (up ? -3 : 3)}" r="3.5" fill="${skin}"/>`;
+  };
+  p.push(arm(-1, false), arm(1, wave));
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -14 120 164" width="120" height="164">${p.join('')}</svg>`;
+}
+
+export function faceSvg(seed: number, opts: FaceOpts): string {
+  const { r, skin, hair, darkSkin, iris, shirt, accent, bg } = palette(seed, opts);
+  void darkSkin;
   const style = hairStyle(r, opts.gender);
   const faceW = r.int(40, 48);
   const faceH = r.int(52, 60);
