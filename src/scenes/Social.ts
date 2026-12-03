@@ -26,6 +26,8 @@ import { isScreen, placementsIn } from '../data/gallery';
 import { hangRoom, type HungPiece } from '../ui/wallArt';
 import { audio } from '../core/audio/manager';
 import { tagSfx } from '../core/audio/tags';
+import { consensusSucceeded, returnTile, walkAway } from '../core/fightSmoke';
+import { creepSmoke, mountFightPocket, type FightPocket } from './fightPocket';
 
 /** Keyboard shortcuts for the move buttons, in order. */
 
@@ -63,6 +65,9 @@ export class Social extends Phaser.Scene {
   barLabel(id: string) { return this.seatLabels.get(id)?.text ?? ''; }
   backButton: ReturnType<typeof button> | null = null;
   busy = false;
+  pocket: FightPocket | null = null;
+  private bailed = false;
+  private closed = false;
   private finaleButtons: Phaser.GameObjects.Container[] = [];
 
   constructor() { super('Social'); }
@@ -75,7 +80,7 @@ export class Social extends Phaser.Scene {
     this.def = sceneDef(packOf(st), data?.sceneId ?? 'dinner');
     this.tone = toneFor(this.def.setting);
     this.cameras.main.fadeIn(300);
-    Object.assign(this, { pending: null, busy: false, finaleButtons: [], backButton: null, confessionalButtons: [] });
+    Object.assign(this, { pending: null, busy: false, bailed: false, closed: false, pocket: null, finaleButtons: [], backButton: null, confessionalButtons: [] });
     this.seatBars = new Map();
     this.seatLabels = new Map();
     this.seatPos = new Map();
@@ -93,20 +98,32 @@ export class Social extends Phaser.Scene {
     else if (progress) st.sceneProgress = null;
     void audio.playCue({ place: 'social', country: st.country, archetype: this.def.archetype }, this);
     if (this.def.archetype === 'big-fight' || this.def.archetype === 'confrontation') void audio.sfx('drama_sting', this);
-    this.drawSetting();
-    this.hung = [];
-    if (this.def.setting === 'dinner' || this.def.setting === 'tea') {
-      this.hung = (await hangRoom(this, this.def.setting, placementsIn(this.def.setting).filter(isScreen))).filter((h): h is HungPiece => !!h);
+    if (this.def.finale === 'conflict') {
+      void audio.playPocket('fight-smoke', this);
+      this.pocket = await mountFightPocket(this, {
+        run: this.run,
+        onAim: (id) => this.aim(id),
+        onWalkAway: () => this.leaveUnfinished(),
+      });
       if (!this.scene.isActive()) return;
-    }
-    const actors = this.ctx.actors;
-    const spots = seatSpots(actors.length, W);
-    for (const [i, a] of actors.entries()) {
-      const who = this.run.people.get(a.id)!;
-      const key = await loadFace(this, who);
-      const bodyKey = await loadBody(this, who);
-      if (!this.scene.isActive()) return;
-      this.seat(spots[i].x, spots[i].y, a, key, bodyKey);
+      if (this.pocket.origin.timeOfDay !== 'night') this.tone = 'day';
+      this.seatPos.set('partner', { x: 640, y: 90 });
+    } else {
+      this.drawSetting();
+      this.hung = [];
+      if (this.def.setting === 'dinner' || this.def.setting === 'tea') {
+        this.hung = (await hangRoom(this, this.def.setting, placementsIn(this.def.setting).filter(isScreen))).filter((h): h is HungPiece => !!h);
+        if (!this.scene.isActive()) return;
+      }
+      const actors = this.ctx.actors;
+      const spots = seatSpots(actors.length, W);
+      for (const [i, a] of actors.entries()) {
+        const who = this.run.people.get(a.id)!;
+        const key = await loadFace(this, who);
+        const bodyKey = await loadBody(this, who);
+        if (!this.scene.isActive()) return;
+        this.seat(spots[i].x, spots[i].y, a, key, bodyKey);
+      }
     }
 
     plateText(this, 20, 16, `${this.def.spec.title} · week ${st.week}`, 22, { fontFamily: DISPLAY, align: 'left' }, 0, 0, this.tone);
@@ -114,13 +131,18 @@ export class Social extends Phaser.Scene {
     const stage = STAGES[stageFor(st.meters.language)];
     this.stageNote(stage.name, stage.feel);
 
-    this.logHead = plateText(this, W / 2, 430, '', 20, { fontStyle: '700' }, 0.5, 0, this.tone);
-    this.logText = plateText(this, W / 2, 458, '', 20, { align: 'center', wordWrap: { width: 700 } }, 0.5, 0, this.tone);
+    const logY = this.pocket ? 548 : 430;
+    this.logHead = plateText(this, W / 2, logY, '', 20, { fontStyle: '700' }, 0.5, 0, this.tone);
+    this.logText = plateText(this, W / 2, logY + 28, '', 18, { align: 'center', wordWrap: { width: this.pocket ? 520 : 700 } }, 0.5, 0, this.tone);
     this.counterText = plateText(this, W / 2, 520, '', 20, { align: 'center', wordWrap: { width: W - 200 } }, 0.5, 0, this.tone).setVisible(false);
     this.cueText = text(this, W / 2, 14, '', 18, '#1a120c', {
       fontStyle: '700', align: 'center', backgroundColor: '#ffe7a3', padding: { x: 14, y: 6 },
     }).setOrigin(0.5).setVisible(false).setDepth(45);
     this.sideNote = plateText(this, 16, 468, 'Pick a tone, then a move, then the person you mean.', 16, { fontStyle: '600', align: 'left', wordWrap: { width: 220 }, lineSpacing: 3 }, 0, 0, this.tone);
+    if (this.pocket) {
+      this.sideNote.setVisible(false);
+      text(this, 24, 560, 'Pick a tone, then a move,\nthen the person you mean.', 16, DUSK_INK, { align: 'left', fontStyle: '600', wordWrap: { width: 240 }, lineSpacing: 2 }).setDepth(900);
+    }
     // Voice sits top-right. Bubbles are placed to leave this rectangle clear.
     mountVoiceToggle(this, W - 90, 96);
     mountSaveButton(this, W - 90, 158, () => this.persist());
@@ -155,6 +177,7 @@ export class Social extends Phaser.Scene {
     const topic = this.run.topic;
     const fight = topic ? this.run.pack.fights[topic] : null;
     let intro = fight ? `${fight.title}. ${fight.setup(st.partner.name)} The last of your ${this.def.spec.actions} actions decides how it ends.` : this.def.intro;
+    if (this.pocket) intro = `You are somewhere else: ${this.pocket.arena.place}. Talk it through, or press Walk away, or step on the tile marked leave.`;
     if (!resume && this.def.id === 'dinner' && !st.flags.rivalTold) {
       st.flags.rivalTold = true;
       intro += `\nFamily politics: ${rivalryReason(st)}`;
@@ -177,6 +200,7 @@ export class Social extends Phaser.Scene {
       this.showLog('', intro);
       this.persist();
     }
+    this.pocket?.liftHud();
     if (!seenTips('scene')) showGuide(this, sceneTips(this.def.setting), undefined, 'scene');
   }
 
@@ -185,6 +209,10 @@ export class Social extends Phaser.Scene {
     const plain = name === 'Unconscious incompetence'
       ? `You can't tell yet\n${feel}`
       : `${name}\n${feel}`;
+    if (this.pocket) {
+      text(this, W - 24, 214, plain, 16, DUSK_INK, { align: 'right', fontStyle: '600', wordWrap: { width: 240 }, lineSpacing: 2 }).setOrigin(1, 0).setDepth(900);
+      return;
+    }
     plateText(this, W - 188, 8, plain, 17, { align: 'center', fontStyle: '600', wordWrap: { width: 280 }, lineSpacing: 2 }, 1, 0, this.tone);
   }
 
@@ -433,6 +461,8 @@ export class Social extends Phaser.Scene {
     }
     this.drawBars();
     this.refreshAp();
+    this.pocket?.syncTension();
+    if (this.bailed || this.closed) return;
     if (this.ctx.ap <= 0) this.wheel.setVisible(false);
     this.showLog('What happened', r.text);
     this.arm(() => {
@@ -456,7 +486,8 @@ export class Social extends Phaser.Scene {
     if (c.by && (c.challenge || c.say)) this.showSpeech(c.by, c.say, c.challenge?.text ?? '', c.voiceId, canAnswer);
     else this.clearSpeech();
     this.persist();
-    if (this.def.finale === 'conflict' && this.run.finaleDue) { this.phase = 'finale'; this.busy = false; this.showConflictFinale(); return; }
+    if (this.bailed || this.closed) return;
+    if (this.def.finale === 'conflict' && this.run.finaleDue) { this.phase = 'finale'; this.busy = false; this.pocket?.lockExits(); this.showConflictFinale(); return; }
     if (this.def.finale === 'verdict' && this.run.finaleDue) { this.phase = 'finale'; this.busy = false; this.showVerdict(); return; }
     if (this.run.over || this.ctx.ap <= 0) {
       this.wheel.setVisible(false);
@@ -526,7 +557,48 @@ export class Social extends Phaser.Scene {
     this.finaleButtons.forEach((b) => b.destroy());
     this.run.endFight(style);
     this.refreshAp();
-    this.finish();
+    if (this.pocket) this.leavePocket(consensusSucceeded(this.run.lastFight));
+    else this.finish();
+  }
+
+  /** Leave the argument unfinished. No gold flash, a small hit to love and spirit. */
+  private leaveUnfinished() {
+    if (this.bailed || this.closed || this.pocket?.lockedExits) return;
+    this.bailed = true;
+    this.nextBeat = null;
+    this.continueArmed = false;
+    const st = session.state!;
+    const topic = this.run.topic;
+    const title = topic ? this.run.pack.fights[topic].title : 'A fight';
+    this.run.fightOutcome = walkAway(st, title);
+    this.run.ctx.ap = 0;
+    this.wheel?.setVisible(false);
+    this.leavePocket(false);
+  }
+
+  /** Mania, if they agreed, then smoke straight back onto the real compound. */
+  private leavePocket(mania: boolean) {
+    if (this.closed) return;
+    this.closed = true;
+    const st = session.state!;
+    const { news, week } = this.run.finish();
+    st.sceneProgress = null;
+    const note = [this.run.fightOutcome, ...news, ...week].filter(Boolean).join(' ');
+    const choices = this.run.confessionalChoices();
+    saveNow();
+    const land = () => {
+      st.pos.tile = returnTile(st);
+      saveNow();
+      creepSmoke(this, 'out', () => {
+        if (this.scene.isActive()) this.scene.start('Explore', { note, wisps: true, arriving: false });
+      });
+    };
+    const after = () => {
+      if (choices.length && this.scene.isActive()) this.confessionalBooth(choices, land);
+      else land();
+    };
+    if (mania && this.pocket) this.pocket.flashMania(after);
+    else after();
   }
 
   private finish() {

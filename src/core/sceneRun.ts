@@ -8,7 +8,7 @@ import { CULTURES, familyPull } from '../data/cultures';
 import { earnedReward, forbiddenMove, type SceneDef } from '../data/scenes';
 import { packOf } from '../data/packs';
 import { fill, type CountryPack } from '../data/pack';
-import { resolveConflict, CONFLICT_STYLES, type ConflictStyle } from './conflict';
+import { resolveConflict, CONFLICT_STYLES, type ConflictResult, type ConflictStyle } from './conflict';
 import { pickFightTopic, type FightTopic } from './calendar';
 import { stageFor, perceive, xpFrom } from './competence';
 import { endWeek } from './week';
@@ -49,7 +49,12 @@ export class SceneRun {
   stranger: Friend | null = null;
   challenge: Challenge | null = null;
   honored = 0;
+  /** Challenges answered this scene, and how many of those missed. The pocket's ink uses the ratio. */
+  challengesSeen = 0;
+  failedChallenges = 0;
   vulnerability = 0; // honest moments that landed (for consensus in a big fight)
+  /** The Romano result of a big fight, kept so the pocket can flash on a real agreement. */
+  lastFight: ConflictResult | null = null;
   nextTopic: Topic = 'food';
   fightOutcome = '';
   nextWord: Word | null = null;
@@ -162,6 +167,8 @@ export class SceneRun {
       const ch = resolveChallenge(this.challenge, m);
       this.applyDeltas(ch.deltas, scale);
       if (ch.honored) this.honored += 1;
+      this.challengesSeen += 1;
+      if (!ch.honored) this.failedChallenges += 1;
       lines.push((ch.honored ? 'You gave them what the moment needed. ' : 'That was not what they were hoping for. ') + ch.text);
       st.log.push({ week: st.week, kind: 'challenge', text: `${this.challenge.id}: ${ch.honored ? 'honored' : 'fumbled'}`, weight: ch.honored ? 4 : 6 });
       this.challenge = null;
@@ -449,6 +456,7 @@ export class SceneRun {
     const st = this.st;
     this.challenge = null;
     const res = resolveConflict(style, { roll: this.rng.next(), vulnerability: this.vulnerability });
+    this.lastFight = res;
     this.ctx.ap = 0;
     this.applyDeltas(res.deltas, stakesScale(this.def.spec.stakes));
     for (const id of Object.keys(st.standing)) st.standing[id] = clamp(st.standing[id] + (res.familyStanding ?? 0));
