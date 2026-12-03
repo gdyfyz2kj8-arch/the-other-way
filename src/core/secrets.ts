@@ -6,9 +6,16 @@ import type { CultureNumbers } from '../data/cultures';
  * The player's own hidden secret: a taboo side hustle the partner doesn't know
  * about. It pays every week, the risk of being found out climbs, and sooner or
  * later it comes out: by confession, or by getting caught.
- * Kept PG-13: referred to, never shown.
+ * Strictly romantic, and only referred to, never shown. No sexual content.
  */
-export type SecretId = 'feet' | 'companion' | 'cuddler' | 'hair' | 'asmr' | 'psychic' | 'mukbang';
+export type SecretId = 'poems' | 'advice' | 'dance' | 'hair' | 'asmr' | 'psychic' | 'mukbang';
+
+/** Retired hustles. Old saves name them; load maps each one onto a current secret. */
+const RETIRED_SECRETS: Record<string, SecretId> = {
+  feet: 'poems',
+  companion: 'advice',
+  cuddler: 'dance',
+};
 
 export interface SecretDef {
   id: SecretId;
@@ -23,20 +30,20 @@ export interface SecretDef {
 }
 
 export const SECRETS: Record<SecretId, SecretDef> = {
-  feet: {
-    id: 'feet', label: 'The Feet Account', weeklyIncome: 300, taboo: 2, riskPerWeek: 6,
-    description: 'You sell photos of your feet online. Tasteful ones. Mostly. It pays better than your old job.',
-    exposure: ['Your phone lights up at dinner: "New order: sandals, close-up 🦶"', 'A cousin asks why your feet look "famous."', 'You get caught photographing your feet on the injera platter.'],
+  poems: {
+    id: 'poems', label: 'The Dollar Sonnets', weeklyIncome: 300, taboo: 2, riskPerWeek: 6,
+    description: 'You sell love poems by the line. They are sincere, rhymed, and bad. Your partner thinks the notebook is a diary.',
+    exposure: ['A customer writes during dinner: "More lines for our anniversary, please. She liked the one about the moon."', 'You are caught counting rhymes on your fingers. "Love" and "glove" again.'],
   },
-  companion: {
-    id: 'companion', label: 'The Good-Morning Texts', weeklyIncome: 400, taboo: 3, riskPerWeek: 7,
-    description: 'Strangers pay you to text them "good morning, beautiful" and ask about their day. Dozens of them. Every day.',
-    exposure: ['Your partner reads "Good morning, handsome 💕" on your lock screen. It is not addressed to them.', 'A payment notification: "Gerald tipped you $40 for the lovely chat."'],
+  advice: {
+    id: 'advice', label: 'The Romance Column', weeklyIncome: 400, taboo: 3, riskPerWeek: 7,
+    description: 'Strangers write to you about their love lives. You answer under a pen name, as if you had it all figured out. You do not.',
+    exposure: ['Your partner finds the column. This week\'s letter is about a couple that sounds exactly like you.', 'A reader sends a thank-you to the house, addressed to your pen name.'],
   },
-  cuddler: {
-    id: 'cuddler', label: 'The Cuddle Clients', weeklyIncome: 250, taboo: 2, riskPerWeek: 6, physical: true,
-    description: 'You are a certified professional cuddler. Strictly platonic, fully clothed, by the hour. You have a five-star rating.',
-    exposure: ['A client books you through an app and your partner sees the confirmation: "2 hrs, spooning (platonic)."', 'Someone at church recognizes you from your profile photo.'],
+  dance: {
+    id: 'dance', label: 'The Waltz Class', weeklyIncome: 250, taboo: 2, riskPerWeek: 6, physical: true,
+    description: 'You teach a beginners’ waltz on Thursday nights. You lead with the wrong foot, and you have a waiting list.',
+    exposure: ['The community board lists you as the waltz teacher. Your partner reads it out loud, slowly.', 'A student bows at the market and asks if next week is still the box step.'],
   },
   hair: {
     id: 'hair', label: 'The Hair Sales', weeklyIncome: 90, taboo: 1, riskPerWeek: 3,
@@ -69,9 +76,32 @@ export interface SecretState {
 }
 
 export const drawSecret = (seed: number): SecretId =>
-  makeRng(seed * 977 + 13).weighted<SecretId>([['feet', 3], ['companion', 2], ['cuddler', 2], ['hair', 2], ['asmr', 2], ['psychic', 2], ['mukbang', 2]]);
+  makeRng(seed * 977 + 13).weighted<SecretId>([['poems', 3], ['advice', 2], ['dance', 2], ['hair', 2], ['asmr', 2], ['psychic', 2], ['mukbang', 2]]);
 
 export const newSecret = (seed: number): SecretState => ({ id: drawSecret(seed), risk: 0, active: true, revealed: false, weeksHidden: 0 });
+
+const isSecretId = (id: string): id is SecretId => id in SECRETS;
+
+/**
+ * Keep a save playable when its hustle was removed.
+ * A known old id is mapped onto the secret that replaced it, and the risk,
+ * the reveal, and the weeks already hidden all stay. Anything else is dropped
+ * and a fresh hustle is drawn, so the next week cannot look up a missing id.
+ */
+export function migrateSecret(raw: unknown, seed: number): SecretState {
+  if (!raw || typeof raw !== 'object') return newSecret(seed);
+  const s = raw as Partial<SecretState> & { id?: unknown };
+  const named = typeof s.id === 'string' ? s.id : '';
+  const id = isSecretId(named) ? named : RETIRED_SECRETS[named];
+  if (!id) return newSecret(seed);
+  return {
+    id,
+    risk: typeof s.risk === 'number' && Number.isFinite(s.risk) ? s.risk : 0,
+    active: typeof s.active === 'boolean' ? s.active : true,
+    revealed: typeof s.revealed === 'boolean' ? s.revealed : false,
+    weeksHidden: typeof s.weeksHidden === 'number' && Number.isFinite(s.weeksHidden) ? s.weeksHidden : 0,
+  };
+}
 
 /** One week passes with the secret still hidden. */
 export function weekOfSecret(s: SecretState, o: { honestyValue: boolean }): { secret: SecretState; income: number; spirit: number } {

@@ -3554,7 +3554,7 @@
             "m",
             "f"
           ],
-          "text": "You are lost between the chiles and the pirated DVDs. A stranger asks, in careful English, where you are going.",
+          "text": "You are lost between the chiles and a wall of phone cases, and you tell yourself this is a shortcut. A stranger asks, in careful English, where you are going.",
           "needsName": false,
           "dynamic": false,
           "kind": "challenge",
@@ -13878,7 +13878,7 @@
           "variants": [
             "fixed"
           ],
-          "text": "My Way.",
+          "text": "I know this one.",
           "needsName": false,
           "dynamic": false,
           "kind": "challenge",

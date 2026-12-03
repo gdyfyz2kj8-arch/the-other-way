@@ -48,7 +48,7 @@ const core: CountryPack['scenes'] = {
       family: false,
       challenges: [
         { by: 'brother', id: 'mic', text: 'The brother hands you the mic. The whole family has gone quiet. They have chosen your song.', expects: ['show-off', 'joke', 'defer'], bonus: { standing: { brother: 9, mother: 5 } }, penalty: { standing: { brother: -4 } }, goodText: 'You sing. Terribly. With total commitment. You score a 96 and the carport erupts.', badText: 'You pass the mic. A small, collective sigh.' },
-        { by: 'mother', id: 'my-way', text: 'Tita has queued up “My Way.” She hands it to you. You realize this song has… a reputation here.', expects: ['ask-theirs', 'defer', 'joke'], bonus: { standing: { mother: 7 } }, penalty: { standing: { mother: -3 } }, goodText: 'You ask her to sing it with you. A duet. Safe, and somehow beautiful.', badText: 'You belt it alone. Nobody makes eye contact. Superstition is real.' },
+        { by: 'mother', id: 'my-way', text: 'Tita hands you the mic and a song you have never heard. You announce, “I know this one.”', expects: ['ask-theirs', 'defer', 'joke'], bonus: { standing: { mother: 7 } }, penalty: { standing: { mother: -3 } }, goodText: 'You ask her to start it with you. You are still terrible. She is not. The carport lets you finish.', badText: 'You belt it alone, sure of every word. You know about half of them. The carport studies the floor.' },
         { by: 'mother', id: 'pulutan', text: 'Tita brings out sisig and chicharon, and watches you eat between songs.', expects: ['compliment', 'speak', 'defer'], bonus: { standing: { mother: 6 } }, penalty: { standing: { mother: -3 } }, goodText: '“Sarap!” you say. That is the word. She brings more.', badText: 'You ask what part of the pig sisig is. She tells you.' },
       ],
       ambient: [
@@ -148,7 +148,7 @@ export const PHILIPPINES: CountryPack = {
       { said: 'She asked if your parents are paying for the wedding.', told: 'She asks if you like the lechon.' },
     ],
     softenings: ['Your partner translates: “She says you look… healthy.” She said fat. It is a compliment here.', 'Your partner translates: “He says welcome.” He said several things about your height.'],
-    insidePhrases: ['the My Way incident', 'Joe, for short', 'a Lola-sized portion', 'okay lang, love', 'bahala na, babe'],
+    insidePhrases: ['the song I knew', 'Joe, for short', 'a Lola-sized portion', 'okay lang, love', 'bahala na, babe'],
   },
   flavor: {
     foreigner: 'Kano', staple: 'rice', secretTown: 'Cebu', exportBiz: 'dried mango export business',
