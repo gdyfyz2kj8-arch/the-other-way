@@ -139,11 +139,8 @@ export class Social extends Phaser.Scene {
     this.cueText = text(this, W / 2, 14, '', 18, '#1a120c', {
       fontStyle: '700', align: 'center', backgroundColor: '#ffe7a3', padding: { x: 14, y: 6 },
     }).setOrigin(0.5).setVisible(false).setDepth(45);
-    this.sideNote = plateText(this, 16, 468, 'Pick a tone, then a move, then the person you mean.', 16, { fontStyle: '600', align: 'left', wordWrap: { width: 220 }, lineSpacing: 3 }, 0, 0, this.tone);
-    if (this.pocket) {
-      this.sideNote.setVisible(false);
-      text(this, 24, 560, 'Pick a tone, then a move,\nthen the person you mean.', 16, DUSK_INK, { align: 'left', fontStyle: '600', wordWrap: { width: 240 }, lineSpacing: 2 }).setDepth(900);
-    }
+    this.sideNote = plateText(this, 16, this.pocket ? 560 : 468, 'Pick a tone, then a move, then the person you mean.', 16, { fontStyle: '600', align: 'left', wordWrap: { width: 240 }, lineSpacing: 3 }, 0, 0, this.tone);
+    if (this.pocket) this.sideNote.setDepth(900);
     // Voice sits top-right. Bubbles are placed to leave this rectangle clear.
     mountVoiceToggle(this, W - 90, 96);
     mountSaveButton(this, W - 90, 158, () => this.persist());
@@ -211,7 +208,7 @@ export class Social extends Phaser.Scene {
       ? `You can't tell yet\n${feel}`
       : `${name}\n${feel}`;
     if (this.pocket) {
-      text(this, 24, 128, plain, 16, DUSK_INK, { align: 'left', fontStyle: '600', wordWrap: { width: 280 }, lineSpacing: 2 }).setDepth(900);
+      plateText(this, 24, 100, plain, 16, { align: 'left', fontStyle: '600', wordWrap: { width: 300 }, lineSpacing: 2 }, 0, 0, this.tone).setDepth(900);
       return;
     }
     plateText(this, W - 188, 8, plain, 17, { align: 'center', fontStyle: '600', wordWrap: { width: 280 }, lineSpacing: 2 }, 1, 0, this.tone);
@@ -724,6 +721,11 @@ export class Social extends Phaser.Scene {
   private showLog(heading: string, body: string) {
     this.logHead.setText(heading).setVisible(!!heading);
     this.logText.setText(body).setVisible(!!body);
+    if (!this.pocket) return;
+    // Two plates, one under the other. A fixed 26px step let "Last action" sit on "How does this end?".
+    const top = 330;
+    this.logHead.setY(top);
+    this.logText.setY(heading ? top + this.logHead.height + 10 : top);
   }
 
   private noteStyle() {

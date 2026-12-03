@@ -128,6 +128,10 @@ export class FightPocket {
     this.props.length = 0;
     this.drawGround();
     this.drawProps();
+    // The new ground is added last. A container draws in list order, so bring the couple back above the tiles.
+    for (const child of [...this.world.list]) {
+      if (child instanceof Phaser.GameObjects.Container || child instanceof Phaser.GameObjects.Text) this.world.bringToTop(child);
+    }
   }
 
   private drawGround() {
@@ -285,17 +289,13 @@ export function creepSmoke(scene: Phaser.Scene, dir: 'in' | 'out' | 'linger', do
   (globalThis as { __otwSmoke?: string | null }).__otwSmoke = dir;
   const layer = scene.add.container(0, 0).setScrollFactor(0);
   // Soft radial puffs. A filled ellipse with an ink stroke read as a balloon.
+  // Over the map only. The corners are buttons, and smoke there reads as covering the HUD.
   const blobs = [
-    { x: 80, y: 40, w: 460, h: 260, c: 0x6b4a7a },
-    { x: W - 80, y: 30, w: 500, h: 280, c: 0x4e3859 },
-    { x: 60, y: H - 40, w: 440, h: 280, c: 0x3d6b5c },
-    { x: W - 40, y: H - 50, w: 480, h: 300, c: 0x6b4a7a },
-    { x: W / 2, y: 20, w: 380, h: 200, c: 0x3d6b5c },
-    { x: W / 2 + 40, y: H - 20, w: 340, h: 180, c: 0x5a4068 },
-    { x: 30, y: H / 2, w: 260, h: 220, c: 0x4e3859 },
-    { x: W - 20, y: H / 2 + 20, w: 300, h: 240, c: 0x3d6b5c },
-    { x: W / 2 - 180, y: H / 2 - 40, w: 220, h: 160, c: 0x7a5a88 },
-    { x: W / 2 + 200, y: H / 2 + 30, w: 200, h: 150, c: 0x4a6a5c },
+    { x: 640, y: 300, w: 420, h: 240, c: 0x6b4a7a },
+    { x: 480, y: 340, w: 280, h: 180, c: 0x4e3859 },
+    { x: 800, y: 280, w: 260, h: 170, c: 0x3d6b5c },
+    { x: 620, y: 420, w: 300, h: 150, c: 0x5a4068 },
+    { x: 700, y: 220, w: 200, h: 120, c: 0x7a5a88 },
   ];
   const puffs = blobs.map((b) => {
     const img = scene.add.image(b.x, b.y, 'ink-wisp').setDisplaySize(b.w, b.h).setTint(b.c);
@@ -307,11 +307,11 @@ export function creepSmoke(scene: Phaser.Scene, dir: 'in' | 'out' | 'linger', do
   let wash: Phaser.GameObjects.Graphics | undefined;
   if (dir === 'linger') {
     wash = scene.add.graphics();
-    const spots = [[200, 150], [W - 220, 170], [W / 2, H / 2 + 30], [240, H - 150], [W - 200, H - 130]];
+    const spots = [[560, 280], [740, 300], [640, 390], [680, 230]];
     for (const [x, y] of spots) {
-      wash.fillStyle(0x6b4a7a, 0.22).fillCircle(x, y, 130);
-      wash.fillStyle(0x4e3859, 0.2).fillCircle(x, y, 78);
-      wash.fillStyle(0x3d6b5c, 0.16).fillCircle(x, y, 38);
+      wash.fillStyle(0x6b4a7a, 0.1).fillCircle(x, y, 90);
+      wash.fillStyle(0x4e3859, 0.1).fillCircle(x, y, 54);
+      wash.fillStyle(0x3d6b5c, 0.08).fillCircle(x, y, 28);
     }
     layer.add(wash);
     // A container built at the end of Explore.create stays in the display list
@@ -320,8 +320,8 @@ export function creepSmoke(scene: Phaser.Scene, dir: 'in' | 'out' | 'linger', do
     scene.add.existing(wash);
     wash.setDepth(650).setScrollFactor(0);
   }
-  const from = dir === 'in' ? 0.2 : dir === 'linger' ? 0.7 : 0.55;
-  const to = dir === 'in' ? 0.78 : 0;
+  const from = dir === 'in' ? 0.16 : dir === 'linger' ? 0.55 : 0.4;
+  const to = dir === 'in' ? 0.38 : 0;
   const proxy = { t: 0 };
   const draw = (alpha: number) => {
     for (const img of puffs) img.setAlpha(alpha);
@@ -331,10 +331,10 @@ export function creepSmoke(scene: Phaser.Scene, dir: 'in' | 'out' | 'linger', do
   const emitters: Phaser.GameObjects.Particles.ParticleEmitter[] = [];
   if (scene.textures.exists('ink-wisp')) {
     const edges = [
-      { x: 0, y: H / 2, sx: 40, sy: 0 },
-      { x: W, y: H / 2, sx: -40, sy: 0 },
-      { x: W / 2, y: 0, sx: 0, sy: 28 },
-      { x: W / 2, y: H, sx: 0, sy: -28 },
+      { x: 460, y: 320, sx: 18, sy: 0 },
+      { x: 820, y: 320, sx: -18, sy: 0 },
+      { x: 640, y: 180, sx: 0, sy: 14 },
+      { x: 640, y: 440, sx: 0, sy: -14 },
     ];
     for (const e of edges) {
       const emitter = scene.add.particles(e.x, e.y, 'ink-wisp', {
