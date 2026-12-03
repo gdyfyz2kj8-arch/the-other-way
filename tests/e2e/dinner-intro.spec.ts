@@ -38,9 +38,9 @@ test('the longest dinner intro stays above the wheel', async ({ browser }) => {
       wheelTop: wheel ? wheel.y - 104 : 9999,
     };
   });
-  await expect.poll(async () => (await readPlate()).text, { timeout: 20000 }).toContain('Everyone will answer back.');
+  await expect.poll(async () => (await readPlate()).text, { timeout: 20000 }).toContain('You are already counted.');
   const plate = await readPlate();
-  expect(plate.text).toContain('Everyone will answer back.');
+  expect(plate.text).toContain('You are already counted.');
   expect(plate.text).toContain('Family politics:');
   expect(plate.fontSize).toBe('20px');
   expect(plate.fontStyle).toMatch(/700|bold/);
