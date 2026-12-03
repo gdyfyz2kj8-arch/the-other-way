@@ -45,7 +45,7 @@ Paths go through Vite's `base`, so the same files work at `/voice/...` in dev an
 
 ## Playback
 
-The title screen unlocks sound on the first click, the same click that resumes the Web Audio context. A new line stops the one still playing. The **Voice** button on the title, the map, a scene and the Tell-All cycles "Voice on", "Voice quiet" and "Voice off". That choice is the `otw.voice.v1` setting.
+The title screen unlocks sound on the first click, the same click that resumes the Web Audio context. A new line stops the one still playing. The **Sound** button on the title, the map, a scene and the Tell-All opens Voice, Music, and Effects. Voice still cycles "Voice on", "Voice quiet" and "Voice off". That choice, plus music and effects, is the `otw.voice.v1` setting. An older `{ muted, volume }` value is still the voice channel. Music and sound effects are described in [audio.md](audio.md).
 
 When a Japan clip has a `spokenText` (the English line plus a short Japanese phrase), that text is shown as a subtitle above the scene log. It is not part of the save.
 

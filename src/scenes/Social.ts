@@ -18,6 +18,8 @@ import { clipFor } from '../core/voice/clips';
 import { parseVoiceId, variantFor } from '../core/voice/id';
 import { mountVoiceToggle } from '../core/voice/toggle';
 import { mountDebugPanel } from '../ui/debugPanel';
+import { audio } from '../core/audio/manager';
+import { tagSfx } from '../core/audio/tags';
 
 /** Keyboard shortcuts for the move buttons, in order. */
 
@@ -53,6 +55,8 @@ export class Social extends Phaser.Scene {
     this.seatBars = new Map();
     this.seatBelow = new Map();
     this.run = new SceneRun(st, this.def);
+    void audio.playCue({ place: 'social', country: st.country, archetype: this.def.archetype }, this);
+    if (this.def.archetype === 'big-fight' || this.def.archetype === 'confrontation') void audio.sfx('drama_sting', this);
     this.drawSetting();
     const actors = this.ctx.actors;
     const spots = actors.length === 4
@@ -288,6 +292,9 @@ export class Social extends Phaser.Scene {
 
     const r = this.run.play(m, target);
     this.log(r.text);
+    void audio.sfx(!r.ok || r.outcome !== 'land' ? 'move_fail' : 'move_success', this);
+    // "Turns out:" is the hidden blunder coming into the open (see sceneRun).
+    if (r.ok && r.text.includes('Turns out:')) void audio.sfx('drama_sting', this);
     if (!r.ok) return;
     this.drawBars();
     this.counterText.setText('');
@@ -364,11 +371,11 @@ export class Social extends Phaser.Scene {
     this.wheel.setVisible(false);
     this.log(`${this.def.endLine}\nTheir love: ${Math.round(st.meters.loveThem)} · Your spirit: ${Math.round(st.meters.spirit)} · $${st.player.money.toLocaleString()}`);
     this.counterText.setText([this.run.fightOutcome, ...news, ...week].filter(Boolean).join('\n'));
-    const back = () => (this.backButton = button(this, W / 2, 490, 320, 60, 'Back to the compound', () => {
+    const back = () => (this.backButton = tagSfx(button(this, W / 2, 490, 320, 60, 'Back to the compound', () => {
       st.pos.tile = [5, 8];
       saveNow();
       this.scene.start('Explore');
-    }, COLORS.plum));
+    }, COLORS.plum), 'ui_back'));
     const choices = this.run.confessionalChoices();
     if (!choices.length) return back();
     this.time.delayedCall(1800, () => this.confessionalBooth(choices, back));
@@ -378,6 +385,8 @@ export class Social extends Phaser.Scene {
   confessionalButtons: ReturnType<typeof button>[] = [];
   private confessionalBooth(choices: ReturnType<SceneRun['confessionalChoices']>, back: () => void) {
     const st = session.state!;
+    void audio.sfx('rec_confessional', this);
+    void audio.playCue({ place: 'confessional' }, this);
     const layer = this.add.container(0, 0).setDepth(40);
     const shade = this.add.rectangle(0, 0, W, H, 0x000000, 0.82).setOrigin(0).setInteractive();
     const rec = text(this, 40, 30, '● REC  CONFESSIONAL', 22, '#e5484d', { fontStyle: '800' });
@@ -389,6 +398,7 @@ export class Social extends Phaser.Scene {
       const x = left + bw / 2 + i * (bw + gap);
       const b = button(this, x, 330, bw, 70, c.label, () => {
         const line = this.run.confess(c.kind as ConfessionKind);
+        void audio.resumeBed(this);
         saveNow();
         layer.destroy();
         this.counterText.setText(`On camera: "${line}"\nIt airs in a few weeks. ${st.partner.name} will see it.`);

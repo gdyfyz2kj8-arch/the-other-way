@@ -1,0 +1,624 @@
+{
+ "generated": "2026-12-03",
+ "source": "ElevenLabs eleven_music_v2 (instrumental) + eleven_text_to_sound_v2, mastered in src/el_build.py",
+ "install": "Copy elevenlabs/music and elevenlabs/sfx into the game repo as public/audio/music and public/audio/sfx; paths below are relative to public/.",
+ "loader_hint": "for (const a of manifest.assets) this.load.audio(a.key, a.files); then this.sound.add(a.key, { loop: a.loop, volume: a.volume })",
+ "assets": [
+  {
+   "key": "music_title",
+   "kind": "music",
+   "files": [
+    "audio/music/title_theme.ogg",
+    "audio/music/title_theme.mp3"
+   ],
+   "duration_s": 40.0,
+   "loop": true,
+   "volume": 0.5,
+   "lufs_target": -18,
+   "scene": "Title / main menu",
+   "country": "shared"
+  },
+  {
+   "key": "music_explore_ethiopia",
+   "kind": "music",
+   "files": [
+    "audio/music/explore_ethiopia_compound.ogg",
+    "audio/music/explore_ethiopia_compound.mp3"
+   ],
+   "duration_s": 54.15,
+   "loop": true,
+   "volume": 0.5,
+   "lufs_target": -18,
+   "scene": "Explore (compound)",
+   "country": "ethiopia"
+  },
+  {
+   "key": "music_explore_neutral",
+   "kind": "music",
+   "files": [
+    "audio/music/shared/explore_neutral.ogg",
+    "audio/music/shared/explore_neutral.mp3"
+   ],
+   "duration_s": 49.0,
+   "loop": true,
+   "volume": 0.5,
+   "lufs_target": -18,
+   "scene": "Explore (any country / fallback)",
+   "country": "shared"
+  },
+  {
+   "key": "music_confessional",
+   "kind": "music",
+   "files": [
+    "audio/music/shared/confessional.ogg",
+    "audio/music/shared/confessional.mp3"
+   ],
+   "duration_s": 27.25,
+   "loop": true,
+   "volume": 0.5,
+   "lufs_target": -18,
+   "scene": "Confessional booth",
+   "country": "shared"
+  },
+  {
+   "key": "music_fight_tension",
+   "kind": "music",
+   "files": [
+    "audio/music/shared/fight_tension.ogg",
+    "audio/music/shared/fight_tension.mp3"
+   ],
+   "duration_s": 44.25,
+   "loop": true,
+   "volume": 0.55,
+   "lufs_target": -18,
+   "scene": "Social: fight (late night)",
+   "country": "shared"
+  },
+  {
+   "key": "music_elders_negotiation",
+   "kind": "music",
+   "files": [
+    "audio/music/shared/elders_negotiation.ogg",
+    "audio/music/shared/elders_negotiation.mp3"
+   ],
+   "duration_s": 41.85,
+   "loop": true,
+   "volume": 0.55,
+   "lufs_target": -18,
+   "scene": "Social: elders negotiation (shimagle etc.)",
+   "country": "shared"
+  },
+  {
+   "key": "music_confrontation",
+   "kind": "music",
+   "files": [
+    "audio/music/shared/confrontation.ogg",
+    "audio/music/shared/confrontation.mp3"
+   ],
+   "duration_s": 42.75,
+   "loop": true,
+   "volume": 0.55,
+   "lufs_target": -18,
+   "scene": "Confrontation / exposure scene",
+   "country": "shared"
+  },
+  {
+   "key": "music_tellall",
+   "kind": "music",
+   "files": [
+    "audio/music/shared/tellall_couch.ogg",
+    "audio/music/shared/tellall_couch.mp3"
+   ],
+   "duration_s": 43.0,
+   "loop": true,
+   "volume": 0.55,
+   "lufs_target": -18,
+   "scene": "TellAll (reunion couch)",
+   "country": "shared"
+  },
+  {
+   "key": "ending_true_love",
+   "kind": "music",
+   "files": [
+    "audio/music/endings/ending_true_love.ogg",
+    "audio/music/endings/ending_true_love.mp3"
+   ],
+   "duration_s": 8.06,
+   "loop": false,
+   "volume": 0.8,
+   "lufs_target": -18,
+   "scene": "Ending: True Love",
+   "country": "shared"
+  },
+  {
+   "key": "ending_good_on_paper",
+   "kind": "music",
+   "files": [
+    "audio/music/endings/ending_good_on_paper.ogg",
+    "audio/music/endings/ending_good_on_paper.mp3"
+   ],
+   "duration_s": 7.27,
+   "loop": false,
+   "volume": 0.8,
+   "lufs_target": -18,
+   "scene": "Ending: Good On Paper",
+   "country": "shared"
+  },
+  {
+   "key": "ending_technically_married",
+   "kind": "music",
+   "files": [
+    "audio/music/endings/ending_technically_married.ogg",
+    "audio/music/endings/ending_technically_married.mp3"
+   ],
+   "duration_s": 5.01,
+   "loop": false,
+   "volume": 0.8,
+   "lufs_target": -18,
+   "scene": "Ending: Technically Married",
+   "country": "shared"
+  },
+  {
+   "key": "ending_lost_myself",
+   "kind": "music",
+   "files": [
+    "audio/music/endings/ending_lost_myself.ogg",
+    "audio/music/endings/ending_lost_myself.mp3"
+   ],
+   "duration_s": 8.16,
+   "loop": false,
+   "volume": 0.8,
+   "lufs_target": -18,
+   "scene": "Ending: Lost Myself",
+   "country": "shared"
+  },
+  {
+   "key": "ending_wise_as_sheba",
+   "kind": "music",
+   "files": [
+    "audio/music/endings/ending_wise_as_sheba.ogg",
+    "audio/music/endings/ending_wise_as_sheba.mp3"
+   ],
+   "duration_s": 6.11,
+   "loop": false,
+   "volume": 0.8,
+   "lufs_target": -18,
+   "scene": "Ending: Wise As Sheba",
+   "country": "shared"
+  },
+  {
+   "key": "ending_flight_home",
+   "kind": "music",
+   "files": [
+    "audio/music/endings/ending_flight_home.ogg",
+    "audio/music/endings/ending_flight_home.mp3"
+   ],
+   "duration_s": 7.71,
+   "loop": false,
+   "volume": 0.8,
+   "lufs_target": -18,
+   "scene": "Ending: Flight Home",
+   "country": "shared"
+  },
+  {
+   "key": "music_explore_mexico",
+   "kind": "music",
+   "files": [
+    "audio/music/mexico/explore_mexico.ogg",
+    "audio/music/mexico/explore_mexico.mp3"
+   ],
+   "duration_s": 51.0,
+   "loop": true,
+   "volume": 0.5,
+   "lufs_target": -18,
+   "scene": "Explore",
+   "country": "mexico"
+  },
+  {
+   "key": "music_explore_japan",
+   "kind": "music",
+   "files": [
+    "audio/music/japan/explore_japan.ogg",
+    "audio/music/japan/explore_japan.mp3"
+   ],
+   "duration_s": 49.1,
+   "loop": true,
+   "volume": 0.5,
+   "lufs_target": -18,
+   "scene": "Explore",
+   "country": "japan"
+  },
+  {
+   "key": "music_explore_egypt",
+   "kind": "music",
+   "files": [
+    "audio/music/egypt/explore_egypt.ogg",
+    "audio/music/egypt/explore_egypt.mp3"
+   ],
+   "duration_s": 51.25,
+   "loop": true,
+   "volume": 0.5,
+   "lufs_target": -18,
+   "scene": "Explore",
+   "country": "egypt"
+  },
+  {
+   "key": "music_explore_philippines",
+   "kind": "music",
+   "files": [
+    "audio/music/philippines/explore_philippines.ogg",
+    "audio/music/philippines/explore_philippines.mp3"
+   ],
+   "duration_s": 52.25,
+   "loop": true,
+   "volume": 0.5,
+   "lufs_target": -18,
+   "scene": "Explore",
+   "country": "philippines"
+  },
+  {
+   "key": "music_explore_vietnam",
+   "kind": "music",
+   "files": [
+    "audio/music/vietnam/explore_vietnam.ogg",
+    "audio/music/vietnam/explore_vietnam.mp3"
+   ],
+   "duration_s": 46.6,
+   "loop": true,
+   "volume": 0.5,
+   "lufs_target": -18,
+   "scene": "Explore",
+   "country": "vietnam"
+  },
+  {
+   "key": "music_wedding_ethiopia",
+   "kind": "music",
+   "files": [
+    "audio/music/ethiopia/wedding_ethiopia.ogg",
+    "audio/music/ethiopia/wedding_ethiopia.mp3"
+   ],
+   "duration_s": 44.0,
+   "loop": true,
+   "volume": 0.6,
+   "lufs_target": -18,
+   "scene": "Social: wedding",
+   "country": "ethiopia"
+  },
+  {
+   "key": "music_wedding_mexico",
+   "kind": "music",
+   "files": [
+    "audio/music/mexico/wedding_mexico.ogg",
+    "audio/music/mexico/wedding_mexico.mp3"
+   ],
+   "duration_s": 45.0,
+   "loop": true,
+   "volume": 0.6,
+   "lufs_target": -18,
+   "scene": "Social: wedding",
+   "country": "mexico"
+  },
+  {
+   "key": "music_wedding_japan",
+   "kind": "music",
+   "files": [
+    "audio/music/japan/wedding_japan.ogg",
+    "audio/music/japan/wedding_japan.mp3"
+   ],
+   "duration_s": 45.0,
+   "loop": true,
+   "volume": 0.6,
+   "lufs_target": -18,
+   "scene": "Social: wedding",
+   "country": "japan"
+  },
+  {
+   "key": "music_wedding_egypt",
+   "kind": "music",
+   "files": [
+    "audio/music/egypt/wedding_egypt.ogg",
+    "audio/music/egypt/wedding_egypt.mp3"
+   ],
+   "duration_s": 45.0,
+   "loop": true,
+   "volume": 0.6,
+   "lufs_target": -18,
+   "scene": "Social: wedding",
+   "country": "egypt"
+  },
+  {
+   "key": "music_wedding_philippines",
+   "kind": "music",
+   "files": [
+    "audio/music/philippines/wedding_philippines.ogg",
+    "audio/music/philippines/wedding_philippines.mp3"
+   ],
+   "duration_s": 43.0,
+   "loop": true,
+   "volume": 0.6,
+   "lufs_target": -18,
+   "scene": "Social: wedding",
+   "country": "philippines"
+  },
+  {
+   "key": "music_wedding_vietnam",
+   "kind": "music",
+   "files": [
+    "audio/music/vietnam/wedding_vietnam.ogg",
+    "audio/music/vietnam/wedding_vietnam.mp3"
+   ],
+   "duration_s": 43.5,
+   "loop": true,
+   "volume": 0.6,
+   "lufs_target": -18,
+   "scene": "Social: wedding",
+   "country": "vietnam"
+  },
+  {
+   "key": "music_hospitality_ethiopia",
+   "kind": "music",
+   "files": [
+    "audio/music/ethiopia/hospitality_ethiopia.ogg",
+    "audio/music/ethiopia/hospitality_ethiopia.mp3"
+   ],
+   "duration_s": 25.85,
+   "loop": true,
+   "volume": 0.5,
+   "lufs_target": -18,
+   "scene": "Social: hospitality ritual (coffee ceremony)",
+   "country": "ethiopia"
+  },
+  {
+   "key": "music_hospitality_mexico",
+   "kind": "music",
+   "files": [
+    "audio/music/mexico/hospitality_mexico.ogg",
+    "audio/music/mexico/hospitality_mexico.mp3"
+   ],
+   "duration_s": 27.25,
+   "loop": true,
+   "volume": 0.5,
+   "lufs_target": -18,
+   "scene": "Social: hospitality ritual (sobremesa)",
+   "country": "mexico"
+  },
+  {
+   "key": "music_hospitality_japan",
+   "kind": "music",
+   "files": [
+    "audio/music/japan/hospitality_japan.ogg",
+    "audio/music/japan/hospitality_japan.mp3"
+   ],
+   "duration_s": 22.35,
+   "loop": true,
+   "volume": 0.5,
+   "lufs_target": -18,
+   "scene": "Social: hospitality ritual (tea ceremony)",
+   "country": "japan"
+  },
+  {
+   "key": "music_hospitality_egypt",
+   "kind": "music",
+   "files": [
+    "audio/music/egypt/hospitality_egypt.ogg",
+    "audio/music/egypt/hospitality_egypt.mp3"
+   ],
+   "duration_s": 26.25,
+   "loop": true,
+   "volume": 0.5,
+   "lufs_target": -18,
+   "scene": "Social: hospitality ritual (tea with the family)",
+   "country": "egypt"
+  },
+  {
+   "key": "music_hospitality_philippines",
+   "kind": "music",
+   "files": [
+    "audio/music/philippines/hospitality_philippines.ogg",
+    "audio/music/philippines/hospitality_philippines.mp3"
+   ],
+   "duration_s": 30.0,
+   "loop": true,
+   "volume": 0.5,
+   "lufs_target": -18,
+   "scene": "Social: hospitality ritual (videoke night)",
+   "country": "philippines"
+  },
+  {
+   "key": "music_hospitality_vietnam",
+   "kind": "music",
+   "files": [
+    "audio/music/vietnam/hospitality_vietnam.ogg",
+    "audio/music/vietnam/hospitality_vietnam.mp3"
+   ],
+   "duration_s": 21.6,
+   "loop": true,
+   "volume": 0.5,
+   "lufs_target": -18,
+   "scene": "Social: hospitality ritual (tea with grandmother)",
+   "country": "vietnam"
+  },
+  {
+   "key": "drama_sting",
+   "kind": "sfx",
+   "files": [
+    "audio/sfx/drama_sting.ogg",
+    "audio/sfx/drama_sting.mp3"
+   ],
+   "duration_s": 2.71,
+   "loop": false,
+   "volume": 0.8,
+   "lufs_target": -16,
+   "scene": "Big reveal / fight / cliffhanger: dun-dun-DUN (3 stitched stabs)",
+   "country": "shared"
+  },
+  {
+   "key": "drama_sting_single",
+   "kind": "sfx",
+   "files": [
+    "audio/sfx/drama_sting_single.ogg",
+    "audio/sfx/drama_sting_single.mp3"
+   ],
+   "duration_s": 2.07,
+   "loop": false,
+   "volume": 0.8,
+   "lufs_target": -16,
+   "scene": "Alt: single cinematic reveal hit (earlier take)",
+   "country": "shared"
+  },
+  {
+   "key": "move_fail",
+   "kind": "sfx",
+   "files": [
+    "audio/sfx/move_fail.ogg",
+    "audio/sfx/move_fail.mp3"
+   ],
+   "duration_s": 1.6,
+   "loop": false,
+   "volume": 0.8,
+   "lufs_target": -16,
+   "scene": "Move/action failed",
+   "country": "shared"
+  },
+  {
+   "key": "ui_confirm",
+   "kind": "sfx",
+   "files": [
+    "audio/sfx/ui_confirm.ogg",
+    "audio/sfx/ui_confirm.mp3"
+   ],
+   "duration_s": 0.58,
+   "loop": false,
+   "volume": 0.6,
+   "lufs_target": -16,
+   "scene": "UI: confirm / choose option",
+   "country": "shared"
+  },
+  {
+   "key": "sfx_stab_a",
+   "kind": "sfx",
+   "files": [
+    "audio/sfx/parts/stab_a.ogg",
+    "audio/sfx/parts/stab_a.mp3"
+   ],
+   "duration_s": 0.58,
+   "loop": false,
+   "volume": 0.8,
+   "lufs_target": -16,
+   "scene": "drama_sting part",
+   "country": "shared"
+  },
+  {
+   "key": "sfx_stab_b",
+   "kind": "sfx",
+   "files": [
+    "audio/sfx/parts/stab_b.ogg",
+    "audio/sfx/parts/stab_b.mp3"
+   ],
+   "duration_s": 0.42,
+   "loop": false,
+   "volume": 0.8,
+   "lufs_target": -16,
+   "scene": "drama_sting part",
+   "country": "shared"
+  },
+  {
+   "key": "sfx_stab_big",
+   "kind": "sfx",
+   "files": [
+    "audio/sfx/parts/stab_big.ogg",
+    "audio/sfx/parts/stab_big.mp3"
+   ],
+   "duration_s": 1.83,
+   "loop": false,
+   "volume": 0.8,
+   "lufs_target": -16,
+   "scene": "drama_sting part",
+   "country": "shared"
+  },
+  {
+   "key": "ui_click",
+   "kind": "sfx",
+   "files": [
+    "audio/sfx/ui_click.ogg",
+    "audio/sfx/ui_click.mp3"
+   ],
+   "duration_s": 0.09,
+   "loop": false,
+   "volume": 0.6,
+   "lufs_target": -16,
+   "scene": "UI: any button",
+   "country": "shared"
+  },
+  {
+   "key": "ui_back",
+   "kind": "sfx",
+   "files": [
+    "audio/sfx/ui_back.ogg",
+    "audio/sfx/ui_back.mp3"
+   ],
+   "duration_s": 0.35,
+   "loop": false,
+   "volume": 0.6,
+   "lufs_target": -16,
+   "scene": "UI: back/cancel",
+   "country": "shared"
+  },
+  {
+   "key": "move_success",
+   "kind": "sfx",
+   "files": [
+    "audio/sfx/move_success.ogg",
+    "audio/sfx/move_success.mp3"
+   ],
+   "duration_s": 0.93,
+   "loop": false,
+   "volume": 0.8,
+   "lufs_target": -16,
+   "scene": "Move/action success",
+   "country": "shared"
+  },
+  {
+   "key": "hotspot_arrive",
+   "kind": "sfx",
+   "files": [
+    "audio/sfx/hotspot_arrive.ogg",
+    "audio/sfx/hotspot_arrive.mp3"
+   ],
+   "duration_s": 0.46,
+   "loop": false,
+   "volume": 0.8,
+   "lufs_target": -16,
+   "scene": "Player reaches a hotspot",
+   "country": "shared"
+  },
+  {
+   "key": "week_advance",
+   "kind": "sfx",
+   "files": [
+    "audio/sfx/week_advance.ogg",
+    "audio/sfx/week_advance.mp3"
+   ],
+   "duration_s": 0.98,
+   "loop": false,
+   "volume": 0.8,
+   "lufs_target": -16,
+   "scene": "Week advances",
+   "country": "shared"
+  },
+  {
+   "key": "rec_confessional",
+   "kind": "sfx",
+   "files": [
+    "audio/sfx/rec_confessional.ogg",
+    "audio/sfx/rec_confessional.mp3"
+   ],
+   "duration_s": 0.23,
+   "loop": false,
+   "volume": 0.8,
+   "lufs_target": -16,
+   "scene": "Confessional REC start",
+   "country": "shared"
+  }
+ ]
+}

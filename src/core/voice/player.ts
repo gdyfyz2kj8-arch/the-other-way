@@ -1,4 +1,5 @@
 import availableFile from '../../data/voice/available.json';
+import { cycleChannel } from '../audio/prefs';
 import { EITHER_GENDER, parseVoiceId, voiceFile, voiceUrl, type VoiceVariant } from './id';
 
 export const VOICE_KEY = 'otw.voice.v1';
@@ -21,6 +22,7 @@ export interface VoiceAudio {
   muted: boolean;
   play: () => Promise<void> | void;
   pause: () => void;
+  onended?: ((this: GlobalEventHandlers, ev: Event) => unknown) | null;
 }
 
 interface VoiceResponse {
@@ -68,6 +70,7 @@ export class Voice {
   private current: VoiceAudio | null = null;
   private objectUrl: string | null = null;
   private unlocked: boolean;
+  private readonly playingListeners = new Set<(on: boolean) => void>();
   private readonly available: ReadonlySet<string>;
   private readonly fetchImpl: (url: string) => Promise<VoiceResponse>;
   private readonly createAudio: (src: string) => VoiceAudio;
@@ -87,13 +90,27 @@ export class Voice {
   /** Browsers only allow sound after a click. The title screen calls this. */
   unlock() { this.unlocked = true; }
 
+  /** Music ducks while a line is actually playing, and comes back when it ends. */
+  onPlaying(fn: (on: boolean) => void) {
+    this.playingListeners.add(fn);
+    return () => { this.playingListeners.delete(fn); };
+  }
+
+  private emitPlaying(on: boolean) {
+    for (const fn of this.playingListeners) {
+      try { fn(on); } catch { /* a listener must not stop the line */ }
+    }
+  }
+
   stop() {
     this.token += 1;
     this.halt();
   }
 
   private halt() {
+    const had = this.current;
     if (this.current) {
+      this.current.onended = null;
       this.current.pause();
       this.current.src = '';
       this.current = null;
@@ -102,23 +119,28 @@ export class Voice {
       URL.revokeObjectURL(this.objectUrl);
       this.objectUrl = null;
     }
+    if (had) this.emitPlaying(false);
   }
 
   private persist() {
     try {
-      this.storage?.setItem(VOICE_KEY, JSON.stringify(this.prefs));
+      const raw = this.storage?.getItem(VOICE_KEY);
+      let data: Record<string, unknown> = {};
+      if (raw) {
+        try {
+          const parsed = JSON.parse(raw) as unknown;
+          if (parsed && typeof parsed === 'object') data = parsed as Record<string, unknown>;
+        } catch { data = {}; }
+      }
+      data.muted = this.prefs.muted;
+      data.volume = this.prefs.volume;
+      this.storage?.setItem(VOICE_KEY, JSON.stringify(data));
     } catch { /* private mode */ }
   }
 
   /** Full volume, then quieter, then mute, then full again. */
   cycle(): VoicePrefs {
-    if (this.prefs.muted) {
-      this.prefs = { muted: false, volume: this.prefs.volume > 0 ? this.prefs.volume : 1 };
-    } else if (this.prefs.volume > 0.6) {
-      this.prefs = { muted: false, volume: 0.45 };
-    } else {
-      this.prefs = { ...this.prefs, muted: true };
-    }
+    this.prefs = cycleChannel(this.prefs);
     this.persist();
     if (this.current) {
       this.current.muted = this.prefs.muted;
@@ -189,9 +211,14 @@ export class Voice {
       const audio = this.createAudio(objectUrl);
       audio.volume = this.prefs.volume;
       audio.muted = false;
+      audio.onended = () => {
+        if (mine !== this.token) return;
+        this.emitPlaying(false);
+      };
       this.current = audio;
       const started = audio.play();
       if (started && typeof started.catch === 'function') started.catch(() => { /* autoplay blocked: stay quiet */ });
+      this.emitPlaying(true);
       return 'played';
     } catch {
       return 'skipped';

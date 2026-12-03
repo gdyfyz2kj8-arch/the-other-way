@@ -12,6 +12,9 @@ import { clipFor } from '../core/voice/clips';
 import { parseVoiceId, variantFor } from '../core/voice/id';
 import { mountVoiceToggle } from '../core/voice/toggle';
 import { mountDebugPanel } from '../ui/debugPanel';
+import { audio } from '../core/audio/manager';
+import { endingKey } from '../core/audio/catalog';
+import { tagSfx } from '../core/audio/tags';
 
 const COLOR: Record<TellAllLine['speaker'], string> = {
   HOST: '#e8b14a', YOU: '#f3ead4', PARTNER: '#e8a0a0', FAMILY: '#a8d0c8', AUDIENCE: '#9a9a9a', VERDICT: '#ffffff',
@@ -29,10 +32,15 @@ export class TellAll extends Phaser.Scene {
   async create() {
     const st = session.state;
     if (!st) return this.scene.start('Title');
+    const secretWasOut = st.secret.revealed;
     if (!st.flags.ending) curtainCall(st); // an unconfessed secret comes out on the couch
     const ending = computeEnding(st);
     st.flags.ending = ending;
     saveNow();
+    if (!secretWasOut && st.secret.revealed) void audio.sfx('drama_sting', this);
+    void audio.playCue({ place: 'tellall' }, this);
+    const sting = endingKey(ending);
+    if (sting) void audio.playStinger(sting, this);
 
     const g = this.add.graphics();
     g.fillGradientStyle(0x1f2c56, 0x1f2c56, 0x2b2d42, 0x2b2d42, 1).fillRect(0, 0, W, H);
@@ -90,12 +98,12 @@ export class TellAll extends Phaser.Scene {
     this.playVoice(l);
     if (this.i === this.lines.length - 1) {
       text(this, W / 2, H - 112, ABOUT_WVS.short, 13, '#c9b79c', { fontStyle: 'italic', align: 'center', wordWrap: { width: W - 200 } }).setOrigin(0.5);
-      button(this, W / 2, H - 60, 320, 64, 'Start a new life', () => {
+      tagSfx(button(this, W / 2, H - 60, 320, 64, 'Start a new life', () => {
         clearSavedRun();
         session.debug = false;
         session.state = null;
         this.scene.start('CharacterSelect');
-      });
+      }), 'ui_confirm');
     } else {
       text(this, W - 30, H - 30, 'click or space ▸', 18, COLORS.sand).setOrigin(1, 1).setData('hint', true);
     }
