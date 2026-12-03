@@ -20,7 +20,7 @@ const words: Word[] = [
   { id: 'provecho', am: '¡Provecho!', roman: 'provecho', means: 'enjoy your meal (said to anyone eating)', fits: ['dinner', 'reyes', 'mother'], land: 'You say “¡provecho!” to the whole table as you sit. Everyone answers “¡gracias!” You belong a little more.', blunder: 'You say “¡provecho!” to a man eating alone at the next stall. He thanks you, puzzled but pleased.' },
   { id: 'mande', am: '¿Mande?', roman: 'mande', means: 'pardon? (the polite Mexican way)', fits: ['elder', 'mother', 'shimagle'], land: 'You answer the abuelo with “¿mande?” instead of “¿qué?”. His eyebrows go up. Someone taught you well.', blunder: 'You say “¿mande?” to a parrot. The parrot does not repeat itself.' },
   { id: 'con-permiso', am: 'Con permiso', roman: 'con permiso', means: 'excuse me (passing, leaving the table)', fits: ['coffee', 'elder', 'wedding'], land: '“Con permiso,” you murmur as you leave the table. The tías approve in unison.', blunder: 'You say “con permiso” and then don’t go anywhere. Everyone waits.' },
-  { id: 'rico', am: '¡Está bien rico!', roman: 'está bien rico', means: 'it’s delicious', fits: ['dinner', 'mother', 'reyes', 'posadas'], land: '“¡Está bien rico!” The abuela serves you a second plate before you can stop her. Worth it.', blunder: 'You call the coffee “bien rico” three times. They start to worry about you.' },
+  { id: 'rico', am: '¡Está bien rico!', roman: 'está bien rico', means: 'it’s delicious', fits: ['dinner', 'mother', 'reyes', 'posadas', 'market', 'vendor'], land: '“¡Está bien rico!” The abuela serves you a second plate before you can stop her. Worth it.', blunder: 'You call the coffee “bien rico” three times. They start to worry about you.' },
   { id: 'que-padre', am: '¡Qué padre!', roman: 'qué padre', means: 'how cool!', fits: ['brother', 'market', 'grito'], land: '“¡Qué padre!” The cousin grins: you talk like a local now.', blunder: 'You say “¡qué padre!” at a funeral mass. Literally “how father.” Nobody laughs. Yet.' },
   { id: 'salud', am: '¡Salud!', roman: 'salud', means: 'cheers! (and bless you)', fits: ['wedding', 'grito', 'posadas'], land: '“¡Salud!” Glasses clink all the way down the table.', blunder: 'You shout “¡salud!” during grace. It was not a toast.' },
   { id: 'andale', am: '¡Ándale!', roman: 'ándale', means: 'come on! / that’s it!', fits: ['market', 'brother', 'vendor'], land: '“¡Ándale!” you tell the vendor, counting out a fair price. He laughs and wraps it up.', blunder: '“¡Ándale!” you urge the abuelo up the church steps. He is ninety-one.' },
@@ -43,7 +43,7 @@ const core: CountryPack['scenes'] = {
           expects: ['defer', 'joke'],
           bonus: { standing: { mother: 6 } },
           penalty: { standing: { mother: -3 } },
-          goodText: 'You put the glass down, say “gracias,” and take hers. She pats your arm. You pass a test you did not know existed.',
+          goodText: 'You put the glass down, say “gracias,” and take hers. She pats your arm. A glass of water, and you already belong a little more.',
           badText: 'You fill the glass from the tap, “just like home.” Everyone watches the glass. Everyone watches you. For a long time.' },
       ],
       ambient: [

@@ -3,7 +3,6 @@ import type { Word } from '../../core/language';
 import type { Value } from '../../core/characters';
 import { spec, fightScene, confrontationScene, mapFrom, holiday } from '../shared';
 import { cutsFor } from '../cuts';
-import { SHOES_AT_THE_DOOR } from '../shoes';
 
 /*
  * Egypt, from WVS Wave 7 (2018, n = 1,200):
@@ -36,8 +35,7 @@ const core: CountryPack['scenes'] = {
     id: 'dinner', archetype: 'family-meal', spec: spec('dinner', 'Friday lunch', 6, 'everyday', true), setting: 'dinner', props: { label: 'molokhia · mahshi · rice · bread' },
     endLine: 'Lunch is over. Nobody has moved from the sofa in an hour. This is the plan.',
     cast: ['partner', 'mother', 'elder', 'brother'],
-    intro: 'Friday lunch at the family flat: after prayers, everyone comes, the table cannot hold all the dishes, and your plate will never, ever be empty. Everyone will answer back.'
-      + SHOES_AT_THE_DOOR.egyptDinner,
+    intro: 'Friday lunch at the family flat: after prayers, everyone comes, and your plate will never, ever be empty. Shoes come off at the door. The mother wants you fed, the elder wants you listening, and the brother wants to see you keep up. Back home, a family lunch is a visit; here almost everyone calls caring for family a duty, and nobody calls it a chore. Eat what you are given and the table warms. Refuse everything and it insists, lovingly. You are already counted.',
     pool: {
       challenges: [
         // Dogs in Egypt are mixed and changing (Africanews: watchdogs on roofs and in yards; Grand Mufti Shawky Allam, Aug 2020, dogs are not impure). Curiosity, not disgust. REVIEW(native): the tone.
@@ -51,7 +49,7 @@ const core: CountryPack['scenes'] = {
           badText: 'You say the dog is “basically a person.” The brother takes a long sip and lets that sit.' },
         // Custom: Cultural Atlas (Egyptian etiquette). Leave a little on the plate to show abundance; a second helping is a compliment. Grade B, not a WVS claim. The joke is the clean-plate reflex.
         { id: 'clean-plate', by: 'mother',
-          text: 'You eat everything and set down the fork, proud. The mother looks at the empty plate, then at the pot, then at you. “You are still hungry.” It is not a question.',
+          text: 'You eat everything and set down the bread, proud. The mother looks at the empty plate, then at the pot, then at you. “You are still hungry.” It is not a question.',
           expects: ['defer', 'compliment'],
           bonus: { standing: { mother: 6 }, loveThem: 2 },
           penalty: { standing: { mother: -2 } },
