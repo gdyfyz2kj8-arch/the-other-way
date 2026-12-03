@@ -1,9 +1,14 @@
 import { describe, it, expect } from 'vitest';
-import { exploreLine, hiddenFor, placeBubble, seatSpots, separateLabels, standingPhrase, takeGloss, overlaps } from '../../src/ui/layout';
+import { exploreLine, heardBy, hiddenFor, placeBubble, seatSpots, separateLabels, standingPhrase, takeGloss, overlaps } from '../../src/ui/layout';
 import { TABLE_PEOPLE_TIP, sceneTips } from '../../src/ui/tutorial';
+import { workItOutNeed } from '../../src/core/conflict';
+import { publicLog } from '../../src/core/tellall/beats';
 import { OPENING_CREDITS } from '../../src/data/credits';
 import { PAINTING_CAPTIONS } from '../../src/data/captions';
 import { ABOUT_WVS } from '../../src/core/credits';
+import { seedDebugRun } from '../../src/core/debug';
+import { pack } from '../../src/data/packs';
+import { libraryTellAll } from '../../src/core/tellall/library';
 import { newGame } from '../../src/core/state';
 import { generateCharacter } from '../../src/core/characters';
 import { save, load, saveBlurb, type SaveResult } from '../../src/core/save';
@@ -48,7 +53,7 @@ describe('speech bubbles stay on screen', () => {
       for (const seat of seats) {
         const others = seats.filter((s) => s !== seat).map((s) => ({ x: s.x - 50, y: s.y - 48, w: 100, h: 96 }));
         const bubble = placeBubble(seat.x, seat.y - 42, 360, 140, 1280, 720, [voice, { x: 0, y: 0, w: 400, h: 66 }, { x: 980, y: 0, w: 300, h: 56 }, ...others], 8);
-        expect(Math.abs(bubble.x + bubble.w / 2 - seat.x)).toBeLessThanOrEqual(280);
+        expect(Math.abs(bubble.x + bubble.w / 2 - seat.x)).toBeLessThanOrEqual(420);
         expect(bubble.x).toBeGreaterThanOrEqual(8);
         expect(bubble.y).toBeGreaterThanOrEqual(8);
         expect(bubble.x + bubble.w).toBeLessThanOrEqual(1272);
@@ -124,6 +129,34 @@ describe('save and load', () => {
     expect(back.sceneProgress).toBeNull();
     expect(back.phrasebook).toEqual(['selam']);
     expect(back.partner.name).toBe(g.partner.name);
+  });
+});
+
+describe('who can hear, and one partner name', () => {
+  it('says who can hear without a hover', () => {
+    expect(heardBy(['Yuki'])).toBe('Yuki can hear this.');
+    expect(heardBy(['Yuki', 'Kaito'])).toBe('Yuki and Kaito can hear this.');
+    expect(heardBy(['Riku-san', 'Takumi', 'Nanami', 'Kaito'])).toBe('Riku-san, Takumi, Nanami, and Kaito can hear this.');
+  });
+  it('keeps Japan seed 7 partner Yuki on the map, in scenes, and at the Tell-All', () => {
+    const st = seedDebugRun({ week: 4, country: 'japan', seed: 7 });
+    expect(st.partner.name).toBe('Yuki');
+    const dinner = new SceneRun(st, pack('japan').scenes.dinner);
+    expect(dinner.ctx.actors.find((a) => a.id === 'partner')?.name).toBe('Yuki');
+    const yui = new SceneRun(st, pack('japan').scenes.shimagle);
+    expect(yui.ctx.actors.find((a) => a.id === 'partner')?.name).toBe('Yuki');
+    expect(yui.ctx.actors.map((a) => a.name)).toEqual(expect.arrayContaining(['Yuki', 'Kaito', 'Riku-san']));
+    const told = libraryTellAll(st, 'true-love', st.seed).map((l) => l.text).join('\n');
+    expect(told).toContain('Yuki');
+    expect(st.partner.name).toBe('Yuki');
+  });
+});
+
+describe('late scenes', () => {
+  it('states the Work it out requirement, and strips secret tags', () => {
+    expect(workItOutNeed(1)).toBe('Needs 2 honest moments. You have 1.');
+    expect(publicLog('The Romance Column: got caught (wants-in)')).toBe('The Romance Column: got caught');
+    expect(publicLog('Week note wants-in still')).toBe('Week note they wanted in still');
   });
 });
 

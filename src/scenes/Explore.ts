@@ -41,6 +41,7 @@ export class Explore extends Phaser.Scene {
   private tile: Tile = [5, 9];
   private walkGen = 0;
   private toast?: InkPlate;
+  private mapLabels: InkPlate[] = [];
   /** The line currently shown at the bottom of the map (tests read this). */
   mapLine = '';
   private pack!: CountryPack;
@@ -79,6 +80,8 @@ export class Explore extends Phaser.Scene {
     // Fit the compound by scaling the map, not the camera. A zoomed camera
     // drags the buttons out from under the cursor.
     this.fitMap(world);
+    this.frameOpen(world);
+    this.clampLabels(world);
 
     // A click that began on a button (for example Close) must not also walk the map
     // after that button removes itself.
@@ -92,9 +95,13 @@ export class Explore extends Phaser.Scene {
       const localX = (p.x - world.x) / world.scaleX;
       const localY = (p.y - world.y) / world.scaleY;
       const { tx, ty } = screenToIso(localX - ORIGIN.x, localY - ORIGIN.y);
-      this.walkTo([tx, ty]);
+      const near = this.openHotspots().find((h) => Math.abs(h.tile[0] - tx) + Math.abs(h.tile[1] - ty) <= 1);
+      this.walkTo(near ? near.tile : [tx, ty]);
     });
 
+    const unlock = () => voice.unlock();
+    this.input.on('pointerdown', unlock);
+    this.input.keyboard?.on('keydown', unlock);
     voice.stop();
     const progress = st.sceneProgress;
     if (progress && progress.sceneId && progress.week === st.week) {
@@ -137,6 +144,39 @@ export class Explore extends Phaser.Scene {
     const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
     world.setScale(zoom);
     world.setPosition(W / 2 - cx * zoom, H / 2 - cy * zoom);
+  }
+
+  /** The places you can walk into this week. */
+  private openHotspots(): Hotspot[] {
+    const st = session.state!;
+    return this.pack.map.hotspots.filter((h) => {
+      const hol = holidayThisWeek(this.pack, st.week, st.flags);
+      const id = h.scene === 'holiday' ? hol?.id : h.scene;
+      return !!id && availability(st, id).open;
+    });
+  }
+
+  /** Keep the glowing place on screen when the map first appears. */
+  private frameOpen(world: Phaser.GameObjects.Container) {
+    const open = this.openHotspots()[0];
+    if (!open) return;
+    const { x, y } = isoToScreen(open.tile[0], open.tile[1]);
+    const sx = world.x + (ORIGIN.x + x) * world.scaleX;
+    const sy = world.y + (ORIGIN.y + y) * world.scaleY;
+    if (sx < 180 || sx > W - 180) world.x += W / 2 - sx;
+    if (sy < 140 || sy > H - 220) world.y += (H / 2 - 40) - sy;
+  }
+
+  /** Long place-names stay inside the screen after the map is scaled. */
+  private clampLabels(world: Phaser.GameObjects.Container) {
+    const scale = world.scaleX || 1;
+    for (const label of this.mapLabels) {
+      const half = label.width / 2;
+      const left = world.x + (label.x - half) * scale;
+      const right = world.x + (label.x + half) * scale;
+      if (right > W - 12) label.x -= (right - (W - 12)) / scale;
+      if (left < 12) label.x += (12 - left) / scale;
+    }
   }
 
   private drawMap(world: Phaser.GameObjects.Container) {
@@ -187,6 +227,7 @@ export class Explore extends Phaser.Scene {
         this.walkTo(h.tile);
       });
       world.add(label);
+      this.mapLabels.push(label);
       placed.push({ label, x: ORIGIN.x + x, y: ORIGIN.y + y - 78, w: Math.max(120, label.width + 8), h: label.height + 6 });
     }
     const shifted = separateLabels(placed.map((p) => ({ x: p.x, y: p.y, w: p.w, h: p.h })));
@@ -226,7 +267,11 @@ export class Explore extends Phaser.Scene {
     if (!this.player?.active) return;
     const gen = ++this.walkGen;
     this.tweens.killTweensOf(this.player);
-    const path = findPath(this.pack.map.grid, this.tile, target).slice(1);
+    const full = findPath(this.pack.map.grid, this.tile, target);
+    const end = full[full.length - 1];
+    const reached = !!end && end[0] === target[0] && end[1] === target[1];
+    if (!reached) this.say("You can't get all the way there. You stop at the nearest open ground.");
+    const path = full.slice(1);
     if (!path.length) return;
     const step = () => {
       if (gen !== this.walkGen) return;
