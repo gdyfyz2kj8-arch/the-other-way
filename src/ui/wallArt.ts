@@ -7,7 +7,7 @@ import {
   BORDER, EDGE, LIGHT, artById, artUrl, bananaOffset, displaySpan, frameSize, planeSlope, placedBananaIds,
   type FrameStyle, type LightName, type Plane, type ScreenPlacement,
 } from '../data/gallery';
-import { W, text } from './kit';
+import { W, plateText } from './kit';
 
 const BANANA_INK = { lemon: '#ECCF32', cobalt: '#3A5893' };
 const S = 4; // supersample the bake; a hung frame is a few KB
@@ -49,17 +49,9 @@ export function bananaLine(): string {
   return `Bananas ${n} of ${ids.length}`;
 }
 
-/**
- * New text is near-black on a light cream plate.
- * #1d1712 on #fbf6ea is about 16:1; on #f4ecda about 15:1.
- */
-export const PLATE = { ink: '#1d1712', paper: '#fbf6ea' } as const;
-
 /** One line, then it goes. The painting itself never says anything. */
 export function bananaToast(scene: Phaser.Scene, line = 'You found a banana.') {
-  const t = text(scene, W / 2, 300, line, 20, PLATE.ink, {
-    backgroundColor: PLATE.paper, padding: { x: 14, y: 8 },
-  }).setOrigin(0.5).setDepth(500).setScrollFactor(0);
+  const t = plateText(scene, W / 2, 300, line, 20).setDepth(500).setScrollFactor(0);
   scene.time.delayedCall(2400, () => t.destroy());
 }
 

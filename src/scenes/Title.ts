@@ -51,7 +51,7 @@ export class Title extends Phaser.Scene {
     g.strokeRect(70, 556, 100, 5);
 
     plateText(this, W / 2, 150, 'The Other Way', 64, { fontFamily: DISPLAY });
-    const count = plateText(this, 24, 96, bananaLine(), 16, {}, 0, 0).setDepth(30);
+    const count = plateText(this, 24, 470, bananaLine(), 16, {}, 0, 0).setDepth(30);
     // The first click or key is what browsers require before sound can play.
     const unlock = () => {
       const ctx = (this.sound as Phaser.Sound.WebAudioSoundManager).context;

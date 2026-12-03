@@ -220,7 +220,7 @@ export class Social extends Phaser.Scene {
         g.lineStyle(2, 0x1d1712, 1).strokeRect(44, 118, 92, 92);
         g.fillStyle(0x3a2a1c, 1).fillCircle(W / 2 + 160, 250, 22); // the kettle
         g.fillStyle(0x6f8f4f, 1).fillCircle(W / 2 - 160, 250, 14); // a bowl of matcha
-        tag(290, '#3a2a1c', 16);
+        tag(150, '#3a2a1c', 16);
         break;
       case 'market': {
         for (let i = 0; i < 6; i++) g.fillStyle([PASTEL.petal, PASTEL.gold, PASTEL.mint, PASTEL.rose, PASTEL.cloud, PASTEL.grass][i], 1).fillTriangle(60 + i * 200, 250, 160 + i * 200, 210, 260 + i * 200, 250);

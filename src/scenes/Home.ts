@@ -1,11 +1,11 @@
 import Phaser from 'phaser';
-import { W, H, COLORS, text, button, loadFace, loadBody, DISPLAY } from '../ui/kit';
+import { W, H, COLORS, button, loadFace, loadBody, DISPLAY, plateText } from '../ui/kit';
 import { session } from '../game';
 import { packOf } from '../data/packs';
 import { HOME_LOOK, wallSides } from '../data/homes';
 import { placementsIn, wallHangPoint, type IsoPlacement } from '../data/gallery';
 import { TILE_H, TILE_W } from '../core/iso';
-import { ensureArt, hang, PLATE } from '../ui/wallArt';
+import { ensureArt, hang } from '../ui/wallArt';
 import { mountDebugPanel } from '../ui/debugPanel';
 
 /** The interior is drawn a little larger than the outdoor tiles, so a 6×5 room fills the screen. */
@@ -108,9 +108,7 @@ export class Home extends Phaser.Scene {
     if (!this.scene.isActive()) return;
     this.token(origin, 4, 3, face, body, st.partner.name);
 
-    text(this, 24, 16, `Inside · ${pack.city}`, 22, PLATE.ink, {
-      fontFamily: DISPLAY, backgroundColor: PLATE.paper, padding: { x: 10, y: 6 },
-    }).setDepth(10000).setScrollFactor(0);
+    plateText(this, 24, 16, `Inside · ${pack.city}`, 22, { fontFamily: DISPLAY }, 0, 0).setDepth(10000);
     button(this, W / 2, H - 36, 260, 52, 'Step outside', () => this.scene.start('Explore'), COLORS.teal).setDepth(10000);
     mountDebugPanel(this);
   }
@@ -236,10 +234,8 @@ export class Home extends Phaser.Scene {
     const face = this.add.image(0, head, faceKey).setDisplaySize(50 * Z, 60 * Z);
     const mask = this.make.graphics({}).fillCircle(0, 0, 25.5 * Z);
     face.setMask(mask.createGeometryMask());
-    const label = text(this, 0, head - 44 * Z, name, 16, PLATE.ink, {
-      fontStyle: '700', backgroundColor: PLATE.paper, padding: { x: 6, y: 2 },
-    }).setOrigin(0.5);
-    c.add([shadow, body, ring, face, label]);
+    c.add([shadow, body, ring, face]);
+    plateText(this, x, y + head - 44 * Z, name, 16).setDepth(y + 1);
     c.setData('mask', mask);
     c.on('destroy', () => mask.destroy());
     const sync = () => mask.setPosition(c.x, c.y + head);

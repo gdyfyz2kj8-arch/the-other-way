@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { PAINTING_CAPTIONS } from '../../src/data/captions';
-import { PLATE } from '../../src/ui/wallArt';
+import { INK, PLATE } from '../../src/ui/ink';
 import { describe, expect, it } from 'vitest';
 import { bananaFoundIds, collectArtBanana, BANANA_FLAG, BANANA_STORE } from '../../src/core/bananas';
 import { generateCharacter } from '../../src/core/characters';
@@ -175,15 +175,15 @@ describe('collecting a hidden banana', () => {
       const [hi, lo] = [rel(ink), rel(paper)].sort((a, b) => b - a);
       return (hi + 0.05) / (lo + 0.05);
     };
-    expect(PLATE.ink).toBe('#1d1712');
-    expect(ratio(PLATE.ink, PLATE.paper)).toBeGreaterThanOrEqual(4.5);
-    expect(ratio(PLATE.ink, '#f4ecda')).toBeGreaterThanOrEqual(4.5);
+    expect(INK).toBe('#1d1712');
+    expect(PLATE).toBe('#fbf6ea');
+    expect(ratio(INK, PLATE)).toBeGreaterThanOrEqual(4.5);
+    expect(ratio(INK, '#f4ecda')).toBeGreaterThanOrEqual(4.5);
     const toast = readFileSync('src/ui/wallArt.ts', 'utf8');
     const home = readFileSync('src/scenes/Home.ts', 'utf8');
-    expect(toast).toContain('PLATE.ink');
-    expect(toast).toContain('PLATE.paper');
-    expect(home).toContain('PLATE.ink');
-    expect(home).not.toMatch(/Inside · \$\{pack\.city\}.*#10303a/);
+    expect(toast).toContain('plateText');
+    expect(home).toContain('plateText');
+    expect(home).not.toContain('#10303a');
   });
 
   it('counts a banana found on the title screen, before any run', () => {
