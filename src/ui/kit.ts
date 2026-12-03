@@ -2,9 +2,10 @@ import Phaser from 'phaser';
 import { faceSvg, bodySvg } from '../core/faces';
 import type { Gender, Character } from '../core/characters';
 import { DS, FONTS, css } from './theme';
-import { INK, INK_MUTED, PLATE_FILL, PLATE_INK, hexOf, inkFor } from './ink';
+import { DUSK_EDGE, DUSK_FILL, DUSK_INK, INK, INK_MUTED, PLATE_FILL, PLATE_INK, hexOf, inkFor, type Tone } from './ink';
 
-export { INK, INK_MUTED, PLATE_FILL, PLATE_INK };
+export { INK, INK_MUTED, DUSK_INK, PLATE_FILL, PLATE_INK };
+export type { Tone };
 
 /** A line of ink on a cream plate. Scenes use this wherever words would otherwise sit on the painting. */
 export type InkPlate = Phaser.GameObjects.Container & {
@@ -44,9 +45,11 @@ export function text(scene: Phaser.Scene, x: number, y: number, s: string, size 
  */
 export function plateText(
   scene: Phaser.Scene, x: number, y: number, s: string, size = 18,
-  extra: Phaser.Types.GameObjects.Text.TextStyle = {}, originX = 0.5, originY = 0.5,
+  extra: Phaser.Types.GameObjects.Text.TextStyle = {}, originX = 0.5, originY = 0.5, tone: Tone = 'day',
 ): InkPlate {
-  const color = (extra.color as string) || INK;
+  const color = tone === 'dusk' ? DUSK_INK : ((extra.color as string) || INK);
+  const fill = tone === 'dusk' ? DUSK_FILL : PLATE_FILL;
+  const edge = tone === 'dusk' ? DUSK_EDGE : PLATE_INK;
   const t = text(scene, 0, 0, s, size, color, { fontStyle: '600', align: 'center', ...extra, color }).setOrigin(0.5, 0.5);
   const g = scene.add.graphics();
   const c = scene.add.container(x, y, [g, t]);
@@ -56,8 +59,8 @@ export function plateText(
     const ox = (0.5 - originX) * w;
     const oy = (0.5 - originY) * h;
     g.clear();
-    g.fillStyle(PLATE_FILL, 1).fillRoundedRect(ox - w / 2, oy - h / 2, w, h, 8);
-    g.lineStyle(2, PLATE_INK, 1).strokeRoundedRect(ox - w / 2, oy - h / 2, w, h, 8);
+    g.fillStyle(fill, 1).fillRoundedRect(ox - w / 2, oy - h / 2, w, h, 8);
+    g.lineStyle(2, edge, 1).strokeRoundedRect(ox - w / 2, oy - h / 2, w, h, 8);
     t.setPosition(ox, oy);
     c.setSize(w, h);
   };
@@ -65,15 +68,16 @@ export function plateText(
   const plate = Object.assign(c, {
     get text() { return t.text; },
     setText(next: string) { t.setText(next); draw(); return plate; },
-    setVisible(on: boolean) { c.setVisible(on); return plate; },
   });
   return plate;
 }
 
 /** A cream panel with a 2px ink edge. Night stays behind it; the words go on the paper. */
-export function paperPanel(g: Phaser.GameObjects.Graphics, x: number, y: number, w: number, h: number, radius = 18) {
-  g.fillStyle(PLATE_FILL, 1).fillRoundedRect(x, y, w, h, radius);
-  g.lineStyle(2, PLATE_INK, 1).strokeRoundedRect(x, y, w, h, radius);
+export function paperPanel(g: Phaser.GameObjects.Graphics, x: number, y: number, w: number, h: number, radius = 18, tone: Tone = 'day') {
+  const fill = tone === 'dusk' ? DUSK_FILL : PLATE_FILL;
+  const edge = tone === 'dusk' ? DUSK_EDGE : PLATE_INK;
+  g.fillStyle(fill, 1).fillRoundedRect(x, y, w, h, radius);
+  g.lineStyle(2, edge, 1).strokeRoundedRect(x, y, w, h, radius);
   return g;
 }
 

@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { W, H, COLORS, text, button, DISPLAY, INK, paperPanel } from '../ui/kit';
+import { W, H, COLORS, text, button, DISPLAY, INK, paperPanel, plateText } from '../ui/kit';
 import { PASTEL } from '../ui/theme';
 import { showGuide, HOW_TO_PLAY } from '../ui/tutorial';
 import { load, saveBlurb } from '../core/save';
@@ -39,7 +39,7 @@ export class Title extends Phaser.Scene {
     g.fillStyle(PASTEL.sage, 1).fillEllipse(W * 0.2, H * 0.98, 1000, 280);
     g.fillStyle(0x4f7f6a, 1).fillEllipse(W * 0.6, H * 1.06, 1300, 220);
 
-    text(this, W / 2, 120, 'The Other Way', 84, COLORS.cream, { fontFamily: DISPLAY, shadow: { offsetY: 3, color: '#1f2c56', blur: 8, fill: true } }).setOrigin(0.5);
+    plateText(this, W / 2, 150, 'The Other Way', 64, { fontFamily: DISPLAY });
     // The first click or key is what browsers require before sound can play.
     const unlock = () => {
       const ctx = (this.sound as Phaser.Sound.WebAudioSoundManager).context;
@@ -61,9 +61,8 @@ export class Title extends Phaser.Scene {
       this.scene.start('Explore');
     });
     loadBtn.setEnabled(!!saved);
-    text(this, 850, 656, this.loadDetail, 18, '#fff6dc', { align: 'center', wordWrap: { width: 400 }, fontStyle: '600' }).setOrigin(0.5, 0);
-
-    text(this, W / 2, 200, 'A love story. Allegedly.', 28, '#fff8ec').setOrigin(0.5);
+    plateText(this, 850, 656, this.loadDetail, 18, { align: 'center', wordWrap: { width: 400 }, fontStyle: '600' }, 0.5, 0);
+    plateText(this, W / 2, 220, 'A love story. Allegedly.', 28);
     button(this, W - 130, 40, 220, 50, '📊 About the data', () => { unlock(); this.aboutPanel(); }, COLORS.plum);
     button(this, 130, 40, 220, 50, '❓ How to play', () => { unlock(); showGuide(this, HOW_TO_PLAY); }, COLORS.teal);
     button(this, 130, 108, 220, 50, 'Credits', () => { unlock(); this.showCredits(false); }, COLORS.plum);

@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { exploreLine, hiddenFor, placeBubble, seatSpots, separateLabels, standingPhrase, takeGloss, overlaps } from '../../src/ui/layout';
 import { TABLE_PEOPLE_TIP, sceneTips } from '../../src/ui/tutorial';
 import { OPENING_CREDITS } from '../../src/data/credits';
+import { PAINTING_CAPTIONS } from '../../src/data/captions';
 import { ABOUT_WVS } from '../../src/core/credits';
 import { newGame } from '../../src/core/state';
 import { generateCharacter } from '../../src/core/characters';
@@ -129,8 +130,9 @@ describe('save and load', () => {
 describe('credits', () => {
   it('uses the confirmed names, and one survey citation', () => {
     expect(OPENING_CREDITS.map((s) => s.heading)).toEqual([
-      'Made by', 'Paintings', 'Voices', 'Music and sound', 'Culture research (WVS)', 'Thanks',
+      'Made by', 'Paintings', 'On the paintings', 'Voices', 'Music and sound', 'Culture research (WVS)', 'Thanks',
     ]);
+    expect(OPENING_CREDITS.find((s) => s.heading === 'On the paintings')?.lines).toEqual(PAINTING_CAPTIONS.map((c) => c.text));
     expect(OPENING_CREDITS.find((s) => s.heading === 'Made by')?.lines).toEqual(['Ryan Cooper Hall']);
     expect(OPENING_CREDITS.find((s) => s.heading === 'Paintings')?.lines).toEqual(['Deanna Hart Hall']);
     expect(OPENING_CREDITS.find((s) => s.heading === 'Voices')?.lines).toEqual(['Character voices made with ElevenLabs']);

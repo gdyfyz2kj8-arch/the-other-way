@@ -461,7 +461,7 @@ export class SceneRun {
     st.flags.fights = Number(st.flags.fights ?? 0) + 1;
     st.log.push({
       week: st.week, kind: 'big-fight',
-      text: `${fight ? fight.title : 'A fight'}: ${CONFLICT_STYLES[res.style].label}${res.valueBroken && touched.length ? ` (gave up on ${touched.join(', ')})` : ''}`,
+      text: `${fight ? fight.title : 'A fight'}: ${CONFLICT_STYLES[res.style].label}${res.failed ? ', and it failed' : ''}${res.valueBroken && touched.length ? ` (gave up on ${touched.join(', ')})` : ''}`,
       weight: 9,
     });
     for (let i = 0; i < res.weeksCost - 1; i++) endWeek(st); // consensus takes longer

@@ -14,7 +14,9 @@ export const CONFLICT_STYLES: Record<ConflictStyle, { label: string; blurb: stri
 };
 
 export interface ConflictResult {
-  style: ConflictStyle; // may differ from the choice if consensus talks break down
+  style: ConflictStyle; // the style the player picked
+  /** Work it out was chosen and the talks fell apart. The style stays theirs. */
+  failed?: boolean;
   text: string;
   deltas: Deltas;
   familyStanding?: number; // applied to every relative
@@ -49,8 +51,11 @@ export function resolveConflict(style: ConflictStyle, o: { roll: number; vulnera
           deltas: { loveThem: 8, loveYou: 8 }, familyStanding: 2,
         };
       }
-      const fallback = resolveConflict('compromise', o);
-      return { ...fallback, weeksCost: 2, text: 'You talk for two weeks and still end up splitting the difference. More honesty next time.' };
+      return {
+        style, failed: true, weeksCost: 2,
+        text: 'You try to work it out, and it fails in front of everyone. There were not enough honest moments. There is no yes.',
+        deltas: { loveThem: -4, loveYou: -2 },
+      };
     }
   }
 }

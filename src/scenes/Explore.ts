@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { cultureNotes } from '../core/wvs';
 import { ABOUT_WVS } from '../core/credits';
-import { W, H, COLORS, text, loadFace, loadBody, meterBar, button, DISPLAY } from '../ui/kit';
+import { W, H, COLORS, text, loadFace, loadBody, meterBar, button, DISPLAY, plateText, paperPanel, INK, INK_MUTED, type InkPlate } from '../ui/kit';
 import { PASTEL } from '../ui/theme';
 import { showGuide, seenTips, MAP_TIPS, HOW_TO_PLAY } from '../ui/tutorial';
 import { isoToScreen, screenToIso, TILE_W, TILE_H } from '../core/iso';
@@ -40,7 +40,7 @@ export class Explore extends Phaser.Scene {
   private player!: Phaser.GameObjects.Container;
   private tile: Tile = [5, 9];
   private walkGen = 0;
-  private toast?: Phaser.GameObjects.Text;
+  private toast?: InkPlate;
   /** The line currently shown at the bottom of the map (tests read this). */
   mapLine = '';
   private pack!: CountryPack;
@@ -166,7 +166,7 @@ export class Explore extends Phaser.Scene {
     }
     // Only what you can actually do this week gets a label and a glowing spot.
     const st = session.state!;
-    const placed: { label: Phaser.GameObjects.Text; x: number; y: number; w: number; h: number }[] = [];
+    const placed: { label: InkPlate; x: number; y: number; w: number; h: number }[] = [];
     for (const h of this.pack.map.hotspots) {
       const { x, y } = isoToScreen(h.tile[0], h.tile[1]);
       const hol = holidayThisWeek(this.pack, st.week, st.flags);
@@ -179,7 +179,7 @@ export class Explore extends Phaser.Scene {
       world.add(glow);
       this.tweens.add({ targets: glow, alpha: 0.35, duration: 900, yoyo: true, repeat: -1 });
       // Above the head of anyone standing on the tile, so the name and the place do not stack.
-      const label = text(this, ORIGIN.x + x, ORIGIN.y + y - 78, name, 18, COLORS.cream, { backgroundColor: '#10303add', padding: { x: 8, y: 4 } }).setOrigin(0.5, 1);
+      const label = plateText(this, ORIGIN.x + x, ORIGIN.y + y - 78, name, 18, {}, 0.5, 1);
       label.setDepth(100000);
       label.setInteractive({ useHandCursor: true });
       label.on('pointerup', (p: Phaser.Input.Pointer) => {
@@ -212,7 +212,7 @@ export class Explore extends Phaser.Scene {
     const face = this.add.image(0, HEAD, faceKey).setDisplaySize(50, 60);
     const mask = this.make.graphics({}).fillCircle(0, 0, 25.5);
     face.setMask(mask.createGeometryMask());
-    const label = text(this, 0, HEAD - 44, name, 16, COLORS.cream, { fontStyle: '700', backgroundColor: '#10303acc', padding: { x: 6, y: 2 } }).setOrigin(0.5);
+    const label = plateText(this, 0, HEAD - 44, name, 16, { fontStyle: '700' });
     c.add([shadow, body, ring, face, label]);
     c.setData('mask', mask);
     c.on('destroy', () => mask.destroy());
@@ -281,22 +281,22 @@ export class Explore extends Phaser.Scene {
   private hud() {
     const st = session.state!;
     const panel = this.add.graphics().setScrollFactor(0);
-    panel.fillStyle(COLORS.panel, 0.92).fillRoundedRect(12, 12, 410, 132, 14);
+    paperPanel(panel, 12, 12, 410, 148, 14);
     const add = <T extends Phaser.GameObjects.GameObject>(o: T) => (o as unknown as Phaser.GameObjects.Components.ScrollFactor).setScrollFactor(0) && o;
-    add(text(this, 28, 20, `Week ${st.week} of 52 · ${this.pack.city}`, 21, COLORS.cream, { fontFamily: DISPLAY }));
+    add(text(this, 28, 20, `Week ${st.week} of 52 · ${this.pack.city}`, 21, INK, { fontFamily: DISPLAY, fontStyle: '700' }));
     const love = meterBar(this, 28, 78, 170, '❤ Their love', COLORS.clay);
     const spirit = meterBar(this, 230, 78, 170, '✦ Your spirit', COLORS.gold);
     [...love.parts, ...spirit.parts].forEach(add); // the HUD stays put while the map camera moves
-    add(text(this, 28, 116, this.comingUp(), 16, '#fff6dc', { fontStyle: '600' }));
+    add(text(this, 28, 116, this.comingUp(), 16, INK, { fontStyle: '600' }));
     if (st.coldWars.length) {
       const who = st.coldWars.map((c) => (c.with === 'partner' ? st.partner.name : st.relatives.find((r) => r.id === c.with)?.name ?? c.with));
-      add(text(this, 28, 152, `❄ Cold war with ${who.join(', ')}. Someone has to go first.`, 16, '#a8d0ff', { backgroundColor: '#10303acc', padding: { x: 8, y: 4 } }));
+      add(text(this, 28, 152, `Cold war with ${who.join(', ')}. Someone has to go first.`, 16, INK, { fontStyle: '600' }));
     }
-    add(text(this, 28, 96, `$${st.player.money.toLocaleString()} · ${st.friends.length} friend${st.friends.length === 1 ? '' : 's'} · ${st.etiquettes.length ? st.etiquettes.join(', ') : 'no etiquettes yet'}`, 15, COLORS.sand, { wordWrap: { width: 380 } }));
+    add(text(this, 28, 96, `$${st.player.money.toLocaleString()} · ${st.friends.length} friend${st.friends.length === 1 ? '' : 's'} · ${st.etiquettes.length ? st.etiquettes.join(', ') : 'no etiquettes yet'}`, 16, INK_MUTED, { wordWrap: { width: 380 } }));
     love.set(st.meters.loveThem);
     spirit.set(st.meters.spirit);
     if (session.saveWarning) {
-      add(text(this, W - 20, 20, 'Saves are off on this device.', 16, '#e8b14a').setOrigin(1, 0));
+      add(plateText(this, W - 20, 20, 'Saves are off on this device.', 16, {}, 1, 0));
     }
     add(button(this, W - 110, H - 46, 190, 60, 'Title', () => this.scene.start('Title'), COLORS.teal));
     const help = button(this, W - 56, 36, 72, 52, '?', () => showGuide(this, [...MAP_TIPS, ...HOW_TO_PLAY.slice(1)]), 0xe8b14a);
@@ -321,9 +321,9 @@ export class Explore extends Phaser.Scene {
     const st = session.state!;
     const layer = this.add.container(0, 0).setScrollFactor(0).setDepth(50);
     const shade = this.add.rectangle(0, 0, W, H, 0x000000, 0.7).setOrigin(0).setInteractive();
-    const panel = this.add.graphics().fillStyle(COLORS.panel, 1).fillRoundedRect(W / 2 - 380, 70, 760, 430, 22);
-    const title = text(this, W / 2, 96, `Week ${st.week}: ${st.partner.name} asks for something`, 26, COLORS.cream, { fontStyle: '800' }).setOrigin(0.5, 0);
-    const body = text(this, W / 2, 160, ev.text(st.partner.name), 22, COLORS.sand, { align: 'center', wordWrap: { width: 680 } }).setOrigin(0.5, 0);
+    const panel = this.add.graphics(); paperPanel(panel, W / 2 - 380, 70, 760, 430, 22);
+    const title = text(this, W / 2, 96, `Week ${st.week}: ${st.partner.name} asks for something`, 26, INK, { fontStyle: '800' }).setOrigin(0.5, 0);
+    const body = text(this, W / 2, 160, ev.text(st.partner.name), 22, INK_MUTED, { align: 'center', wordWrap: { width: 680 } }).setOrigin(0.5, 0);
     layer.add([shade, panel, title, body]);
     const choose = (c: 'comply' | 'ask' | 'refuse') => {
       st.flags.schemeWeek = st.week;
@@ -343,10 +343,10 @@ export class Explore extends Phaser.Scene {
     const st = session.state!;
     const layer = this.add.container(0, 0).setScrollFactor(0).setDepth(50);
     const shade = this.add.rectangle(0, 0, W, H, 0x000000, 0.7).setOrigin(0).setInteractive();
-    const panel = this.add.graphics().fillStyle(COLORS.panel, 1).fillRoundedRect(W / 2 - 380, 70, 760, 430, 22);
+    const panel = this.add.graphics(); paperPanel(panel, W / 2 - 380, 70, 760, 430, 22);
     const fast = this.pack.fast!;
-    const title = text(this, W / 2, 96, fast.name, 28, COLORS.cream, { fontStyle: '800' }).setOrigin(0.5, 0);
-    const body = text(this, W / 2, 160, fast.prompt(st.partner.name), 22, COLORS.sand, { align: 'center', wordWrap: { width: 680 } }).setOrigin(0.5, 0);
+    const title = text(this, W / 2, 96, fast.name, 28, INK, { fontStyle: '800' }).setOrigin(0.5, 0);
+    const body = text(this, W / 2, 160, fast.prompt(st.partner.name), 22, INK_MUTED, { align: 'center', wordWrap: { width: 680 } }).setOrigin(0.5, 0);
     layer.add([shade, panel, title, body]);
     const choose = (yes: boolean) => {
       st.flags.fasting = yes;
@@ -364,24 +364,24 @@ export class Explore extends Phaser.Scene {
   private numbersPanel() {
     const layer = this.add.container(0, 0).setScrollFactor(0).setDepth(50);
     const shade = this.add.rectangle(0, 0, W, H, 0x000000, 0.75).setOrigin(0).setInteractive();
-    const panel = this.add.graphics().fillStyle(COLORS.panel, 1).fillRoundedRect(W / 2 - 470, 40, 940, 620, 22);
-    const title = text(this, W / 2, 62, `${this.pack.name.replace(/^the /, 'The ')}, by the numbers`, 28, COLORS.cream, { fontStyle: '800' }).setOrigin(0.5, 0);
+    const panel = this.add.graphics(); paperPanel(panel, W / 2 - 470, 40, 940, 620, 22);
+    const title = text(this, W / 2, 62, `${this.pack.name.replace(/^the /, 'The ')}, by the numbers`, 28, INK, { fontStyle: '800' }).setOrigin(0.5, 0);
     layer.add([shade, panel, title]);
     const here = this.pack.name.replace(/^the /, '');
-    layer.add(text(this, W / 2 + 150, 112, here, 16, '#e8b14a', { fontStyle: '700' }).setOrigin(0.5, 0));
-    layer.add(text(this, W / 2 + 330, 112, 'US', 16, '#8fb8de', { fontStyle: '700' }).setOrigin(0.5, 0));
+    layer.add(text(this, W / 2 + 150, 112, here, 16, INK, { fontStyle: '700' }).setOrigin(0.5, 0));
+    layer.add(text(this, W / 2 + 330, 112, 'US', 16, INK, { fontStyle: '700' }).setOrigin(0.5, 0));
     cultureNotes(this.pack.id).forEach((n, i) => {
       const y = 140 + i * 48;
-      layer.add(text(this, W / 2 - 440, y, `% who ${n.label}`, 17, COLORS.sand, { wordWrap: { width: 470 } }));
+      layer.add(text(this, W / 2 - 440, y, `% who ${n.label}`, 17, INK_MUTED, { wordWrap: { width: 470 } }));
       const g = this.add.graphics();
       g.fillStyle(0x000000, 0.35).fillRect(W / 2 + 60, y + 2, 180, 12).fillRect(W / 2 + 260, y + 2, 140, 12);
       g.fillStyle(COLORS.gold, 1).fillRect(W / 2 + 60, y + 2, 180 * n.here, 12);
       g.fillStyle(0x8fb8de, 1).fillRect(W / 2 + 260, y + 2, 140 * n.us, 12);
       layer.add([g,
-        text(this, W / 2 + 150, y + 18, `${Math.round(n.here * 100)}%`, 15, COLORS.cream).setOrigin(0.5, 0),
-        text(this, W / 2 + 330, y + 18, `${Math.round(n.us * 100)}%`, 15, COLORS.cream).setOrigin(0.5, 0)]);
+        text(this, W / 2 + 150, y + 18, `${Math.round(n.here * 100)}%`, 15, INK).setOrigin(0.5, 0),
+        text(this, W / 2 + 330, y + 18, `${Math.round(n.us * 100)}%`, 15, INK).setOrigin(0.5, 0)]);
     });
-    layer.add(text(this, W / 2, 600, ABOUT_WVS.short, 14, COLORS.sand, { fontStyle: 'italic', align: 'center', wordWrap: { width: 880 } }).setOrigin(0.5, 1));
+    layer.add(text(this, W / 2, 600, ABOUT_WVS.short, 16, INK_MUTED, { align: 'center', wordWrap: { width: 880 } }).setOrigin(0.5, 1));
     layer.add(button(this, W / 2, 630, 200, 44, 'Close', () => layer.destroy(), COLORS.teal));
     layer.setScrollFactor(0, 0, true);
   }
@@ -390,15 +390,15 @@ export class Explore extends Phaser.Scene {
     const st = session.state!;
     const layer = this.add.container(0, 0).setScrollFactor(0).setDepth(50);
     const shade = this.add.rectangle(0, 0, W, H, 0x000000, 0.75).setOrigin(0).setInteractive();
-    const panel = this.add.graphics().fillStyle(COLORS.panel, 1).fillRoundedRect(60, 30, W - 120, 520, 22);
+    const panel = this.add.graphics(); paperPanel(panel, 60, 30, W - 120, 520, 22);
     const WORDS = this.pack.lang.words;
-    const title = text(this, W / 2, 46, `📖 ${this.pack.lang.name} phrasebook · ${st.phrasebook.length} of ${WORDS.length} words`, 26, COLORS.cream, { fontStyle: '800' }).setOrigin(0.5, 0);
+    const title = text(this, W / 2, 46, `📖 ${this.pack.lang.name} phrasebook · ${st.phrasebook.length} of ${WORDS.length} words`, 26, INK, { fontStyle: '800' }).setOrigin(0.5, 0);
     layer.add([shade, panel, title]);
     WORDS.forEach((w, i) => {
       const known = st.phrasebook.includes(w.id);
       const x = 100 + (i % 2) * 560, y = 100 + Math.floor(i / 2) * 58;
-      layer.add(text(this, x, y, known ? `${w.am}  ${w.roman}` : '· · ·', 22, known ? COLORS.cream : '#6b5a4a', { fontStyle: '700' }));
-      layer.add(text(this, x, y + 28, known ? w.means : 'Ask about theirs, and listen.', 15, COLORS.sand, { wordWrap: { width: 520 } }));
+      layer.add(text(this, x, y, known ? `${w.am}  ${w.roman}` : '· · ·', 22, known ? INK : INK_MUTED, { fontStyle: '700' }));
+      layer.add(text(this, x, y + 28, known ? w.means : 'Ask about theirs, and listen.', 15, INK_MUTED, { wordWrap: { width: 520 } }));
     });
     layer.add(button(this, W / 2, 500, 200, 56, 'Close', () => layer.destroy(), COLORS.plum));
     layer.setScrollFactor(0, 0, true);
@@ -409,12 +409,12 @@ export class Explore extends Phaser.Scene {
     const def = SECRETS[st.secret.id];
     const layer = this.add.container(0, 0).setScrollFactor(0).setDepth(50);
     const shade = this.add.rectangle(0, 0, W, H, 0x000000, 0.7).setOrigin(0).setInteractive();
-    const panel = this.add.graphics().fillStyle(COLORS.panel, 1).fillRoundedRect(W / 2 - 360, 60, 720, 450, 22);
-    const title = text(this, W / 2, 90, `🤫 ${def.label}`, 30, COLORS.cream, { fontStyle: '800' }).setOrigin(0.5, 0);
+    const panel = this.add.graphics(); paperPanel(panel, W / 2 - 360, 60, 720, 450, 22);
+    const title = text(this, W / 2, 90, `🤫 ${def.label}`, 30, INK, { fontStyle: '800' }).setOrigin(0.5, 0);
     const body = st.secret.revealed
       ? `It's out in the open now. ${st.partner.name} knows.`
       : `This is yours alone: something you have not told ${st.partner.name}.\n\n${def.description}\n\n+$${def.weeklyIncome} a week · ${hiddenFor(st.secret.weeksHidden)}\nChance it slips out: ${Math.round(st.secret.risk / 2)}% a week${st.secret.active ? '' : ' (you\'ve gone quiet)'}\n${st.partner.name} doesn't know.`;
-    const t = text(this, W / 2, 150, body, 21, COLORS.sand, { align: 'center', wordWrap: { width: 640 } }).setOrigin(0.5, 0);
+    const t = text(this, W / 2, 150, body, 21, INK_MUTED, { align: 'center', wordWrap: { width: 640 } }).setOrigin(0.5, 0);
     layer.add([shade, panel, title, t]);
     const close = () => layer.destroy();
     if (!st.secret.revealed) {
@@ -438,9 +438,7 @@ export class Explore extends Phaser.Scene {
   private say(s: string) {
     this.mapLine = s;
     this.toast?.destroy();
-    this.toast = text(this, W / 2, H - 40, s, 21, COLORS.cream, {
-      backgroundColor: '#10303ae6', padding: { x: 18, y: 12 }, wordWrap: { width: W - 420 }, align: 'center',
-    }).setOrigin(0.5, 1).setScrollFactor(0);
+    this.toast = plateText(this, W / 2, H - 40, s, 21, { wordWrap: { width: W - 420 }, align: 'center' }, 0.5, 1).setScrollFactor(0);
     this.time.delayedCall(6500, () => this.toast?.setAlpha(0.0));
   }
 }

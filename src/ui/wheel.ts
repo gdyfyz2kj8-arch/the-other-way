@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
-import { COLORS, text, button } from './kit';
+import { DUSK_INK, INK, PLATE_FILL, PLATE_INK, text, button, type Tone } from './kit';
+import { hexOf, inkFor } from './ink';
 import type { Move } from '../core/social';
 
 /**
@@ -51,6 +52,8 @@ export interface WheelOpts {
   hint: (m: Move) => string;
   onPick: (m: Move) => void;
   onHint: (s: string) => void;
+  /** After-dark scenes keep cream on teal. Every other scene uses ink on cream. */
+  tone?: Tone;
 }
 
 export function makeWheel(scene: Phaser.Scene, o: WheelOpts) {
@@ -65,14 +68,17 @@ export function makeWheel(scene: Phaser.Scene, o: WheelOpts) {
   // the hub in the middle: what to do now, or the way back
   const hub = scene.add.container(0, 0);
   const hubBg = scene.add.graphics();
-  const hubText = text(scene, 0, 0, '', 16, COLORS.cream, { fontStyle: '700', align: 'center', wordWrap: { width: 120 } }).setOrigin(0.5);
+  const night = o.tone === 'dusk';
+  const hubInk = night ? DUSK_INK : INK;
+  const hubText = text(scene, 0, 0, '', 16, hubInk, { fontStyle: '700', align: 'center', wordWrap: { width: 120 } }).setOrigin(0.5);
   hub.add([hubBg, hubText]).setSize(140, 64).setInteractive({ useHandCursor: true });
   hub.on('pointerup', () => { if (open) show(null); });
   const drawHub = (back: boolean) => {
-    hubBg.clear().fillStyle(0x000000, 0.25).fillEllipse(0, 3, 150, 72).fillStyle(back ? 0x24505c : COLORS.panel, 1).fillEllipse(0, 0, 150, 72);
-    hubBg.lineStyle(2, COLORS.gold, back ? 1 : 0.5).strokeEllipse(0, 0, 150, 72);
+    hubBg.clear().fillStyle(0x000000, 0.25).fillEllipse(0, 3, 150, 72);
+    hubBg.fillStyle(night ? 0x10303a : PLATE_FILL, 1).fillEllipse(0, 0, 150, 72);
+    hubBg.lineStyle(2, night ? 0xf3ead4 : PLATE_INK, 1).strokeEllipse(0, 0, 150, 72);
     const you = o.style();
-    hubText.setText(back ? `◀ ${open!.label}` : you ? `Your move\n${you}` : 'Your move');
+    hubText.setText(back ? `◀ ${open!.label}` : you ? `Your move\n${you}` : 'Your move').setColor(hubInk);
   };
   root.add(hub);
 
@@ -108,17 +114,16 @@ export function makeWheel(scene: Phaser.Scene, o: WheelOpts) {
       const b = button(scene, 0, 0, PW, it.tag ? TAG_H : PH, `${k + 1}  ${it.label}`, it.act, it.color);
       if (it.tag) {
         const label = b.list[1] as Phaser.GameObjects.Text;
-        label.setY(-12).setFontSize(15).setWordWrapWidth(PW - 18);
-        b.add(text(scene, 0, 14, it.tag, 15, '#fff6dc', { fontStyle: '700' }).setOrigin(0.5));
+        label.setY(-14).setFontSize(16).setWordWrapWidth(PW - 18);
+        b.add(text(scene, 0, 14, it.tag, 16, inkFor(hexOf(it.color)), { fontStyle: '700' }).setOrigin(0.5));
       }
-      if (it.off) b.setEnabled(false);
       b.on('pointerover', () => o.onHint(it.hint));
       b.on('pointerout', () => o.onHint(open ? open.blurb : ''));
       root.add(b);
       choices.push(b);
       if (it.move) spots.set(it.move, p);
       // bloom out from the hub: gentle, short, no bounce
-      const alpha = it.off ? 0.4 : 1;
+      const alpha = 1;
       b.setAlpha(0).setScale(0.6);
       if (it.off) { b.setInteractive(); b.off('pointerup'); } // still hoverable, so it can say why
       scene.tweens.add({ targets: b, x: p.x, y: p.y, alpha, scale: 1, duration: 200, ease: 'Cubic.easeOut', delay: k * 25 });

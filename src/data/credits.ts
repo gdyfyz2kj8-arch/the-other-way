@@ -1,4 +1,5 @@
 import { ABOUT_WVS } from '../core/credits';
+import { PAINTING_CAPTIONS } from './captions';
 
 /**
  * Opening credits, confirmed by Ryan (Dec 3 2026).
@@ -12,6 +13,7 @@ export interface CreditSection {
 export const OPENING_CREDITS: CreditSection[] = [
   { heading: 'Made by', lines: ['Ryan Cooper Hall'] },
   { heading: 'Paintings', lines: ['Deanna Hart Hall'] },
+  { heading: 'On the paintings', lines: PAINTING_CAPTIONS.map((c) => c.text) },
   { heading: 'Voices', lines: ['Character voices made with ElevenLabs'] },
   { heading: 'Music and sound', lines: ['Original music and sound effects made with ElevenLabs, plus a few interface sounds synthesized in code'] },
   { heading: 'Culture research (WVS)', lines: ABOUT_WVS.lines },

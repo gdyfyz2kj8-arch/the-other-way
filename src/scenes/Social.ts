@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
-import { W, H, COLORS, text, button, loadFace, loadBody, DISPLAY } from '../ui/kit';
+import { W, H, COLORS, text, button, loadFace, loadBody, DISPLAY, plateText, paperPanel, type InkPlate, type Tone, INK, DUSK_INK } from '../ui/kit';
+import { toneFor } from '../ui/ink';
 import { PASTEL, DS } from '../ui/theme';
 import { showGuide, seenTips, guideOpen, sceneTips, MOVE_HINTS } from '../ui/tutorial';
 import { makeWheel, styleName, THEMES } from '../ui/wheel';
@@ -30,14 +31,15 @@ export class Social extends Phaser.Scene {
   private def!: SceneDef;
   run!: SceneRun;
   private pending: Move | null = null;
-  private logHead!: Phaser.GameObjects.Text;
-  private logText!: Phaser.GameObjects.Text;
-  private counterText!: Phaser.GameObjects.Text;
+  private logHead!: InkPlate;
+  private logText!: InkPlate;
+  private counterText!: InkPlate;
   private cueText!: Phaser.GameObjects.Text;
-  private sideNote!: Phaser.GameObjects.Text;
-  private apText!: Phaser.GameObjects.Text;
+  private sideNote!: InkPlate;
+  private apText!: InkPlate;
+  private tone: Tone = 'day';
   private seatBars = new Map<string, Phaser.GameObjects.Graphics>();
-  private seatLabels = new Map<string, Phaser.GameObjects.Text>();
+  private seatLabels = new Map<string, InkPlate>();
   private seatPos = new Map<string, { x: number; y: number }>();
   private rings = new Map<string, Phaser.GameObjects.Arc>();
   private bubble?: Phaser.GameObjects.Container;
@@ -67,6 +69,7 @@ export class Social extends Phaser.Scene {
     const st = session.state;
     if (!st) return this.scene.start('Title');
     this.def = sceneDef(packOf(st), data?.sceneId ?? 'dinner');
+    this.tone = toneFor(this.def.setting);
     this.cameras.main.fadeIn(300);
     Object.assign(this, { pending: null, busy: false, finaleButtons: [], backButton: null, confessionalButtons: [] });
     this.seatBars = new Map();
@@ -95,20 +98,18 @@ export class Social extends Phaser.Scene {
       this.seat(spots[i].x, spots[i].y, a, key, bodyKey);
     }
 
-    text(this, 20, 16, `${this.def.spec.title} · week ${st.week}`, 22, COLORS.cream, { fontFamily: DISPLAY });
-    this.apText = text(this, 20, 44, '', 20, '#ffe7a3', { fontStyle: '700' });
+    plateText(this, 20, 16, `${this.def.spec.title} · week ${st.week}`, 22, { fontFamily: DISPLAY, align: 'left' }, 0, 0, this.tone);
+    this.apText = plateText(this, 20, 58, '', 20, { fontStyle: '700', align: 'left' }, 0, 0, this.tone);
     const stage = STAGES[stageFor(st.meters.language)];
     this.stageNote(stage.name, stage.feel);
 
-    this.logHead = text(this, W / 2, 430, '', 20, '#ffe7a3', { fontStyle: '700', align: 'center' }).setOrigin(0.5, 0);
-    this.logText = text(this, W / 2, 454, '', 20, '#fff8ec', {
-      align: 'center', wordWrap: { width: 700 }, backgroundColor: '#071820f2', padding: { x: 12, y: 6 },
-    }).setOrigin(0.5, 0);
-    this.counterText = text(this, W / 2, 520, '', 20, '#fff6dc', { align: 'center', wordWrap: { width: W - 200 } }).setOrigin(0.5, 0).setVisible(false);
+    this.logHead = plateText(this, W / 2, 430, '', 20, { fontStyle: '700' }, 0.5, 0, this.tone);
+    this.logText = plateText(this, W / 2, 458, '', 20, { align: 'center', wordWrap: { width: 700 } }, 0.5, 0, this.tone);
+    this.counterText = plateText(this, W / 2, 520, '', 20, { align: 'center', wordWrap: { width: W - 200 } }, 0.5, 0, this.tone).setVisible(false);
     this.cueText = text(this, W / 2, 14, '', 18, '#1a120c', {
       fontStyle: '700', align: 'center', backgroundColor: '#ffe7a3', padding: { x: 14, y: 6 },
     }).setOrigin(0.5).setVisible(false).setDepth(45);
-    this.sideNote = text(this, 16, 468, 'Pick a tone, then a move, then the person you mean.', 16, '#fff6dc', { fontStyle: '600', wordWrap: { width: 220 }, lineSpacing: 3 });
+    this.sideNote = plateText(this, 16, 468, 'Pick a tone, then a move, then the person you mean.', 16, { fontStyle: '600', align: 'left', wordWrap: { width: 220 }, lineSpacing: 3 }, 0, 0, this.tone);
     // Voice sits top-right. Bubbles are placed to leave this rectangle clear.
     mountVoiceToggle(this, W - 90, 96);
     mountSaveButton(this, W - 90, 158, () => this.persist());
@@ -118,7 +119,7 @@ export class Social extends Phaser.Scene {
     this.continueZone.disableInteractive();
 
     // The moves, grouped by theme on a wheel; what each does shows beside it.
-    const hint = text(this, W / 2 + 330, 616, '', 16, '#fff8ec', { fontStyle: '600', wordWrap: { width: 240 } }).setOrigin(0, 0.5);
+    const hint = plateText(this, W / 2 + 330, 616, '', 16, { fontStyle: '600', align: 'left', wordWrap: { width: 240 } }, 0, 0.5, this.tone);
     this.wheel = makeWheel(this, {
       x: W / 2, y: 616,
       available: ALL_MOVES.filter((m) => !this.def.hidden?.includes(m)),
@@ -128,7 +129,8 @@ export class Social extends Phaser.Scene {
       label: (m) => this.label(m),
       hint: (m) => this.run.cutIn?.hint(m) ?? MOVE_HINTS[m] ?? '',
       onPick: (m) => this.pick(m),
-      onHint: (h) => hint.setText(h),
+      onHint: (h) => { hint.setText(h); hint.setVisible(!!h); },
+      tone: this.tone,
     });
     // Keyboard: numbers pick round the wheel; Escape steps back, or cancels choosing a person.
     this.input.keyboard?.on('keydown', (e: KeyboardEvent) => {
@@ -172,22 +174,14 @@ export class Social extends Phaser.Scene {
     const plain = name === 'Unconscious incompetence'
       ? `You can't tell yet\n${feel}`
       : `${name}\n${feel}`;
-    const label = text(this, 0, 0, plain, 17, '#fff8ec', { align: 'center', fontStyle: '600', wordWrap: { width: 280 }, lineSpacing: 2 }).setOrigin(0.5, 0);
-    const w = Math.min(300, Math.max(220, label.width + 28));
-    const h = label.height + 16;
-    const x = W - 188 - w;
-    const y = 8;
-    const bg = this.add.graphics();
-    bg.fillStyle(0x0a222a, 1).fillRoundedRect(x, y, w, h, 10);
-    bg.lineStyle(2, 0xffe7a3, 1).strokeRoundedRect(x, y, w, h, 10);
-    label.setPosition(x + w / 2, y + 8);
+    plateText(this, W - 188, 8, plain, 17, { align: 'center', fontStyle: '600', wordWrap: { width: 280 }, lineSpacing: 2 }, 1, 0, this.tone);
   }
 
   private drawSetting() {
     const g = this.add.graphics();
     const p = this.run.pack;
     const label = this.def.props?.label;
-    const tag = (y: number, color = '#5a3a22', size = 17) => label && text(this, W / 2, y, label, size, color).setOrigin(0.5);
+    const tag = (y: number, _color = INK, size = 17) => label && plateText(this, W / 2, y, label, size, {}, 0.5, 0.5, this.tone);
     const flag = (i: number) => p.colors[i % 3];
     g.fillGradientStyle(PASTEL.dusk, PASTEL.dusk, 0x2b2d42, 0x2b2d42, 1).fillRect(0, 0, W, H); // a soft painted evening
     switch (this.def.setting) {
@@ -203,7 +197,7 @@ export class Social extends Phaser.Scene {
         g.fillStyle(0x7a3b22, 1).fillCircle(W / 2 - 30, 252, 20);
         for (let i = 0; i < 6; i++) g.fillStyle(0xf3e6cf, 1).fillCircle(W / 2 + 30 + i * 20, 270, 7); // little cups
         g.fillStyle(0xcfcfcf, 0.35).fillEllipse(W / 2 - 150, 200, 30, 80); // incense smoke
-        text(this, W / 2 + 150, 248, label ?? '', 16, '#1f2c56').setOrigin(0.5);
+        if (label) plateText(this, W / 2 + 150, 248, label, 16, {}, 0.5, 0.5, this.tone);
         break;
       case 'tea': // tatami, a low table, a single scroll
         g.fillStyle(PASTEL.straw, 1).fillRect(0, 230, W, H - 230);
@@ -306,9 +300,9 @@ export class Social extends Phaser.Scene {
     face.setMask(mask.createGeometryMask());
     const p = this.run.pack;
     const role: Record<string, string> = { partner: 'your partner', ...p.roles, vendor: 'vendor', stranger: 'a stranger', advocate: p.advocate.label };
-    const name = text(this, 0, nameY, `${a.name} · ${role[a.id] ?? a.role}`, 15, '#d9d0bc', { align: 'center' }).setOrigin(0.5, 0);
+    const name = plateText(this, 0, nameY, `${a.name} · ${role[a.id] ?? a.role}`, 16, { align: 'center', wordWrap: { width: 220 } }, 0.5, 0, this.tone);
     const bar = this.add.graphics();
-    const label = text(this, 0, nameY + 34, '', 17, '#fff8ec', { fontStyle: '700', align: 'center', wordWrap: { width: 230 } }).setOrigin(0.5, 0);
+    const label = plateText(this, 0, nameY + 40, '', 17, { fontStyle: '700', align: 'center', wordWrap: { width: 230 } }, 0.5, 0, this.tone);
     c.add([body, ring, face, name, bar, label]);
     this.seatBars.set(a.id, bar);
     this.seatLabels.set(a.id, label);
@@ -364,9 +358,11 @@ export class Social extends Phaser.Scene {
     this.wheel.setEnabled(false);
     const layer = this.add.container(0, 0).setDepth(60);
     const shade = this.add.rectangle(0, 0, W, H, 0x071018, 0.82).setOrigin(0).setInteractive();
-    const panel = this.add.graphics().fillStyle(0x183c47, 1).fillRoundedRect(W / 2 - 340, 200, 680, 280, 18);
-    const title = text(this, W / 2, 230, 'Step out of the room?', 32, '#fff8ec', { fontFamily: DISPLAY }).setOrigin(0.5, 0);
-    const body = text(this, W / 2, 290, 'This uses one action and leaves the conversation. You can come back another week.', 22, '#fff6dc', { align: 'center', wordWrap: { width: 600 } }).setOrigin(0.5, 0);
+    const panel = this.add.graphics();
+    paperPanel(panel, W / 2 - 340, 200, 680, 280, 18, this.tone);
+    const ink = this.tone === 'dusk' ? DUSK_INK : INK;
+    const title = text(this, W / 2, 230, 'Step out of the room?', 32, ink, { fontFamily: DISPLAY }).setOrigin(0.5, 0);
+    const body = text(this, W / 2, 290, 'This uses one action and leaves the conversation. You can come back another week.', 22, ink, { align: 'center', wordWrap: { width: 600 } }).setOrigin(0.5, 0);
     layer.add([shade, panel, title, body]);
     layer.add(button(this, W / 2 - 160, 420, 280, 64, 'Stay here', () => this.cancelConfirm(), COLORS.teal));
     layer.add(button(this, W / 2 + 160, 420, 280, 64, 'Yes, step out', () => {
@@ -477,8 +473,8 @@ export class Social extends Phaser.Scene {
     styles.forEach((style, i) => {
       const x = left + bw / 2 + i * (bw + gap);
       const b = button(this, x, H - 92, bw, 70, CONFLICT_STYLES[style].label, () => this.endFight(style), [COLORS.clay, COLORS.teal, COLORS.plum, 0x3d6b35][i]);
-      const blurb = text(this, x, H - 44, CONFLICT_STYLES[style].blurb, 16, '#fff8ec', { align: 'center', fontStyle: '600', wordWrap: { width: bw - 10 } }).setOrigin(0.5, 0);
-      this.finaleButtons.push(b, this.add.container(0, 0, [blurb]));
+      const blurb = plateText(this, x, H - 8, CONFLICT_STYLES[style].blurb, 16, { align: 'center', fontStyle: '600', wordWrap: { width: bw - 16 } }, 0.5, 1, this.tone);
+      this.finaleButtons.push(b, blurb);
     });
     saveNow();
   }
@@ -556,15 +552,16 @@ export class Social extends Phaser.Scene {
     const st = session.state!;
     const layer = this.add.container(0, 0).setDepth(80);
     const shade = this.add.rectangle(0, 0, W, H, 0x071018, 0.96).setOrigin(0).setInteractive();
-    const rec = text(this, 40, 24, '● REC  CONFESSIONAL', 22, '#ff8d8d', { fontStyle: '800' });
-    const about = text(this, W / 2, 64, `About tonight: ${this.run.moment!.text}`, 20, '#fff8ec', { align: 'center', wordWrap: { width: W - 160 } }).setOrigin(0.5, 0);
-    const ask = text(this, W / 2, 130, 'The producer leans in. "So. How do you feel about what happened?"', 20, '#ffe7a3', { fontStyle: 'italic', align: 'center', wordWrap: { width: W - 160 } }).setOrigin(0.5, 0);
+    const ink = this.tone === 'dusk' ? DUSK_INK : INK;
+    const rec = plateText(this, 40, 24, 'Recording · Confessional', 20, { fontStyle: '700', align: 'left' }, 0, 0, this.tone);
+    const about = plateText(this, W / 2, 64, `About tonight: ${this.run.moment!.text}`, 20, { align: 'center', wordWrap: { width: W - 200 } }, 0.5, 0, this.tone);
+    const ask = plateText(this, W / 2, 130, 'The producer leans in. "So. How do you feel about what happened?"', 18, { align: 'center', wordWrap: { width: W - 200 } }, 0.5, 0, this.tone);
     layer.add([shade, rec, about, ask]);
     const bw = 380, gap = 18, left = (W - (bw * 3 + gap * 2)) / 2;
     this.confessionalButtons = choices.map((c, i) => {
       const x = left + bw / 2 + i * (bw + gap);
       const card = this.add.graphics();
-      card.fillStyle(0x102830, 1).fillRoundedRect(x - bw / 2, 200, bw, 360, 16);
+      paperPanel(card, x - bw / 2, 200, bw, 360, 16, this.tone);
       const b = button(this, x, 250, bw - 28, 64, c.label, () => {
         const line = this.run.confess(c.kind as ConfessionKind);
         saveNow();
@@ -572,8 +569,8 @@ export class Social extends Phaser.Scene {
         this.counterText.setVisible(true).setY(500).setText(`On camera: "${line}"\nIt airs in a few weeks. ${st.partner.name} will see it.`);
         back();
       }, [COLORS.teal, COLORS.plum, COLORS.clay][i]);
-      const blurb = text(this, x, 300, c.blurb, 18, '#fff6dc', { align: 'center', wordWrap: { width: bw - 36 } }).setOrigin(0.5, 0);
-      const said = text(this, x, 300 + blurb.height + 16, `You would say: "${c.line}"`, 16, '#ffe7a3', { align: 'center', wordWrap: { width: bw - 36 }, fontStyle: 'italic' }).setOrigin(0.5, 0);
+      const blurb = text(this, x, 330, c.blurb, 18, ink, { align: 'center', wordWrap: { width: bw - 36 } }).setOrigin(0.5, 0);
+      const said = text(this, x, 330 + blurb.height + 16, `You would say: "${c.line}"`, 16, ink, { align: 'center', wordWrap: { width: bw - 36 } }).setOrigin(0.5, 0);
       layer.add([card, b, blurb, said]);
       return b;
     });
@@ -666,24 +663,27 @@ export class Social extends Phaser.Scene {
     if (canAnswer) this.markSpeaker(by);
 
     const wrap = 360;
-    const nameText = text(this, 0, 0, name, 22, '#1a120c', { fontStyle: '700' }).setOrigin(0.5, 0);
-    const bodyText = text(this, 0, 0, body, 20, '#1a120c', {
+    const bubbleInk = this.tone === 'dusk' ? DUSK_INK : INK;
+    const nameText = text(this, 0, 0, name, 22, bubbleInk, { fontStyle: '700' }).setOrigin(0.5, 0);
+    const bodyText = text(this, 0, 0, body, 20, bubbleInk, {
       align: 'center', wordWrap: { width: wrap - 40 }, lineSpacing: 3,
       fontFamily: '"Alegreya Sans", "Hiragino Sans", "Noto Sans JP", sans-serif',
     }).setOrigin(0.5, 0);
-    const cueText = text(this, 0, 0, cue, 22, '#8a220f', { fontStyle: '700' }).setOrigin(0.5, 0);
+    const cueText = text(this, 0, 0, cue, 22, bubbleInk, { fontStyle: '700' }).setOrigin(0.5, 0);
     const h = 18 + 28 + bodyText.height + (cue ? 8 + cueText.height : 0) + 16;
     const w = wrap;
     const rect = placeBubble(head.x, head.y - 42, w, h, W, H, this.obstacles(by), 8);
     this.bubbleRect = rect;
     const g = this.add.graphics();
-    g.fillStyle(0x1a120c, 1).fillRoundedRect(3, 5, w, h, 18);
-    g.fillStyle(0xfff8ec, 1).fillRoundedRect(0, 0, w, h, 18);
-    g.lineStyle(3, 0x1a120c, 1).strokeRoundedRect(0, 0, w, h, 18);
+    const bubbleFill = this.tone === 'dusk' ? 0x10303a : 0xfbf6ea;
+    const bubbleEdge = this.tone === 'dusk' ? 0xf3ead4 : 0x1d1712;
+    g.fillStyle(0x000000, 0.25).fillRoundedRect(3, 5, w, h, 18);
+    g.fillStyle(bubbleFill, 1).fillRoundedRect(0, 0, w, h, 18);
+    g.lineStyle(2, bubbleEdge, 1).strokeRoundedRect(0, 0, w, h, 18);
     const tailX = Math.max(22, Math.min(w - 22, head.x - rect.x));
     const tipY = h + 16;
-    g.fillStyle(0xfff8ec, 1).fillTriangle(tailX - 12, h - 1, tailX + 12, h - 1, tailX, tipY);
-    g.lineStyle(3, 0x1a120c, 1).lineBetween(tailX - 12, h - 1, tailX, tipY).lineBetween(tailX + 12, h - 1, tailX, tipY);
+    g.fillStyle(bubbleFill, 1).fillTriangle(tailX - 12, h - 1, tailX + 12, h - 1, tailX, tipY);
+    g.lineStyle(2, bubbleEdge, 1).lineBetween(tailX - 12, h - 1, tailX, tipY).lineBetween(tailX + 12, h - 1, tailX, tipY);
     nameText.setPosition(w / 2, 12);
     bodyText.setPosition(w / 2, 42);
     cueText.setPosition(w / 2, 46 + bodyText.height);

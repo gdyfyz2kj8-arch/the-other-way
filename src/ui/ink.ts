@@ -1,6 +1,7 @@
 /**
- * Player-facing type: near-black ink on light cream plates.
- * Night scenes may stay dark behind the plate. The words do not.
+ * Two looks, and only two.
+ * Day, and every screen that is not set after dark: near-black ink on cream.
+ * Night (fight, bonfire, altar, street): the Dusk look, cream on teal.
  */
 export const INK = '#1d1712';
 export const INK_MUTED = '#5a5546';
@@ -8,6 +9,19 @@ export const PLATE = '#fbf6ea'; // DS.paperRaised.day
 export const PLATE_DEEP = '#f4ecda'; // DS.paper.day
 export const PLATE_INK = 0x1d1712;
 export const PLATE_FILL = 0xfbf6ea;
+export const DUSK_INK = '#f3ead4';
+export const DUSK_PLATE = '#10303a';
+export const DUSK_FILL = 0x10303a;
+export const DUSK_EDGE = 0xf3ead4;
+
+export type Tone = 'day' | 'dusk';
+
+/** Settings drawn and written as after dark. Everything else uses day plates. */
+export const NIGHT_SETTINGS = new Set(['fight', 'bonfire', 'altar', 'street']);
+
+export function toneFor(setting: string): Tone {
+  return NIGHT_SETTINGS.has(setting) ? 'dusk' : 'day';
+}
 
 /** Relative luminance, WCAG 2.x. */
 export function luminance(hex: string): number {
@@ -46,4 +60,5 @@ export const TEXT_PLATES: { ink: string; plate: string; note: string }[] = [
   { ink: inkFor('#7b5f6e'), plate: '#7b5f6e', note: 'label on a plum button' },
   { ink: inkFor('#e8b14a'), plate: '#e8b14a', note: 'label on the gold help button' },
   { ink: inkFor('#6a2506'), plate: '#6a2506', note: 'label on a rust button' },
+  { ink: '#f3ead4', plate: '#10303a', note: 'night scenes: cream on teal' },
 ];

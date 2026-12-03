@@ -145,7 +145,7 @@ export const HOW_TO_PLAY: GuidePage[] = [
         g.fillStyle((i + j) % 2 ? 0xf6e6b2 : 0xa8d8b9, 1).fillPoints([{ x, y: y - 20 }, { x: x + 40, y }, { x, y: y + 20 }, { x: x - 40, y }], true);
       }
       person(s, g, cx - 80, cy - 50, 0xb8322d);
-      return [text(s, cx + 90, cy - 60, 'Family dinner · 6 actions', 15, '#f3ead4', { backgroundColor: '#10303add', padding: { x: 6, y: 3 } }).setOrigin(0.5)];
+      return [text(s, cx + 90, cy - 60, 'Family dinner · 6 actions', 16, '#1d1712', { backgroundColor: '#fbf6ea', padding: { x: 8, y: 4 } }).setOrigin(0.5)];
     },
   },
   {
@@ -155,11 +155,12 @@ export const HOW_TO_PLAY: GuidePage[] = [
       person(s, g, cx - 130, cy - 40, 0x7b5f6e);
       person(s, g, cx, cy - 40, 0x739660);
       person(s, g, cx + 130, cy - 40, 0xe8b14a);
-      g.fillStyle(0x183c47, 1).fillEllipse(cx, cy + 62, 110, 44);
+      g.fillStyle(0xfbf6ea, 1).fillEllipse(cx, cy + 62, 110, 44);
+      g.lineStyle(2, 0x1d1712, 1).strokeEllipse(cx, cy + 62, 110, 44);
       g.fillStyle(0x1f6f78, 1).fillRoundedRect(cx - 230, cy + 44, 110, 36, 10);
       g.fillStyle(0x7b5f6e, 1).fillRoundedRect(cx + 120, cy + 44, 110, 36, 10);
       return [
-        text(s, cx, cy + 62, 'Your move', 14, '#f3ead4').setOrigin(0.5),
+        text(s, cx, cy + 62, 'Your move', 15, '#1d1712').setOrigin(0.5),
         text(s, cx - 175, cy + 62, 'Listen', 16, '#fff8ec').setOrigin(0.5),
         text(s, cx + 175, cy + 62, 'Open up', 16, '#fff8ec').setOrigin(0.5),
       ];
