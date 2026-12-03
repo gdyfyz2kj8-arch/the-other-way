@@ -1,9 +1,9 @@
 {
   "country": "japan",
-  "mappedLines": 68,
-  "mappedFiles": 128,
-  "unrecordedCount": 148,
-  "unrecordedCharacters": 7051,
+  "mappedLines": 96,
+  "mappedFiles": 184,
+  "unrecordedCount": 120,
+  "unrecordedCharacters": 5651,
   "unmatchedClipCount": 32,
   "unrecorded": [
     {
@@ -31,15 +31,6 @@
       "tts_text": "A small sweet, shaped like an autumn leaf, before the tea. It is almost too pretty to eat."
     },
     {
-      "id": "japan.coffee.partner.a01",
-      "speaker": "partner",
-      "variants": [
-        "m",
-        "f"
-      ],
-      "tts_text": "Your partner quietly shows you how to sit: knees under, back straight, feet already going numb."
-    },
-    {
       "id": "japan.coffee.mother.a01",
       "speaker": "mother",
       "variants": [
@@ -63,24 +54,6 @@
         "f"
       ],
       "tts_text": "You are lost in the station. A stranger notices, hesitates, and asks in careful English if you need help."
-    },
-    {
-      "id": "japan.market.partner.a01",
-      "speaker": "partner",
-      "variants": [
-        "m",
-        "f"
-      ],
-      "tts_text": "Your partner buys two croquettes and hands you one without asking. Correctly."
-    },
-    {
-      "id": "japan.market.partner.a02",
-      "speaker": "partner",
-      "variants": [
-        "m",
-        "f"
-      ],
-      "tts_text": "Your partner reads you the signs, and makes up the ones they can’t be bothered to read."
     },
     {
       "id": "japan.shimagle.elder.gifts",
@@ -131,42 +104,6 @@
       "tts_text": "The go-between tells a story that makes the grandfather laugh behind his hand. You laugh too, a second late."
     },
     {
-      "id": "japan.fight.partner.silence",
-      "speaker": "partner",
-      "variants": [
-        "m",
-        "f"
-      ],
-      "tts_text": "They go quiet and look at the floor for a long time."
-    },
-    {
-      "id": "japan.fight.partner.a01",
-      "speaker": "partner",
-      "variants": [
-        "m",
-        "f"
-      ],
-      "tts_text": "Your partner paces to the window and back."
-    },
-    {
-      "id": "japan.fight.partner.a02",
-      "speaker": "partner",
-      "variants": [
-        "m",
-        "f"
-      ],
-      "tts_text": "Your partner switches to Japanese, mid-sentence, on the angriest part."
-    },
-    {
-      "id": "japan.fight.partner.a03",
-      "speaker": "partner",
-      "variants": [
-        "m",
-        "f"
-      ],
-      "tts_text": "Your partner goes very quiet and very polite, which is worse than shouting."
-    },
-    {
       "id": "japan.wedding.elder.sansankudo",
       "speaker": "elder",
       "variants": [
@@ -181,15 +118,6 @@
         "fixed"
       ],
       "tts_text": "The brother gives a speech about your partner as a child. It is long. It is devastating. Everyone turns to see your reaction."
-    },
-    {
-      "id": "japan.wedding.partner.video-call",
-      "speaker": "partner",
-      "variants": [
-        "m",
-        "f"
-      ],
-      "tts_text": "Your family back home is on a video call, frozen mid-sentence, asking what is going on."
     },
     {
       "id": "japan.wedding.mother.letter",
@@ -224,48 +152,12 @@
       "tts_text": "The brother is now karaoke-ing a ballad, very seriously, at the after-party."
     },
     {
-      "id": "japan.confrontation.partner.turn-it",
-      "speaker": "partner",
-      "variants": [
-        "m",
-        "f"
-      ],
-      "tts_text": "And what about YOUR secrets? Hm?"
-    },
-    {
-      "id": "japan.confrontation.partner.tears",
-      "speaker": "partner",
-      "variants": [
-        "m",
-        "f"
-      ],
-      "tts_text": "They start to cry. Real or not, you can’t tell."
-    },
-    {
-      "id": "japan.confrontation.partner.a01",
-      "speaker": "partner",
-      "variants": [
-        "m",
-        "f"
-      ],
-      "tts_text": "Your partner checks their phone. Then turns it face down."
-    },
-    {
       "id": "japan.tsukimi.mother.quiet",
       "speaker": "mother",
       "variants": [
         "fixed"
       ],
       "tts_text": "Long minutes of silence, looking at the moon. The mother glances at you. Can you just… be here?"
-    },
-    {
-      "id": "japan.tsukimi.partner.a01",
-      "speaker": "partner",
-      "variants": [
-        "m",
-        "f"
-      ],
-      "tts_text": "Your partner leans their shoulder on yours, just slightly, in the dark."
     },
     {
       "id": "japan.shichigosan.brother.photo",
@@ -331,15 +223,6 @@
         "f"
       ],
       "tts_text": "An old man on the next tarp offers you a cup and says the blossoms are beautiful because they don’t last."
-    },
-    {
-      "id": "japan.hanami.partner.a01",
-      "speaker": "partner",
-      "variants": [
-        "m",
-        "f"
-      ],
-      "tts_text": "Your partner catches a falling petal and puts it in your hand."
     },
     {
       "id": "japan.family.mother.serving",
@@ -428,33 +311,6 @@
         "fixed"
       ],
       "tts_text": "My son could have married a doctor."
-    },
-    {
-      "id": "japan.sting.partner.01",
-      "speaker": "partner",
-      "variants": [
-        "m",
-        "f"
-      ],
-      "tts_text": "You always make it about you. Always."
-    },
-    {
-      "id": "japan.sting.partner.02",
-      "speaker": "partner",
-      "variants": [
-        "m",
-        "f"
-      ],
-      "tts_text": "My cousin's husband learned Japanese in three months. Just saying."
-    },
-    {
-      "id": "japan.sting.partner.03",
-      "speaker": "partner",
-      "variants": [
-        "m",
-        "f"
-      ],
-      "tts_text": "You embarrassed me tonight, and you don't even know how."
     },
     {
       "id": "japan.sting.stranger.01",
@@ -909,57 +765,12 @@
       "tts_text": ":."
     },
     {
-      "id": "japan.tellall.partner.cold-war-ended-first",
-      "speaker": "partner",
-      "variants": [
-        "m",
-        "f"
-      ],
-      "tts_text": "You went first. I noticed. I always notice."
-    },
-    {
-      "id": "japan.tellall.partner.cold-war-ended-thaw",
-      "speaker": "partner",
-      "variants": [
-        "m",
-        "f"
-      ],
-      "tts_text": "Nobody apologized. We just started talking again. That's a family tradition."
-    },
-    {
       "id": "japan.tellall.host.default-host",
       "speaker": "host",
       "variants": [
         "fixed"
       ],
       "tts_text": ":."
-    },
-    {
-      "id": "japan.tellall.partner.default-partner-01",
-      "speaker": "partner",
-      "variants": [
-        "m",
-        "f"
-      ],
-      "tts_text": "I remember that."
-    },
-    {
-      "id": "japan.tellall.partner.default-partner-02",
-      "speaker": "partner",
-      "variants": [
-        "m",
-        "f"
-      ],
-      "tts_text": "That was a whole thing."
-    },
-    {
-      "id": "japan.tellall.partner.default-partner-03",
-      "speaker": "partner",
-      "variants": [
-        "m",
-        "f"
-      ],
-      "tts_text": "We don't talk about that week."
     },
     {
       "id": "japan.tellall.family.default-family-01",
@@ -1168,69 +979,6 @@
         "fixed"
       ],
       "tts_text": "A window seat, a long flight, and a lot to think about."
-    },
-    {
-      "id": "japan.interrupt.partner.rescue",
-      "speaker": "partner",
-      "variants": [
-        "m",
-        "f"
-      ],
-      "tts_text": "They were joking."
-    },
-    {
-      "id": "japan.interrupt.partner.save-face",
-      "speaker": "partner",
-      "variants": [
-        "m",
-        "f"
-      ],
-      "tts_text": "They’re still learning the bow."
-    },
-    {
-      "id": "japan.interrupt.partner.pile-on",
-      "speaker": "partner",
-      "variants": [
-        "m",
-        "f"
-      ],
-      "tts_text": "They told the train story again."
-    },
-    {
-      "id": "japan.interrupt.partner.spotlight",
-      "speaker": "partner",
-      "variants": [
-        "m",
-        "f"
-      ],
-      "tts_text": "Their Japanese is my doing."
-    },
-    {
-      "id": "japan.interrupt.partner.cover-visa",
-      "speaker": "partner",
-      "variants": [
-        "m",
-        "f"
-      ],
-      "tts_text": "The papers are all in hand."
-    },
-    {
-      "id": "japan.interrupt.partner.cover-money",
-      "speaker": "partner",
-      "variants": [
-        "m",
-        "f"
-      ],
-      "tts_text": "They’re very interested in the company."
-    },
-    {
-      "id": "japan.interrupt.partner.cover-secret",
-      "speaker": "partner",
-      "variants": [
-        "m",
-        "f"
-      ],
-      "tts_text": "Osaka was a long time ago."
     }
   ],
   "unmatchedClips": [

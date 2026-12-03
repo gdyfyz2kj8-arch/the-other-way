@@ -15,7 +15,7 @@ import { SceneRun, ALL_MOVES } from '../core/sceneRun';
 import { rivalryReason } from '../core/family';
 import type { ConfessionKind } from '../core/confessional';
 import { voice } from '../core/voice/player';
-import { clipFor } from '../core/voice/clips';
+import { clipFor, spokenFor } from '../core/voice/clips';
 import { parseVoiceId, variantFor } from '../core/voice/id';
 import { mountVoiceToggle } from '../core/voice/toggle';
 import { mountDebugPanel } from '../ui/debugPanel';
@@ -618,12 +618,10 @@ export class Social extends Phaser.Scene {
 
   /** Play a recorded line, and return the subtitle to put in the speech bubble. */
   private playVoice(id: string | null): string {
-    const clip = id ? clipFor(id) : undefined;
-    const subtitle = clip?.spokenText ?? '';
-    if (!id) { voice.stop(); return subtitle; }
+    if (!id) { voice.stop(); return ''; }
     const parsed = parseVoiceId(id);
     const st = session.state;
-    if (!parsed || !st) { voice.stop(); return subtitle; }
+    if (!parsed || !st) { voice.stop(); return ''; }
     const who: Parameters<typeof variantFor>[1] = { partner: st.partner.gender, player: st.player.gender };
     for (const [role, person] of this.run.people) {
       if (person.gender === 'm' || person.gender === 'f') {
@@ -633,6 +631,7 @@ export class Social extends Phaser.Scene {
       }
     }
     const variant = variantFor(parsed.speaker, who);
+    const subtitle = spokenFor(clipFor(id), variant);
     if (!variant) { voice.stop(); return subtitle; }
     void voice.play({ country: parsed.country, id, variant });
     return subtitle;
@@ -696,7 +695,7 @@ export class Social extends Phaser.Scene {
     const nameText = text(this, 0, 0, name, 22, bubbleInk, { fontStyle: '700' }).setOrigin(0.5, 0);
     const bodyText = text(this, 0, 0, body, 20, bubbleInk, {
       align: 'center', wordWrap: { width: wrap - 40 }, lineSpacing: 3,
-      fontFamily: '"Alegreya Sans", "Hiragino Sans", "Noto Sans JP", sans-serif',
+      fontFamily: '"Alegreya Sans", "Hiragino Sans", "Noto Sans JP", "Noto Sans Ethiopic", "Noto Sans Arabic", "Noto Sans", sans-serif',
     }).setOrigin(0.5, 0);
     const cueText = text(this, 0, 0, cue, 22, bubbleInk, { fontStyle: '700' }).setOrigin(0.5, 0);
     const h = 18 + 28 + bodyText.height + (cue ? 8 + cueText.height : 0) + 16;
