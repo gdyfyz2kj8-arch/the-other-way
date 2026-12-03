@@ -19,25 +19,39 @@ async function tapMove(page: Page, move: string) {
 const activeScene = (page: Page) =>
   page.evaluate(() => (window as any).__game.scene.getScenes(true).map((s: any) => s.scene.key).join(','));
 
-async function leaveScene(page: Page) {
-  const sc = () => page.evaluate(() => {
-    const s = (window as any).__game.scene.getScene('Social');
-    return { back: !!s.backButton?.active, booth: s.confessionalButtons?.some((b: any) => b.active) };
-  });
-  await expect.poll(async () => { const v = await sc(); return v.back || v.booth; }, { timeout: 60000 }).toBe(true);
-  if ((await sc()).booth) {
-    const b = await page.evaluate(() => {
+async function advanceBeats(page: Page) {
+  for (let i = 0; i < 8; i++) {
+    const state = await page.evaluate(() => {
       const s = (window as any).__game.scene.getScene('Social');
-      return { x: s.confessionalButtons[0].x, y: s.confessionalButtons[0].y };
+      if (!s?.scene?.isActive()) return { stop: true, finale: 0, armed: false, phase: '' };
+      return { stop: false, finale: s.finaleButtons?.length ?? 0, armed: !!s.continueArmed, phase: s.phase as string };
     });
-    await tapGame(page, b.x, b.y);
-    await expect.poll(async () => (await sc()).back).toBe(true);
+    if (state.stop || state.finale > 0 || state.phase === 'play' || state.phase === 'aim' || state.phase === 'finale') return;
+    if (state.armed) {
+      await page.keyboard.press('Space');
+      await page.waitForTimeout(400);
+    } else await page.waitForTimeout(200);
   }
-  const back = await page.evaluate(() => {
-    const s = (window as any).__game.scene.getScene('Social');
-    return { x: s.backButton.x, y: s.backButton.y };
-  });
-  await tapGame(page, back.x, back.y);
+}
+
+/** The pocket smokes straight back to the compound. A confessional may ask one question first. */
+async function leavePocket(page: Page) {
+  const started = Date.now();
+  while (Date.now() - started < 25000) {
+    const view = await page.evaluate(() => {
+      const keys = (window as any).__game.scene.getScenes(true).map((s: any) => s.scene.key);
+      const social = (window as any).__game.scene.getScene('Social');
+      const booth = !!(social?.scene?.isActive() && social.confessionalButtons?.some((b: any) => b.active));
+      const button = booth ? { x: social.confessionalButtons[0].x, y: social.confessionalButtons[0].y } : null;
+      return { explore: keys.includes('Explore') && !keys.includes('Social'), booth, button };
+    });
+    if (view.explore) return;
+    if (view.booth && view.button) {
+      await tapGame(page, view.button.x, view.button.y);
+      await page.waitForTimeout(400);
+    } else await page.waitForTimeout(250);
+  }
+  throw new Error('the pocket did not return to the compound');
 }
 
 test('a fight carries you into each pocket, and both ways out snap you back', async ({ browser }) => {
@@ -60,6 +74,7 @@ test('a fight carries you into each pocket, and both ways out snap you back', as
   const enter = async (arena: string) => {
     await page.evaluate((a) => {
       (window as any).__fightArena = a;
+      (window as any).__otwSmoke = null;
       const s = (window as any).__session.state;
       s.week = 6;
       s.flags.approved = true;
@@ -70,6 +85,11 @@ test('a fight carries you into each pocket, and both ways out snap you back', as
     await page.waitForTimeout(400);
     await ready();
     await page.evaluate(() => (window as any).__game.scene.getScene('Explore').walkTo([6, 6]));
+    if (arena === 'swamp-island') {
+      await expect.poll(() => page.evaluate(() => (window as any).__otwSmoke), { timeout: 15000 }).toBe('in');
+      await page.waitForTimeout(450);
+      await page.screenshot({ path: 'test-results/smoke-creep.png' });
+    }
     await expect.poll(() => activeScene(page), { timeout: 20000 }).toBe('Social');
     await expect.poll(() => page.evaluate(() => (window as any).__game.scene.getScene('Social').pocket?.arena.id), { timeout: 20000 }).toBe(arena);
     await expect.poll(() => page.evaluate(() => (window as any).__session.state.flags.dream)).toBe('dementia');
@@ -83,7 +103,8 @@ test('a fight carries you into each pocket, and both ways out snap you back', as
       return see((window as any).__game.scene.getScene('Social'), 0);
     });
     expect(voice).toBe(true);
-    await page.waitForTimeout(1600);
+    // The incense has finished its creep by the time the pocket is up. Catch it on the yard.
+    await page.waitForTimeout(1700);
     await page.screenshot({ path: `test-results/arena-${arena}.png` });
   };
 
@@ -92,7 +113,7 @@ test('a fight carries you into each pocket, and both ways out snap you back', as
   const loveBefore = await page.evaluate(() => (window as any).__session.state.meters.loveThem);
   await page.evaluate(() => (window as any).__game.scene.getScene('Social').pocket.walkToExit());
   await expect.poll(() => page.evaluate(() => (window as any).__game.scene.getScene('Social').pocket.flashedMania)).toBe(false);
-  await leaveScene(page);
+  await leavePocket(page);
   await expect.poll(() => activeScene(page)).toBe('Explore');
   await ready();
   const afterEdge = await page.evaluate(() => (window as any).__session.state);
@@ -100,11 +121,12 @@ test('a fight carries you into each pocket, and both ways out snap you back', as
   expect(afterEdge.flags.fights).toBe(1);
   expect(afterEdge.flags.dream).toBeUndefined();
   expect(afterEdge.souvenirs).toHaveLength(1);
-  expect(afterEdge.souvenirs[0].tile).toEqual([6, 6]);
+  expect(afterEdge.souvenirs[0].tile).not.toEqual([6, 6]);
   expect(afterEdge.souvenirs[0].kind).toBe('swamp-island');
   expect(afterEdge.log.some((e: { text: string }) => e.text.includes('Walked away'))).toBe(true);
   expect(afterEdge.meters.loveThem).toBeLessThan(loveBefore);
-  await page.waitForTimeout(500);
+  await expect.poll(() => page.evaluate(() => (window as any).__otwSmoke)).toBe('linger');
+  await page.waitForTimeout(280);
   await page.screenshot({ path: 'test-results/snapback-mushroom.png' });
 
   // The button, on the ring that has no gap in the wall.
@@ -115,7 +137,7 @@ test('a fight carries you into each pocket, and both ways out snap you back', as
   });
   await tapGame(page, btn.x, btn.y);
   await expect.poll(() => page.evaluate(() => (window as any).__game.scene.getScene('Social').pocket.flashedMania)).toBe(false);
-  await leaveScene(page);
+  await leavePocket(page);
   await expect.poll(() => activeScene(page)).toBe('Explore');
   await ready();
   const afterButton = await page.evaluate(() => (window as any).__session.state);
@@ -127,14 +149,14 @@ test('a fight carries you into each pocket, and both ways out snap you back', as
   for (let i = 0; i < 8; i++) {
     await tapMove(page, 'share-true');
     await tapGame(page, 640, 90);
-    await page.waitForTimeout(1100);
+    await advanceBeats(page);
   }
   await expect.poll(() => page.evaluate(() => (window as any).__game.scene.getScene('Social').finaleButtons.length), { timeout: 20000 }).toBeGreaterThan(0);
   await page.evaluate(() => { (window as any).__game.scene.getScene('Social').run.vulnerability = 6; });
   await page.screenshot({ path: 'test-results/arena-fog-stair-finale.png' });
   await tapGame(page, 25 + 150 + 3 * 310, 720 - 92); // Work it out
   await expect.poll(() => page.evaluate(() => (window as any).__game.scene.getScene('Social').pocket.flashedMania), { timeout: 10000 }).toBe(true);
-  await leaveScene(page);
+  await leavePocket(page);
   await expect.poll(() => activeScene(page)).toBe('Explore');
   await ready();
   const afterResolve = await page.evaluate(() => (window as any).__session.state);

@@ -27,7 +27,11 @@ async function tapSeat(page: Page, id: string) {
 
 /** Click or press Space through the move, the result, and on to the next challenge. */
 async function advanceBeats(page: Page) {
-  for (let i = 0; i < 40; i++) {
+  // A move can be several beats (the choice, the result, a misread, the reply).
+  // Keep stepping until the wheel is free again. A fixed 40-poll cap gave up
+  // while a beat was still armed on a loaded machine, and the next click waited forever.
+  const start = Date.now();
+  while (Date.now() - start < 20000) {
     const s = await page.evaluate(() => {
       const sc = (window as any).__game.scene.getScene('Social');
       return { busy: !!sc?.busy, armed: !!sc?.continueArmed, finale: sc?.finaleButtons?.length ?? 0 };
@@ -36,6 +40,11 @@ async function advanceBeats(page: Page) {
     if (s.armed) { await page.keyboard.press('Space'); await page.waitForTimeout(50); }
     else await page.waitForTimeout(70);
   }
+  const stuck = await page.evaluate(() => {
+    const sc = (window as any).__game.scene.getScene('Social');
+    return { busy: !!sc?.busy, armed: !!sc?.continueArmed, phase: sc?.phase, bubble: String(sc?.bubbleText ?? '').slice(0, 120) };
+  });
+  throw new Error(`beats did not finish: ${JSON.stringify(stuck)}`);
 }
 
 /** End of a scene: answer the confessional if the camera is rolling, then go back. */

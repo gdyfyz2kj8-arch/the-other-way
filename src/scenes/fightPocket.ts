@@ -258,10 +258,10 @@ export class FightPocket {
     const pad = scene.add.zone(640, 90, 110, 80).setInteractive();
     pad.on('pointerup', () => this.hooks.onAim('partner'));
 
-    this.walkButton = button(scene, W - 150, 168, 230, 54, 'Walk away', () => this.hooks.onWalkAway(), COLORS.plum);
+    this.walkButton = button(scene, W - 160, 248, 220, 50, 'Walk away', () => this.hooks.onWalkAway(), COLORS.plum);
     this.walkButton.setDepth(90);
-    const hint = text(scene, W - 150, 214, 'Leave the argument unfinished', 15, '#000000', {
-      align: 'center', backgroundColor: '#f4ecdaf2', padding: { x: 8, y: 3 },
+    const hint = text(scene, W - 160, 286, 'Leave the argument unfinished', 15, '#000000', {
+      align: 'center', backgroundColor: '#fbf6ea', padding: { x: 8, y: 3 },
     }).setOrigin(0.5).setDepth(90);
     this.leaveLabels.push(hint);
 
@@ -282,29 +282,50 @@ export async function mountFightPocket(scene: Phaser.Scene, hooks: PocketHooks):
 
 export function creepSmoke(scene: Phaser.Scene, dir: 'in' | 'out' | 'linger', done: () => void): Phaser.GameObjects.Container {
   ensureWisp(scene);
+  (globalThis as { __otwSmoke?: string | null }).__otwSmoke = dir;
   const layer = scene.add.container(0, 0).setScrollFactor(0);
-  const g = scene.add.graphics();
-  layer.add(g);
-  // Soft incense. No ink outline: a hard stroke reads as a balloon.
+  // Soft radial puffs. A filled ellipse with an ink stroke read as a balloon.
   const blobs = [
-    { x: -40, y: -30, w: 520, h: 280, c: 0x6b4a7a },
-    { x: W - 460, y: -40, w: 540, h: 300, c: 0x4e3859 },
-    { x: -60, y: H - 240, w: 480, h: 300, c: 0x3d6b5c },
-    { x: W - 420, y: H - 260, w: 500, h: 320, c: 0x6b4a7a },
-    { x: W / 2 - 220, y: -80, w: 440, h: 220, c: 0x3d6b5c },
-    { x: W / 2 - 40, y: H - 140, w: 360, h: 180, c: 0x5a4068 },
-    { x: 40, y: H / 2 - 80, w: 280, h: 200, c: 0x4e3859 },
-    { x: W - 300, y: H / 2 - 40, w: 320, h: 220, c: 0x3d6b5c },
+    { x: 80, y: 40, w: 460, h: 260, c: 0x6b4a7a },
+    { x: W - 80, y: 30, w: 500, h: 280, c: 0x4e3859 },
+    { x: 60, y: H - 40, w: 440, h: 280, c: 0x3d6b5c },
+    { x: W - 40, y: H - 50, w: 480, h: 300, c: 0x6b4a7a },
+    { x: W / 2, y: 20, w: 380, h: 200, c: 0x3d6b5c },
+    { x: W / 2 + 40, y: H - 20, w: 340, h: 180, c: 0x5a4068 },
+    { x: 30, y: H / 2, w: 260, h: 220, c: 0x4e3859 },
+    { x: W - 20, y: H / 2 + 20, w: 300, h: 240, c: 0x3d6b5c },
+    { x: W / 2 - 180, y: H / 2 - 40, w: 220, h: 160, c: 0x7a5a88 },
+    { x: W / 2 + 200, y: H / 2 + 30, w: 200, h: 150, c: 0x4a6a5c },
   ];
-  const from = dir === 'in' ? 0.04 : dir === 'linger' ? 0.22 : 0.28;
-  const to = dir === 'in' ? 0.32 : 0.02;
+  const puffs = blobs.map((b) => {
+    const img = scene.add.image(b.x, b.y, 'ink-wisp').setDisplaySize(b.w, b.h).setTint(b.c);
+    layer.add(img);
+    return img;
+  });
+  // Stacked translucent discs. The wisp image from the scene we just left often
+  // does not draw after that scene shuts down, so the return needs a fill.
+  let wash: Phaser.GameObjects.Graphics | undefined;
+  if (dir === 'linger') {
+    wash = scene.add.graphics();
+    const spots = [[200, 150], [W - 220, 170], [W / 2, H / 2 + 30], [240, H - 150], [W - 200, H - 130]];
+    for (const [x, y] of spots) {
+      wash.fillStyle(0x6b4a7a, 0.22).fillCircle(x, y, 130);
+      wash.fillStyle(0x4e3859, 0.2).fillCircle(x, y, 78);
+      wash.fillStyle(0x3d6b5c, 0.16).fillCircle(x, y, 38);
+    }
+    layer.add(wash);
+    // A container built at the end of Explore.create stays in the display list
+    // and still does not composite. Put the wash on the scene itself.
+    layer.remove(wash);
+    scene.add.existing(wash);
+    wash.setDepth(650).setScrollFactor(0);
+  }
+  const from = dir === 'in' ? 0.2 : dir === 'linger' ? 0.7 : 0.55;
+  const to = dir === 'in' ? 0.78 : 0;
   const proxy = { t: 0 };
   const draw = (alpha: number) => {
-    g.clear();
-    for (const b of blobs) {
-      g.fillStyle(b.c, alpha);
-      g.fillEllipse(b.x + b.w / 2, b.y + b.h / 2, b.w, b.h);
-    }
+    for (const img of puffs) img.setAlpha(alpha);
+    wash?.setAlpha(alpha / 0.7);
   };
   draw(from);
   const emitters: Phaser.GameObjects.Particles.ParticleEmitter[] = [];
@@ -333,21 +354,25 @@ export function creepSmoke(scene: Phaser.Scene, dir: 'in' | 'out' | 'linger', do
   }
   // Above the map, under the paper HUD (which sits at depth 900).
   scene.children.each((c) => {
-    const hud = (c as { scrollFactorX?: number }).scrollFactorX === 0 && c !== layer;
-    if (hud) {
-      const d = (c as { depth?: number }).depth ?? 0;
-      if (d < 900) (c as { setDepth?: (n: number) => void }).setDepth?.(900);
-    }
+    const obj = c as { scrollFactorX?: number; depth?: number; setDepth?: (n: number) => void };
+    const hud = obj.scrollFactorX === 0 && c !== layer;
+    const d = obj.depth ?? 0;
+    // The sky is a full-screen graphic at a negative depth. Leave it behind the map.
+    if (hud && d >= 0 && d < 900) obj.setDepth?.(900);
   });
   layer.setDepth(640);
   scene.tweens.add({
-    targets: proxy, t: 1, duration: dir === 'in' ? 1200 : dir === 'linger' ? 1400 : 800, ease: 'Sine.easeInOut',
+    targets: proxy, t: 1, duration: dir === 'in' ? 1200 : dir === 'linger' ? 1800 : 800, ease: 'Sine.easeInOut',
     onUpdate: () => draw(from + (to - from) * proxy.t),
     onComplete: () => {
       emitters.forEach((e) => e.stop());
       done();
-      const linger = dir === 'linger' ? 200 : 700;
-      if (scene.sys?.isActive()) scene.time.delayedCall(linger, () => { if (layer.active) layer.destroy(); });
+      const fade = dir === 'linger' ? 400 : 700;
+      if (scene.sys?.isActive()) scene.time.delayedCall(fade, () => {
+        if ((globalThis as { __otwSmoke?: string | null }).__otwSmoke === dir) (globalThis as { __otwSmoke?: string | null }).__otwSmoke = null;
+        wash?.destroy();
+        if (layer.active) layer.destroy();
+      });
     },
   });
   return layer;

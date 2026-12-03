@@ -131,9 +131,10 @@ export class Social extends Phaser.Scene {
     const stage = STAGES[stageFor(st.meters.language)];
     this.stageNote(stage.name, stage.feel);
 
-    const logY = this.pocket ? 548 : 430;
-    this.logHead = plateText(this, W / 2, logY, '', 20, { fontStyle: '700' }, 0.5, 0, this.tone);
-    this.logText = plateText(this, W / 2, logY + 28, '', 18, { align: 'center', wordWrap: { width: this.pocket ? 520 : 700 } }, 0.5, 0, this.tone);
+    const logX = this.pocket ? W - 16 : W / 2;
+    const logY = this.pocket ? 330 : 430;
+    this.logHead = plateText(this, logX, logY, '', 18, { fontStyle: '700', align: this.pocket ? 'right' : 'center' }, this.pocket ? 1 : 0.5, 0, this.tone);
+    this.logText = plateText(this, logX, logY + 26, '', this.pocket ? 16 : 20, { align: this.pocket ? 'right' : 'center', wordWrap: { width: this.pocket ? 260 : 700 } }, this.pocket ? 1 : 0.5, 0, this.tone);
     this.counterText = plateText(this, W / 2, 520, '', 20, { align: 'center', wordWrap: { width: W - 200 } }, 0.5, 0, this.tone).setVisible(false);
     this.cueText = text(this, W / 2, 14, '', 18, '#1a120c', {
       fontStyle: '700', align: 'center', backgroundColor: '#ffe7a3', padding: { x: 14, y: 6 },
@@ -177,7 +178,7 @@ export class Social extends Phaser.Scene {
     const topic = this.run.topic;
     const fight = topic ? this.run.pack.fights[topic] : null;
     let intro = fight ? `${fight.title}. ${fight.setup(st.partner.name)} The last of your ${this.def.spec.actions} actions decides how it ends.` : this.def.intro;
-    if (this.pocket) intro = `You are somewhere else: ${this.pocket.arena.place}. Talk it through, or press Walk away, or step on the tile marked leave.`;
+    if (this.pocket) intro = 'Talk it through, or press Walk away, or step on leave.';
     if (!resume && this.def.id === 'dinner' && !st.flags.rivalTold) {
       st.flags.rivalTold = true;
       intro += `\nFamily politics: ${rivalryReason(st)}`;
@@ -210,7 +211,7 @@ export class Social extends Phaser.Scene {
       ? `You can't tell yet\n${feel}`
       : `${name}\n${feel}`;
     if (this.pocket) {
-      text(this, W - 24, 214, plain, 16, DUSK_INK, { align: 'right', fontStyle: '600', wordWrap: { width: 240 }, lineSpacing: 2 }).setOrigin(1, 0).setDepth(900);
+      text(this, 24, 128, plain, 16, DUSK_INK, { align: 'left', fontStyle: '600', wordWrap: { width: 280 }, lineSpacing: 2 }).setDepth(900);
       return;
     }
     plateText(this, W - 188, 8, plain, 17, { align: 'center', fontStyle: '600', wordWrap: { width: 280 }, lineSpacing: 2 }, 1, 0, this.tone);
