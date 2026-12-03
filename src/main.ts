@@ -13,6 +13,7 @@ import { Explore } from './scenes/Explore';
 import { Social } from './scenes/Social';
 import { session } from './game';
 import { TellAll } from './scenes/TellAll';
+import { audio, installAudio, AudioClickPlugin } from './core/audio/phaser';
 
 await loadFonts();
 const game = new Phaser.Game({
@@ -25,7 +26,11 @@ const game = new Phaser.Game({
   render: { antialias: true },
   input: { activePointers: 1 },
   scene: [Title, CharacterSelect, Explore, Social, TellAll],
+  plugins: {
+    scene: [{ key: 'audio-clicks', plugin: AudioClickPlugin, mapping: 'audioClicks' }],
+  },
 });
+installAudio(game);
 
 // F toggles full screen: the game is made for a computer screen.
 window.addEventListener('keydown', (e) => {
@@ -37,4 +42,8 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
 }
 
 (window as unknown as { __game: Phaser.Game }).__game = game;
-if (import.meta.env.DEV) (window as unknown as { __session: typeof session }).__session = session; // for tests
+if (import.meta.env.DEV) {
+  const dev = window as unknown as { __session: typeof session; __audio: typeof audio };
+  dev.__session = session; // for tests
+  dev.__audio = audio;
+}

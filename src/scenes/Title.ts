@@ -5,6 +5,8 @@ import { showGuide, HOW_TO_PLAY } from '../ui/tutorial';
 import { load } from '../core/save';
 import { session } from '../game';
 import { ABOUT_WVS } from '../core/credits';
+import { audio } from '../core/audio/manager';
+import { tagSfx } from '../core/audio/tags';
 import { voice } from '../core/voice/player';
 import { mountVoiceToggle } from '../core/voice/toggle';
 import { debugQuery, debugSceneFor, jumpDebugRun } from '../core/debug';
@@ -21,7 +23,7 @@ export class Title extends Phaser.Scene {
       this.scene.start(debugSceneFor(st));
       return;
     }
-
+    if (audio.isUnlocked()) void audio.playCue({ place: 'title' }, this);
     const g = this.add.graphics();
     // a painted evening: night-blue sky easing into rose, a soft sun, layered green hills
     g.fillGradientStyle(PASTEL.night, PASTEL.night, PASTEL.rose, PASTEL.rose, 1).fillRect(0, 0, W, H);
@@ -45,6 +47,8 @@ export class Title extends Phaser.Scene {
       const ctx = (this.sound as Phaser.Sound.WebAudioSoundManager).context;
       ctx?.resume?.();
       voice.unlock();
+      audio.unlock();
+      void audio.playCue({ place: 'title' }, this);
       prompt.destroy();
       this.showMenu();
     });
@@ -53,14 +57,14 @@ export class Title extends Phaser.Scene {
   private showMenu() {
     const saved = load();
     if (saved) {
-      button(this, W / 2 - 170, H - 90, 300, 72, `Continue (week ${saved.week})`, () => {
+      tagSfx(button(this, W / 2 - 170, H - 90, 300, 72, `Continue (week ${saved.week})`, () => {
         session.debug = false;
         session.state = saved;
         this.scene.start('Explore');
-      });
-      button(this, W / 2 + 170, H - 90, 300, 72, 'New run', () => this.scene.start('CharacterSelect'), COLORS.teal);
+      }), 'ui_confirm');
+      tagSfx(button(this, W / 2 + 170, H - 90, 300, 72, 'New run', () => this.scene.start('CharacterSelect'), COLORS.teal), 'ui_confirm');
     } else {
-      button(this, W / 2, H - 90, 340, 72, 'Start a new life', () => this.scene.start('CharacterSelect'));
+      tagSfx(button(this, W / 2, H - 90, 340, 72, 'Start a new life', () => this.scene.start('CharacterSelect')), 'ui_confirm');
     }
     button(this, W - 130, 40, 220, 50, '📊 About the data', () => this.aboutPanel(), COLORS.plum);
     button(this, 130, 40, 220, 50, '❓ How to play', () => showGuide(this, HOW_TO_PLAY), COLORS.teal);
@@ -77,6 +81,6 @@ export class Title extends Phaser.Scene {
     const body = text(this, 120, 110, ABOUT_WVS.body.join('\n\n'), 19, COLORS.sand, { wordWrap: { width: W - 240 }, lineSpacing: 4 });
     const cite = text(this, 120, H - 170, `Source: ${ABOUT_WVS.citation}`, 14, '#c9b79c', { wordWrap: { width: W - 240 }, fontStyle: 'italic' });
     layer.add([shade, panel, title, body, cite]);
-    layer.add(button(this, W / 2, H - 70, 200, 56, 'Close', () => layer.destroy(), COLORS.plum));
+    layer.add(tagSfx(button(this, W / 2, H - 70, 200, 56, 'Close', () => layer.destroy(), COLORS.plum), 'ui_back'));
   }
 }
