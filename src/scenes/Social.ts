@@ -24,6 +24,8 @@ import { mountSaveButton } from '../ui/saveButton';
 import type { CounterResult } from '../core/sceneRun';
 import { isScreen, placementsIn } from '../data/gallery';
 import { hangRoom, type HungPiece } from '../ui/wallArt';
+import { audio } from '../core/audio/manager';
+import { tagSfx } from '../core/audio/tags';
 
 /** Keyboard shortcuts for the move buttons, in order. */
 
@@ -89,6 +91,8 @@ export class Social extends Phaser.Scene {
     this.run = new SceneRun(st, this.def);
     if (resume && progress) this.run.restore(progress);
     else if (progress) st.sceneProgress = null;
+    void audio.playCue({ place: 'social', country: st.country, archetype: this.def.archetype }, this);
+    if (this.def.archetype === 'big-fight' || this.def.archetype === 'confrontation') void audio.sfx('drama_sting', this);
     this.drawSetting();
     this.hung = [];
     if (this.def.setting === 'dinner' || this.def.setting === 'tea') {
@@ -416,6 +420,9 @@ export class Social extends Phaser.Scene {
     const theme = THEMES.find((t) => t.moves.includes(m));
     if (theme) { const st = session.state!; st.flags[`tone.${theme.id}`] = Number(st.flags[`tone.${theme.id}`] ?? 0) + 1; this.noteStyle(); }
     const r = this.run.play(m, target);
+    void audio.sfx(!r.ok || r.outcome !== 'land' ? 'move_fail' : 'move_success', this);
+    // "Turns out:" is the hidden blunder coming into the open (see sceneRun).
+    if (r.ok && r.text.includes('Turns out:')) void audio.sfx('drama_sting', this);
     this.wheel.close();
     if (!r.ok) {
       this.showLog('What happened', r.text);
@@ -548,12 +555,12 @@ export class Social extends Phaser.Scene {
     ].filter(Boolean).join('\n'));
     this.counterText.setVisible(true).setY(470).setText([this.run.fightOutcome, ...news, ...week].filter(Boolean).join('\n'));
     const back = () => {
-      this.backButton = button(this, W / 2, 640, 340, 58, 'Back to the compound', () => {
+      this.backButton = tagSfx(button(this, W / 2, 640, 340, 58, 'Back to the compound', () => {
         st.pos.tile = [5, 8];
         st.sceneProgress = null;
         saveNow();
         this.scene.start('Explore', { arriving: false });
-      }, COLORS.plum);
+      }, COLORS.plum), 'ui_back');
     };
     const choices = this.run.confessionalChoices();
     if (!choices.length) return back();
@@ -566,6 +573,8 @@ export class Social extends Phaser.Scene {
   private hung: HungPiece[] = [];
   private async confessionalBooth(choices: ReturnType<SceneRun['confessionalChoices']>, back: () => void) {
     const st = session.state!;
+    void audio.sfx('rec_confessional', this);
+    void audio.playCue({ place: 'confessional' }, this);
     const layer = this.add.container(0, 0).setDepth(80);
     const shade = this.add.rectangle(0, 0, W, H, 0x071018, 0.96).setOrigin(0).setInteractive();
     const ink = this.tone === 'dusk' ? DUSK_INK : INK;
@@ -584,6 +593,7 @@ export class Social extends Phaser.Scene {
       paperPanel(card, x - bw / 2, 200, bw, 360, 16, this.tone);
       const b = button(this, x, 250, bw - 28, 64, c.label, () => {
         const line = this.run.confess(c.kind as ConfessionKind);
+        void audio.resumeBed(this);
         saveNow();
         layer.destroy();
         this.counterText.setVisible(true).setY(500).setText(`On camera: "${line}"\nIt airs in a few weeks. ${st.partner.name} will see it.`);

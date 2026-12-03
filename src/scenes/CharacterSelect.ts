@@ -8,6 +8,8 @@ import { SECRETS, drawSecret } from '../core/secrets';
 import { availablePacks, pack } from '../data/packs';
 import type { CountryId } from '../core/country';
 import { cultureNotes } from '../core/wvs';
+import { audio } from '../core/audio/manager';
+import { tagSfx } from '../core/audio/tags';
 
 const CARD_W = 196;
 const CARD_H = 444;
@@ -26,8 +28,9 @@ export class CharacterSelect extends Phaser.Scene {
     this.add.rectangle(0, 0, W, H, COLORS.dark).setOrigin(0);
     plateText(this, W / 2, 32, 'Who falls in love this time?\nThese cards are you. Pick one.', 26, { fontFamily: DISPLAY, align: 'center', lineSpacing: 4 });
     button(this, 110, 34, 160, 56, '↻ Reroll', () => this.roll(), COLORS.teal);
-    this.go = button(this, W - 170, 34, 300, 56, 'Pick yourself first', () => this.start());
+    this.go = tagSfx(button(this, W - 170, 34, 300, 56, 'Pick yourself first', () => this.start()), 'ui_confirm');
     this.go.setEnabled(false);
+    if (audio.isUnlocked()) void audio.playCue({ place: 'title' }, this);
     this.destinations();
     this.roll();
   }
@@ -107,6 +110,7 @@ export class CharacterSelect extends Phaser.Scene {
 
   private pick(id: CountryId) {
     this.country = id;
+    audio.warmCountry(id, this);
     this.chips.forEach((c) => c.redraw());
     const p = pack(id);
     if (this.chosen) this.go.setLabel(`Fly to ${p.city} ✈`);

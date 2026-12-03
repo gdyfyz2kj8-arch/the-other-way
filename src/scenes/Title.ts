@@ -7,6 +7,8 @@ import { session } from '../game';
 import { packOf } from '../data/packs';
 import { CREDITS_CONTINUE, CREDITS_TITLE, OPENING_CREDITS } from '../data/credits';
 import { ABOUT_WVS } from '../core/credits';
+import { audio } from '../core/audio/manager';
+import { tagSfx } from '../core/audio/tags';
 import { voice } from '../core/voice/player';
 import { mountVoiceToggle } from '../core/voice/toggle';
 import { debugQuery, debugSceneFor, jumpDebugRun } from '../core/debug';
@@ -29,7 +31,7 @@ export class Title extends Phaser.Scene {
       this.scene.start(debugSceneFor(st));
       return;
     }
-
+    if (audio.isUnlocked()) void audio.playCue({ place: 'title' }, this);
     const g = this.add.graphics();
     // a painted evening: night-blue sky easing into rose, a soft sun, layered green hills
     g.fillGradientStyle(PASTEL.night, PASTEL.night, PASTEL.rose, PASTEL.rose, 1).fillRect(0, 0, W, H);
@@ -57,6 +59,8 @@ export class Title extends Phaser.Scene {
       const ctx = (this.sound as Phaser.Sound.WebAudioSoundManager).context;
       ctx?.resume?.();
       voice.unlock();
+      audio.unlock();
+      void audio.playCue({ place: 'title' }, this);
     };
     this.input.keyboard?.on('keydown', unlock);
     this.input.on('pointerdown', (_p: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]) => {
@@ -71,13 +75,14 @@ export class Title extends Phaser.Scene {
     this.loadDetail = saved
       ? saveBlurb({ week: saved.week, partner: saved.partner, countryName: packOf(saved).name })
       : 'No saved game yet';
-    button(this, 430, 600, 340, 76, 'New game', () => { unlock(); this.newGame(!!saved); }, COLORS.teal);
-    const loadBtn = button(this, 850, 600, 340, 76, 'Load game', () => {
+    tagSfx(button(this, 430, 600, 340, 76, 'New game', () => { unlock(); this.newGame(!!saved); }, COLORS.teal), 'ui_confirm');
+    const loadBtn = tagSfx(button(this, 850, 600, 340, 76, 'Load game', () => {
       unlock();
       if (!saved) return;
+      session.debug = false;
       session.state = saved;
       this.scene.start('Explore');
-    });
+    }), 'ui_confirm');
     loadBtn.setEnabled(!!saved);
     plateText(this, 850, 656, this.loadDetail, 18, { align: 'center', wordWrap: { width: 400 }, fontStyle: '600' }, 0.5, 0);
     plateText(this, W / 2, 220, 'A love story. Allegedly.', 28);
@@ -144,6 +149,6 @@ export class Title extends Phaser.Scene {
     const body = text(this, 120, 92, ABOUT_WVS.body.join('\n\n'), 17, INK, { wordWrap: { width: W - 240 }, lineSpacing: 3 });
     const cite = text(this, 120, H - 168, ABOUT_WVS.citation, 13, INK, { wordWrap: { width: W - 240 } });
     layer.add([shade, panel, title, body, cite]);
-    layer.add(button(this, W / 2, H - 70, 200, 56, 'Close', () => layer.destroy(), COLORS.plum));
+    layer.add(tagSfx(button(this, W / 2, H - 70, 200, 56, 'Close', () => layer.destroy(), COLORS.plum), 'ui_back'));
   }
 }

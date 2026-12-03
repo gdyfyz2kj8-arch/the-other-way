@@ -15,6 +15,9 @@ import { mountVoiceToggle } from '../core/voice/toggle';
 import { mountDebugPanel } from '../ui/debugPanel';
 import { isScreen, placementsIn } from '../data/gallery';
 import { hangRoom, hitBanana } from '../ui/wallArt';
+import { audio } from '../core/audio/manager';
+import { endingKey } from '../core/audio/catalog';
+import { tagSfx } from '../core/audio/tags';
 
 /** An original face for the host. Not a real person; the same one every show. */
 const HOST = { faceSeed: 1701, gender: 'f' as const, region: 'any' as const };
@@ -33,10 +36,15 @@ export class TellAll extends Phaser.Scene {
   async create() {
     const st = session.state;
     if (!st) return this.scene.start('Title');
-    if (!st.flags.ending) curtainCall(st);
+    const secretWasOut = st.secret.revealed;
+    if (!st.flags.ending) curtainCall(st); // an unconfessed secret comes out on the couch
     const ending = computeEnding(st);
     st.flags.ending = ending;
     saveNow();
+    if (!secretWasOut && st.secret.revealed) void audio.sfx('drama_sting', this);
+    void audio.playCue({ place: 'tellall' }, this);
+    const sting = endingKey(ending);
+    if (sting) void audio.playStinger(sting, this);
 
     const g = this.add.graphics();
     g.fillGradientStyle(0x1f2c56, 0x1f2c56, 0x2b2d42, 0x2b2d42, 1).fillRect(0, 0, W, H);
@@ -113,10 +121,10 @@ export class TellAll extends Phaser.Scene {
     if (this.i === this.lines.length - 1) {
       this.dismissHost();
       plateText(this, W / 2, H - 120, ABOUT_WVS.short, 15, { align: 'center', wordWrap: { width: W - 240 } }, 0.5, 1);
-      button(this, W / 2, H - 60, 320, 64, 'Walk on', () => {
+      tagSfx(button(this, W / 2, H - 60, 320, 64, 'Walk on', () => {
         voice.stop();
         this.scene.start('Finale', { play: true });
-      });
+      }), 'ui_confirm');
     } else {
       plateText(this, W - 30, H - 30, 'click or space', 18, {}, 1, 1).setData('hint', true);
     }

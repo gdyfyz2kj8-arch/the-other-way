@@ -18,6 +18,8 @@ import { mountVoiceToggle } from '../core/voice/toggle';
 import { mountDebugPanel } from '../ui/debugPanel';
 import { exploreLine, hiddenFor, separateLabels, takeGloss } from '../ui/layout';
 import { mountSaveButton } from '../ui/saveButton';
+import { audio } from '../core/audio/manager';
+import { tagSfx } from '../core/audio/tags';
 
 const BASE_TOP: Record<number, number> = { 0: 0xc9a27a, 2: COLORS.rust, 3: 0x7fa65a, 4: 0x6f9a4a, 5: 0xb5835a };
 // walls are hedges and garden walls in soft painted greens
@@ -52,6 +54,8 @@ export class Explore extends Phaser.Scene {
     if (!st) return this.scene.start('Title');
     if (st.week > 52 || st.meters.spirit <= 0 || st.flags.exposed) return this.scene.start('TellAll');
     this.pack = packOf(st);
+    audio.warmCountry(st.country, this);
+    void audio.playCue({ place: 'explore', country: st.country }, this);
     this.tile = st.pos.tile;
     this.cameras.main.setBackgroundColor('#1f2c56');
     this.add.graphics().setScrollFactor(0).setDepth(-10).fillGradientStyle(PASTEL.night, PASTEL.night, PASTEL.evening, PASTEL.evening, 1).fillRect(0, 0, W, H); // the evening sky behind the map
@@ -250,6 +254,7 @@ export class Explore extends Phaser.Scene {
     saveNow();
     const spot: Hotspot | undefined = this.pack.map.hotspots.find((h) => h.tile[0] === this.tile[0] && h.tile[1] === this.tile[1]);
     if (!spot) return;
+    void audio.sfx('hotspot_arrive', this);
     let sceneId: string = spot.scene;
     if (spot.scene === 'holiday') {
       const hol = holidayThisWeek(this.pack, st.week, st.flags);
@@ -298,7 +303,7 @@ export class Explore extends Phaser.Scene {
     if (session.saveWarning) {
       add(plateText(this, W - 20, 20, 'Saves are off on this device.', 16, {}, 1, 0));
     }
-    add(button(this, W - 110, H - 46, 190, 60, 'Title', () => this.scene.start('Title'), COLORS.teal));
+    add(tagSfx(button(this, W - 110, H - 46, 190, 60, 'Title', () => this.scene.start('Title'), COLORS.teal), 'ui_back'));
     const help = button(this, W - 56, 36, 72, 52, '?', () => showGuide(this, [...MAP_TIPS, ...HOW_TO_PLAY.slice(1)]), 0xe8b14a);
     help.setInk('#1a120c');
     help.list[1] && (help.list[1] as Phaser.GameObjects.Text).setFontSize(32);
@@ -310,11 +315,13 @@ export class Explore extends Phaser.Scene {
     add(button(this, 120, H - 186, 210, 60, '📊 By the numbers', () => this.numbersPanel(), 0x4a6b3a));
     mountDebugPanel(this);
     add(button(this, W - 110, H - 186, 190, 60, 'Step inside', () => this.scene.start('Home'), COLORS.clay));
-    add(button(this, W - 110, H - 116, 190, 60, 'Quiet week ▸', () => {
+    add(tagSfx(button(this, W - 110, H - 116, 190, 60, 'Quiet week ▸', () => {
+      const revealed = st.secret.revealed;
       const lines = endWeek(st);
+      if (!revealed && st.secret.revealed) void audio.sfx('drama_sting', this);
       saveNow();
       this.scene.restart({ note: lines.join(' ') || 'A quiet week. You read, you nap, you learn three new words.' });
-    }, COLORS.plum));
+    }, COLORS.plum), 'week_advance'));
   }
 
   /** Married life: the partner asks for something. */
@@ -427,6 +434,7 @@ export class Explore extends Phaser.Scene {
       }, COLORS.teal));
       layer.add(button(this, W / 2, 450, 240, 64, `Tell ${st.partner.name}`, () => {
         const lines = reveal(st, 'confess', Math.random());
+        void audio.sfx('drama_sting', this);
         saveNow();
         close();
         this.say(lines.join(' '));
