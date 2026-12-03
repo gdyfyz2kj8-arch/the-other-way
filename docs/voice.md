@@ -15,13 +15,15 @@ A spoken line keeps one id for as long as it stays in the same place:
 | Piece | Meaning |
 |---|---|
 | country | Pack id: `japan`, `ethiopia`, … |
-| slot | Scene id (`wedding`, `fight`, `tsukimi`), or `family`, `mistranslation`, `softening`, `sting`, `sabotage`, `tellall` |
+| slot | Scene id (`wedding`, `fight`, `tsukimi`), or `family`, `mistranslation`, `softening`, `sting`, `sabotage`, `tellall`, `interrupt` |
 | speaker | `partner`, `mother`, `brother`, `elder`, `vendor`, `stranger`, `advocate`, or a Tell-All role: `host`, `you`, `family`, `audience`, `verdict` |
 | key | The line's existing challenge id (`video-call`, `serving`) when it has one. Otherwise a source-order index: `a01`, `a02` for ambient beats (counted per speaker inside that scene), `01`, `02` for mistranslations, softenings and stings. The family translation the partner speaks is `translate`. |
 
 Editing the words does not change the id. Inserting or reordering an ambient beat, a sting, a mistranslation or a softening *above* a recorded line does, because those keys are positions. Append new lines. Challenge ids do not move when the wording changes or when other challenges are reordered.
 
 Shared sting lines are numbered first, then that country's own, so a new local sting does not renumber the shared ones.
+
+A partner cut-in uses slot `interrupt` and a named key (`rescue`, `save-face`, `pile-on`, `spotlight`, `cover-visa`, `cover-money`, `cover-secret`). The spoken line is what they say. The joke after it is narration and is not recorded. Renaming a key changes the id; editing the words does not.
 
 Tell-All lines use the same shape (`japan.tellall.partner.reveal-sincere`). A line that quotes the run log is `dynamic: true`. A line that cannot be said once the rolled name is removed is `needsName: true`. Those two are listed so they are not recorded by accident. They are not played.
 

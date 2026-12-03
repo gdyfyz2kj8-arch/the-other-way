@@ -2,6 +2,7 @@ import type { CountryPack } from '../pack';
 import type { Word } from '../../core/language';
 import type { Value } from '../../core/characters';
 import { spec, fightScene, confrontationScene, mapFrom, holiday } from '../shared';
+import { cutsFor } from '../cuts';
 
 /*
  * Vietnam, from WVS Wave 7 (2020, n = 1,200):
@@ -160,6 +161,7 @@ export const VIETNAM: CountryPack = {
     moneyQ: { id: 'money-question', text: '“So,” says the brother, “in America, how much is a house? And how much is your salary?”', expects: ['share-true', 'ask-theirs'], bonus: { suspicion: -2, standing: { brother: 4 } }, penalty: { suspicion: 4 }, goodText: 'You answer honestly and ask about his plans. It becomes a real conversation.', badText: 'You dodge. He smiles like he learned something anyway.' },
     translate: 'says something long and warm in Vietnamese. Your partner translates: “She says welcome.” It was not only welcome.',
   },
+  cuts: cutsFor('vietnam'),
   scenes: core,
   holidays: [
     { id: 'mid-autumn', name: 'Tết Trung Thu', week: 5, when: 'September 25, 2026', blurb: 'The Mid-Autumn Festival: lanterns, lion dances in the street, mooncakes, and a full moon for the children.', scene: holiday('mid-autumn', 'Tết Trung Thu', 7, 'street', ['partner', 'mother', 'brother'],

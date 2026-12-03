@@ -2,6 +2,7 @@ import type { CountryPack } from '../pack';
 import type { Word } from '../../core/language';
 import type { Value } from '../../core/characters';
 import { spec, fightScene, confrontationScene, mapFrom, holiday } from '../shared';
+import { cutsFor } from '../cuts';
 
 /*
  * Egypt, from WVS Wave 7 (2018, n = 1,200):
@@ -160,6 +161,7 @@ export const EGYPT: CountryPack = {
     moneyQ: { id: 'money-question', text: '“So,” says the brother, “in America, how much is your salary? In dollars. Roughly.”', expects: ['share-true', 'ask-theirs'], bonus: { suspicion: -2, standing: { brother: 4 } }, penalty: { suspicion: 4 }, goodText: 'You answer honestly and turn it back: what does he dream of? The tension eases.', badText: 'You dodge it. He smiles like he learned something anyway.' },
     translate: 'says something long and warm in Arabic. Your partner translates: “She says welcome.” It was much longer than “welcome.”',
   },
+  cuts: cutsFor('egypt'),
   scenes: core,
   holidays: [
     { id: 'mawlid', name: 'Mawlid al-Nabi', week: 1, when: 'August 25–26, 2026', blurb: 'The Prophet’s birthday: sweets everywhere, and sugar dolls and horses (aroset el-mawlid) given to children.', scene: holiday('mawlid', 'Mawlid al-Nabi', 7, 'street', ['partner', 'mother', 'brother'],

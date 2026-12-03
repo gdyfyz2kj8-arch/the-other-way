@@ -2,8 +2,8 @@
   "country": "japan",
   "mappedLines": 68,
   "mappedFiles": 128,
-  "unrecordedCount": 141,
-  "unrecordedCharacters": 6852,
+  "unrecordedCount": 148,
+  "unrecordedCharacters": 7051,
   "unmatchedClipCount": 32,
   "unrecorded": [
     {
@@ -1168,6 +1168,69 @@
         "fixed"
       ],
       "tts_text": "A window seat, a long flight, and a lot to think about."
+    },
+    {
+      "id": "japan.interrupt.partner.rescue",
+      "speaker": "partner",
+      "variants": [
+        "m",
+        "f"
+      ],
+      "tts_text": "They were joking."
+    },
+    {
+      "id": "japan.interrupt.partner.save-face",
+      "speaker": "partner",
+      "variants": [
+        "m",
+        "f"
+      ],
+      "tts_text": "They’re still learning the bow."
+    },
+    {
+      "id": "japan.interrupt.partner.pile-on",
+      "speaker": "partner",
+      "variants": [
+        "m",
+        "f"
+      ],
+      "tts_text": "They told the train story again."
+    },
+    {
+      "id": "japan.interrupt.partner.spotlight",
+      "speaker": "partner",
+      "variants": [
+        "m",
+        "f"
+      ],
+      "tts_text": "Their Japanese is my doing."
+    },
+    {
+      "id": "japan.interrupt.partner.cover-visa",
+      "speaker": "partner",
+      "variants": [
+        "m",
+        "f"
+      ],
+      "tts_text": "The papers are all in hand."
+    },
+    {
+      "id": "japan.interrupt.partner.cover-money",
+      "speaker": "partner",
+      "variants": [
+        "m",
+        "f"
+      ],
+      "tts_text": "They’re very interested in the company."
+    },
+    {
+      "id": "japan.interrupt.partner.cover-secret",
+      "speaker": "partner",
+      "variants": [
+        "m",
+        "f"
+      ],
+      "tts_text": "Osaka was a long time ago."
     }
   ],
   "unmatchedClips": [

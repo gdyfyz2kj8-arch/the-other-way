@@ -2,6 +2,7 @@ import type { CountryPack } from '../pack';
 import type { Word } from '../../core/language';
 import type { Value } from '../../core/characters';
 import { spec, fightScene, confrontationScene, mapFrom, holiday } from '../shared';
+import { cutsFor } from '../cuts';
 
 /*
  * Mexico, from WVS Wave 7 (2018, n = 1,741):
@@ -161,6 +162,7 @@ export const MEXICO: CountryPack = {
     moneyQ: { id: 'money-question', text: '“So,” says the brother, “in Gringolandia, how much do you make? Roughly. In dollars.”', expects: ['share-true', 'ask-theirs'], bonus: { suspicion: -2, standing: { brother: 4 } }, penalty: { suspicion: 4 }, goodText: 'You answer honestly and turn it back: what does he dream of? The tension eases.', badText: 'You dodge it. He smiles like he learned something anyway.' },
     translate: 'says something long and warm in Spanish. Your partner translates: “She says welcome.” It was much longer than “welcome.”',
   },
+  cuts: cutsFor('mexico'),
   scenes: core,
   holidays: [
     { id: 'grito', name: 'El Grito', week: 4, when: 'September 15–16', blurb: 'Independence night: at 11 p.m. the whole country shouts “¡Viva México!” and the party goes until morning.', scene: holiday('grito', 'El Grito, Independence night', 7, 'street', ['partner', 'brother', 'stranger'],

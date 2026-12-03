@@ -3,6 +3,7 @@ import type { Challenge } from '../core/counter';
 import type { Value } from '../core/characters';
 import type { Word } from '../core/language';
 import type { CountryId } from '../core/country';
+import type { CutLine } from '../core/interrupt';
 
 /**
  * Everything that makes a country itself. The engine is shared; a pack fills
@@ -52,6 +53,11 @@ export interface CountryPack {
   arrival: (partner: string) => string;
   /** Family-dinner challenges: being fed by hand, the elder's story, the money question. */
   family: { feed: Challenge; story: Challenge; moneyQ: Challenge; translate: string };
+  /**
+   * Lines the partner says when they cut into a conversation. The question and
+   * the three replies are shared; these are only their words. See interrupt.ts.
+   */
+  cuts: CutLine[];
   scenes: Record<CoreSceneId, SceneDef>;
   holidays: Holiday[];
   /** Etiquettes that warn you off this country's taboo topics. */

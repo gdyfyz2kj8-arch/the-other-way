@@ -42,7 +42,9 @@ function choose(p: Policy, run: SceneRun, r: Rng): Pick {
   // Thoughtful: answer the moment you were handed, spread attention, stay curious.
   if (run.challenge) {
     const move = run.challenge.expects.find((m) => moves.includes(m)) ?? 'ask-theirs';
-    return { move, target: family.length && move !== 'flirt' && move !== 'share-true' ? r.pick(family) : partner };
+    // A partner who cut in is the person you answer. Other challenges go to the family.
+    const toPartner = run.challenge.id.startsWith('cut:') && ids.includes('partner');
+    return { move, target: toPartner ? partner : family.length && move !== 'flirt' && move !== 'share-true' ? r.pick(family) : partner };
   }
   const options: Pick[] = [];
   for (const id of ids) {
