@@ -85,7 +85,7 @@ const core: CountryPack['scenes'] = {
   shimagle: {
     id: 'shimagle', archetype: 'elders-negotiation', spec: spec('shimagle', 'The yuinō', 8, 'tense', false), setting: 'tea',
     endLine: 'The gifts are accepted, the papers are folded, and everyone bows at once. Then the brother asks if anyone wants a beer.',
-    cast: ['advocate', 'elder', 'mother', 'brother'],
+    cast: ['partner', 'advocate', 'elder', 'mother', 'brother'],
     intro: 'The yuinō: the formal betrothal. Your side presents gifts wrapped in red and white, each one a wish for the marriage. A go-between, the nakōdo, speaks for you. Say little. Bow a lot.',
     forbidden: { moves: ['joke', 'flirt', 'show-off', 'share-yours', 'hold-hands', 'inside-joke'], except: ['advocate'], text: 'You speak out of turn. The nakōdo smiles very hard. The grandfather looks at the tatami.' },
     pool: {

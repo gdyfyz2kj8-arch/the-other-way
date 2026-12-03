@@ -176,8 +176,10 @@ export class SceneRun {
         const ch = resolveChallenge(this.challenge, m);
         this.applyDeltas(ch.deltas, scale);
         if (ch.honored) this.honored += 1;
-        const who = asker ?? 'them';
-        lines.push((ch.honored ? `You gave ${who} what the moment needed. ` : `${who} hoped for something else. `) + ch.text);
+        const lead = ch.honored
+          ? (asker ? `You gave ${asker} what the moment needed. ` : 'You gave them what the moment needed. ')
+          : (asker ? `${asker} hoped for something else. ` : 'That was not what they were hoping for. ');
+        lines.push(lead + ch.text);
         st.log.push({ week: st.week, kind: 'challenge', text: `${this.challenge.id}: ${ch.honored ? 'honored' : 'fumbled'}`, weight: ch.honored ? 4 : 6 });
       }
       this.challenge = null;
