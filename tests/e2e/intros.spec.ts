@@ -75,7 +75,8 @@ test('scene intros stay inside the log', async ({ browser }) => {
       t.destroy();
       return { lines: lines.length, height };
     };
-    const { availablePacks } = await import('/src/data/packs.ts');
+    const packsUrl = '/src/data/packs.ts';
+    const { availablePacks } = await import(/* @vite-ignore */ packsUrl);
     const countries: Record<string, {
       intros: Record<string, { lines: number; bottom: number; top: number }>;
       dinnerWithPolitics: { lines: number; bottom: number; top: number };
