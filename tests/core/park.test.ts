@@ -144,7 +144,7 @@ describe('ending copy and maze', () => {
     expect(open.has('7,6')).toBe(false);
     expect(open.has('6,6')).toBe(false);
     expect(open.has('8,6')).toBe(false);
-    expect(walls.some((t) => t.tx === 7)).toBe(false);
+    expect(walls.some((t) => t.tx === 7 || t.tx === 8)).toBe(false);
     expect(walls.length).toBeGreaterThan(60);
   });
 });

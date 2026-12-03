@@ -103,31 +103,34 @@ export const LEFT_OPEN: Tile[] = pair([
   2, 5, 1, 5, 1, 6,
 ]);
 
-/** Right 3×3-cell maze, local tiles x 0–6, placed at world x + 8. Exit on local x = 6. */
+/** World shift for the right maze. Two columns (7 and 8) stay water, so the mazes stay two. */
+export const RIGHT_SHIFT = 9;
+
+/** Right 3×3-cell maze, local tiles x 0–6. Exit on local x = 6. */
 export const RIGHT_OPEN: Tile[] = pair([
   0, 6, 1, 6, 2, 6, 2, 5, 2, 4, 3, 4, 4, 4, 4, 3, 4, 2, 5, 2, 6, 2,
   1, 4, 1, 3, 1, 2,
   5, 4, 5, 5, 5, 6,
 ]);
 
-export const SPINE_ENTRY: Tile = { tx: 7, ty: 6 };
+export const SPINE_ENTRY: Tile = { tx: 7.5, ty: 6 };
 
 /** Walk from the shared gate to each map-edge exit. */
 export const PATH_YOU: Tile[] = pair([6, 6, 5, 6, 4, 6, 4, 5, 4, 4, 3, 4, 2, 4, 2, 3, 1, 3, 0, 3]);
 export const PATH_THEM: Tile[] = pair([0, 6, 1, 6, 2, 6, 2, 5, 2, 4, 3, 4, 4, 4, 4, 3, 4, 2, 5, 2, 6, 2]);
 
 export function rightWorld(t: Tile): Tile {
-  return { tx: t.tx + 8, ty: t.ty };
+  return { tx: t.tx + RIGHT_SHIFT, ty: t.ty };
 }
 
-/** Hedge tiles for both 7×7 halves. Column x = 7 is a water gap, so the mazes stay two. */
+/** Hedge tiles for both halves. Columns 7 and 8 are open water, so the mazes stay two. */
 export function mazeWalls(): Tile[] {
   const open = new Set<string>();
   for (const t of LEFT_OPEN) open.add(`${t.tx},${t.ty}`);
-  for (const t of RIGHT_OPEN) open.add(`${t.tx + 8},${t.ty}`);
+  for (const t of RIGHT_OPEN) open.add(`${t.tx + RIGHT_SHIFT},${t.ty}`);
   const walls: Tile[] = [];
-  for (let x = 0; x <= 14; x++) {
-    if (x === 7) continue;
+  for (let x = 0; x <= 6 + RIGHT_SHIFT; x++) {
+    if (x === 7 || x === 8) continue;
     for (let y = 0; y <= 6; y++) {
       if (!open.has(`${x},${y}`)) walls.push({ tx: x, ty: y });
     }
@@ -136,7 +139,7 @@ export function mazeWalls(): Tile[] {
 }
 
 export function mazeWater(): Tile[] {
-  const spine = [0, 1, 2, 3, 4, 5, 6].map((ty) => ({ tx: 7, ty }));
+  const spine = [0, 1, 2, 3, 4, 5, 6].flatMap((ty) => [{ tx: 7, ty }, { tx: 8, ty }]);
   return [...LEFT_OPEN, ...RIGHT_OPEN.map(rightWorld), ...spine];
 }
 

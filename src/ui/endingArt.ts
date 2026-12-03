@@ -24,7 +24,7 @@ export const ENDING_KEYS = {
   fog: (id: 'a' | 'b' | 'c') => `end-fog-${id}`,
   vignette: 'end-vignette',
   lightPool: 'end-light-pool',
-  /** Gallery crop is not on main. This key is the code-drawn stand-in. */
+  /** Same key as the gallery crop. The stand-in is only used if that file fails to load. */
   banana: 'g05-banana-pile',
   clasp: (seed: number) => `end-clasp-${seed}`,
   pair: (id: string) => `end-pair-${id.replace(/[^a-z0-9:-]/gi, '')}`,
@@ -176,8 +176,8 @@ function bakeMushroom(scene: Phaser.Scene, kind: MushroomKind, seed: number) {
   const large = kind === 'wing-L';
   const mid = kind === 'halo-M' || kind === 'wing-M';
   const bell = kind === 'bell';
-  const w = large ? 160 : mid ? 66 : bell ? 40 : 36;
-  const h = large ? 140 : mid ? 74 : bell ? 70 : 40;
+  const w = large ? 160 : kind === 'wing-M' ? 108 : mid ? 66 : bell ? 40 : 36;
+  const h = large ? 140 : kind === 'wing-M' ? 96 : mid ? 74 : bell ? 70 : 40;
   const g = gfx(scene);
   const r = makeRng(seed * 17 + kind.length * 3);
   const cx = w / 2;
@@ -189,21 +189,28 @@ function bakeMushroom(scene: Phaser.Scene, kind: MushroomKind, seed: number) {
   const capY = base - stemH;
   if (kind === 'wing-M' || kind === 'wing-L') {
     const k = large ? 1.9 : 1;
-    const angles = [-20, -38, -56, -74, -92];
+    const angles = [20, 38, 56, 74, 92];
     const lengths = [34, 30, 26, 22, 18];
+    const ink = large ? 2.5 : 1.5;
     for (const side of [-1, 1] as const) {
-      angles.forEach((deg, i) => {
-        const ang = (side * deg * Math.PI) / 180;
+      for (let i = angles.length - 1; i >= 0; i--) {
+        const ang = (angles[i] * Math.PI) / 180;
         const len = lengths[i] * k;
-        const root = { x: cx + side * stemW * 0.15, y: base - stemH * 0.6 };
-        const tip = { x: root.x + Math.cos(ang) * len, y: root.y + Math.sin(ang) * len * 0.42 };
+        const root = { x: cx + side * 8, y: base - stemH * 0.55 };
+        const tip = { x: root.x + side * Math.cos(ang) * len, y: root.y - Math.sin(ang) * len * 0.78 };
         const mid = { x: (root.x + tip.x) / 2, y: (root.y + tip.y) / 2 };
+        const px = -side * Math.sin(ang);
+        const py = -Math.cos(ang);
+        const bulge = 6.5 * k;
         const petal = [
-          ...quad(root, { x: mid.x, y: mid.y - 8 * k }, tip, 5),
-          ...quad(tip, { x: mid.x, y: mid.y + 5 * k }, root, 5),
+          ...quad(root, { x: mid.x + px * bulge, y: mid.y + py * bulge }, tip, 4),
+          ...quad(tip, { x: mid.x - px * bulge * 0.65, y: mid.y - py * bulge * 0.65 }, root, 4),
         ];
-        inked(g, petal, i % 2 ? PAL.wingShadow : PAL.wing, null, null, large ? 2.5 : 1.5);
-      });
+        g.fillStyle(C(i % 2 ? PAL.wingShadow : PAL.wing), 1);
+        g.fillPoints(petal, true);
+        g.lineStyle(ink, C(INK), 1);
+        g.strokePoints(petal, true);
+      }
     }
   }
   const stem = wobble([
@@ -294,7 +301,7 @@ function bakeFog(scene: Phaser.Scene, id: 'a' | 'b' | 'c') {
   const g = gfx(scene);
   const r = makeRng(id.charCodeAt(0) * 13);
   const cols = [PAL.fogTeal, PAL.fogViolet, PAL.fogMid];
-  for (let i = 0; i < 14; i++) softBlob(g, 20 + r.next() * 216, 16 + r.next() * 96, 20 + r.next() * 40, cols[i % 3], 0.1 + r.next() * 0.12, 6);
+  for (let i = 0; i < 7; i++) softBlob(g, 28 + r.next() * 200, 24 + r.next() * 80, 36 + r.next() * 48, cols[i % 3], 0.85, 7);
   g.generateTexture(key, 256, 128);
   g.destroy();
 }
@@ -346,12 +353,23 @@ export function bakeEndingArt(scene: Phaser.Scene) {
   }
   if (!scene.textures.exists(ENDING_KEYS.vignette)) {
     const g = gfx(scene);
-    for (let i = 0; i < 28; i++) {
-      const a = (i / 28) * 0.55;
-      g.lineStyle(18, C('#10202A'), a);
-      g.strokeRect(i * 8, i * 5, 1280 - i * 16, 720 - i * 10);
-    }
-    g.generateTexture(ENDING_KEYS.vignette, 1280, 720);
+    const w = 1280;
+    const h = 720;
+    const edge = (cx: number, cy: number, rx: number, ry: number) => {
+      for (let i = 6; i >= 1; i--) {
+        g.fillStyle(C('#10202A'), 0.09);
+        g.fillEllipse(cx, cy, rx * (i / 3), ry * (i / 3));
+      }
+    };
+    edge(w / 2, -30, w * 1.3, 340);
+    edge(w / 2, h + 30, w * 1.3, 340);
+    edge(-30, h / 2, 380, h * 1.35);
+    edge(w + 30, h / 2, 380, h * 1.35);
+    edge(-10, -10, 460, 360);
+    edge(w + 10, -10, 460, 360);
+    edge(-10, h + 10, 460, 360);
+    edge(w + 10, h + 10, 460, 360);
+    g.generateTexture(ENDING_KEYS.vignette, w, h);
     g.destroy();
   }
 }

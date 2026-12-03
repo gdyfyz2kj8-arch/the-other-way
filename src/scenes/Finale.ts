@@ -10,7 +10,7 @@ import { coupleKey, endingOf, finaleRoute, loadPark, parkCast, placeName, rememb
 import type { Character } from '../core/characters';
 import {
   BANANA_AT, ENDING_TIMING, GAME_OVER_LINE, MUSHROOMS, PATH_THEM, PATH_YOU, SIGN_DEMENTIA, SIGN_MANIA,
-  SLOTS, SPINE_ENTRY, TEASER_MUSHROOMS, forkGround, iso, mazeWalls, mazeWater, parkGround, teaserWalls,
+  SLOTS, SPINE_ENTRY, TEASER_MUSHROOMS, forkGround, iso, mazeWalls, mazeWater, parkGround, rightWorld, teaserWalls,
   type MushroomKind, type Tile,
 } from '../art/finaleMap';
 import {
@@ -206,15 +206,20 @@ export class Finale extends Phaser.Scene {
       paintDiamond(ground, p.x, p.y, deep ? GROUND.waterDeep : GROUND.water, t.tx * 7 + t.ty * 13, 0.6, GROUND.ripple);
     }
     for (const w of mazeWalls()) this.wall(w);
+    this.canal();
     const youAt = this.mazeSpot('you', mode);
     const themAt = this.mazeSpot('them', mode);
     this.you = await this.token(a, youAt.x, youAt.y, 0.7);
     this.them = await this.token(b, themAt.x, themAt.y, 0.7);
     this.waterline(this.you);
     this.waterline(this.them);
-    if (mode === 'fade' || mode === 'over') {
-      this.you.setAlpha(0.2);
-      this.them.setAlpha(0.2);
+    if (mode === 'fade') {
+      this.you.setAlpha(0.45);
+      this.them.setAlpha(0.45);
+    }
+    if (mode === 'over') {
+      this.you.setAlpha(0);
+      this.them.setAlpha(0);
     }
     if (mode === 'frame1') this.hands(a, b);
     this.fog();
@@ -231,11 +236,24 @@ export class Finale extends Phaser.Scene {
     this.motes(256, 320, 980, 420, 14, 0x9fd6cf, { min: -6, max: 0 }, 500);
   }
 
+  private mazePaths() {
+    return {
+      yours: PATH_YOU.map((t) => iso(t.tx, t.ty)),
+      theirs: PATH_THEM.map((t) => iso(rightWorld(t).tx, t.ty)),
+    };
+  }
+
+  /** World x of a screen edge after the maze camera has been placed. `past` pushes beyond it. */
+  private screenEdge(side: 'left' | 'right', past: number) {
+    const cam = this.cameras.main;
+    const half = (W / 2) / (cam.zoom || 1);
+    const edge = side === 'left' ? cam.midPoint.x - half : cam.midPoint.x + half;
+    return side === 'left' ? edge - past : edge + past;
+  }
+
   private mazeSpot(who: 'you' | 'them', mode: MazeBeat) {
-    const yours = PATH_YOU.map((t) => iso(t.tx, t.ty));
-    const theirs = PATH_THEM.map((t) => iso(t.tx + 8, t.ty));
+    const { yours, theirs } = this.mazePaths();
     const path = who === 'you' ? yours : theirs;
-    const edge = who === 'you' ? -90 : 90;
     if (mode === 'frame1') {
       const entry = iso(SPINE_ENTRY.tx, SPINE_ENTRY.ty);
       return { x: entry.x + (who === 'you' ? -14 : 14), y: entry.y + 6 };
@@ -243,12 +261,13 @@ export class Finale extends Phaser.Scene {
     if (mode === 'apart') return path[0];
     if (mode === 'wade') return path[Math.floor(path.length / 2)];
     const last = path[path.length - 1];
-    return { x: last.x + edge, y: last.y };
+    const past = mode === 'over' ? 70 : -16;
+    return { x: this.screenEdge(who === 'you' ? 'left' : 'right', past), y: last.y };
   }
 
   private async wade(split: boolean) {
-    const yours = PATH_YOU.map((t) => iso(t.tx, t.ty));
-    const theirs = (split ? PATH_THEM.map((t) => iso(t.tx + 8, t.ty)) : PATH_YOU.map((t) => iso(t.tx, t.ty)));
+    const { yours } = this.mazePaths();
+    const theirs = split ? this.mazePaths().theirs : yours;
     this.clasp?.setAlpha(0);
     if (split && this.you && this.them) {
       await Promise.all([
@@ -270,14 +289,15 @@ export class Finale extends Phaser.Scene {
       ]);
     }
     if (this.skipped || !this.you || !this.them) return;
-    const off = split ? 100 : 0;
     this.showVeil(0.85);
+    const yLeft = yours[yours.length - 1].y;
+    const yRight = theirs[theirs.length - 1].y;
+    this.tweens.add({ targets: [this.you, this.them], alpha: 0, duration: ENDING_TIMING.fadeOff, ease: 'Sine.In' });
     await Promise.all([
-      this.move(this.you, this.you.x - 80 - off, this.you.y, ENDING_TIMING.fadeOff),
-      this.move(this.them, this.them.x + (split ? 80 + off : 30), this.them.y, ENDING_TIMING.fadeOff),
+      this.move(this.you, this.screenEdge('left', 80), yLeft, ENDING_TIMING.fadeOff),
+      this.move(this.them, split ? this.screenEdge('right', 80) : this.them.x + 36, yRight, ENDING_TIMING.fadeOff),
     ]);
-    this.tweens.add({ targets: [this.you, this.them], alpha: 0, duration: 600 });
-    await this.hold(700);
+    await this.hold(400);
   }
 
   private card(immediate = false) {
@@ -358,7 +378,7 @@ export class Finale extends Phaser.Scene {
   private async token(who: Who, x: number, y: number, scale: number) {
     const faceKey = await loadFace(this, who);
     const bodyKey = await loadBody(this, who);
-    const root = this.track(this.add.container(x, y)).setDepth(y);
+    const root = this.track(this.add.container(x, y)).setDepth(2000 + y);
     const head = -78 * scale;
     const shadow = this.add.ellipse(0, 2, 36 * scale, 12 * scale, 0x000000, 0.25);
     const body = this.add.image(0, -66 * scale, bodyKey).setOrigin(0.5, 0).setDisplaySize(56 * scale, 76 * scale);
@@ -429,7 +449,22 @@ export class Finale extends Phaser.Scene {
   }
 
   private fog() {
-    for (let i = 0; i < 8; i++) this.fogBlob(iso(1.2 + (i % 4) * 3.4, 0.4 + (i % 3) * 2.2), i);
+    const spots = [
+      [1.4, 1.2], [3.6, 3.4], [5.2, 5.2], [2.2, 4.6],
+      [10.2, 1.4], [12.4, 3.2], [14.2, 5.0], [11.0, 4.8],
+    ];
+    spots.forEach(([tx, ty], i) => this.fogBlob(iso(tx, ty), i));
+  }
+
+  /** A wide canal on top of the hedge overhang, so the two mazes stay two. */
+  private canal() {
+    const g = this.track(this.add.graphics()).setDepth(900);
+    for (let y = 0; y <= 6; y++) {
+      for (const tx of [7, 8]) {
+        const p = iso(tx, y);
+        paintDiamond(g, p.x, p.y, GROUND.waterDeep, tx * 5 + y, 0.45, GROUND.ripple);
+      }
+    }
   }
 
   private fogAt(at: { x: number; y: number }, n: number) {
@@ -467,13 +502,20 @@ export class Finale extends Phaser.Scene {
   private flowers(g: Phaser.GameObjects.Graphics) {
     const r = makeRng(11);
     const colors = [0xf3b9ae, 0xf5d95a];
+    const grass = parkGround().filter((t) => t.kind !== 'path');
     let n = 0;
-    for (const t of parkGround()) {
-      if (t.kind === 'path' || n >= 20 || r.next() > 0.28) continue;
+    let guard = 0;
+    while (n < 20 && guard < grass.length * 3) {
+      const t = grass[guard % grass.length];
+      guard++;
+      if (r.next() > 0.34) continue;
       n++;
-      const p = iso(t.tx + 0.5, t.ty + 0.5);
+      const p = iso(t.tx + 0.25 + r.next() * 0.5, t.ty + 0.25 + r.next() * 0.5);
       g.fillStyle(colors[n % 2], 1);
-      for (let i = 0; i < 3; i++) g.fillCircle(p.x + (r.next() - 0.5) * 22, p.y + (r.next() - 0.5) * 12, 2.2);
+      const s = 3.4;
+      g.fillCircle(p.x, p.y - s, 2.3);
+      g.fillCircle(p.x - s * 0.86, p.y + s * 0.5, 2.3);
+      g.fillCircle(p.x + s * 0.86, p.y + s * 0.5, 2.3);
     }
   }
 
@@ -482,7 +524,7 @@ export class Finale extends Phaser.Scene {
     g.fillStyle(0xfef3bd, 0.15);
     for (const m of MUSHROOMS.filter((m) => m.kind === 'wing-L')) {
       const p = iso(m.tx, m.ty);
-      g.fillEllipse(p.x, p.y - 50, 220, 110);
+      g.fillEllipse(p.x, p.y - 70, 280, 150);
     }
   }
 
@@ -542,7 +584,7 @@ export class Finale extends Phaser.Scene {
     return new Promise<void>((resolve) => {
       this.tweens.add({
         targets: who, x, y, duration: ms, ease: 'Sine.inOut',
-        onUpdate: () => { if (who.active) who.setDepth(who.y); },
+        onUpdate: () => { if (who.active) who.setDepth(2000 + who.y); },
         onComplete: () => resolve(),
         onStop: () => resolve(),
       });
