@@ -1,6 +1,7 @@
 import { SCENES } from '../../core/scene';
 import type { SceneDef } from '../scenes';
 import type { CoreSceneId } from '../pack';
+import { confrontationScene, fightScene } from '../shared';
 import type { HolidayId } from './seasons';
 
 export const ETHIOPIA_CORE: Record<CoreSceneId, SceneDef> = {
@@ -138,45 +139,7 @@ export const ETHIOPIA_CORE: Record<CoreSceneId, SceneDef> = {
     hidden: ['inside-joke', 'hold-hands', 'flirt'],
     reward: { approval: true, needHonored: 3, needFamily: 50 },
   },
-  fight: {
-    id: 'fight', archetype: 'big-fight', spec: SCENES.bigFight, setting: 'fight',
-    endLine: 'It is very late. The fight is over, one way or another. Tomorrow, there will still be coffee.',
-    cast: ['partner'],
-    intro: '',
-    finale: 'conflict',
-    pool: {
-      family: false,
-      challenges: [
-        {
-          by: 'partner', id: 'family-first',
-          text: '"In my family, we help each other. That is what family IS. Why is that so hard for you?"',
-          expects: ['share-true', 'ask-theirs'], bonus: { loveThem: 5 }, penalty: { loveThem: -5 },
-          goodText: 'You tell them honestly what scares you about it, and ask what it means to them. Their shoulders drop a little.',
-          badText: 'You argue the point. You are right, technically. It does not help at all.',
-        },
-        {
-          by: 'partner', id: 'never-asked',
-          text: '"You never even asked what I want. You just decided."',
-          expects: ['ask-theirs', 'check'], bonus: { loveThem: 6 }, penalty: { loveThem: -6 },
-          goodText: 'So you ask. And you listen. It takes a while. It is worth it.',
-          badText: 'You explain what you want again, louder.',
-        },
-        {
-          by: 'partner', id: 'silence',
-          text: 'They go quiet and look at the floor for a long time.',
-          expects: ['share-true', 'defer', 'compliment'], bonus: { loveThem: 4, loveYou: 3 }, penalty: { loveThem: -3 },
-          goodText: 'You sit with them in it, and then say the thing you were afraid to say. They look up.',
-          badText: 'You fill the silence with an argument. They look away again.',
-        },
-      ],
-      ambient: [
-        { by: 'partner', text: 'paces to the window and back.', deltas: {} },
-        { by: 'partner', text: 'switches to Amharic, mid-sentence, on the angriest part.', deltas: { language: 1 } },
-        { by: 'partner', text: 'laughs once, despite themselves, then remembers they are angry.', deltas: { loveThem: 1 } },
-      ],
-    },
-    hidden: ['hold-hands', 'show-off', 'share-yours'],
-  },
+  fight: fightScene('Amharic', ['laughs once, despite themselves, then remembers they are angry.']),
   wedding: {
     id: 'wedding', archetype: 'wedding', spec: SCENES.wedding, setting: 'wedding', sets: 'married',
     endLine: 'Married. Exhausted. Covered in someone else’s perfume. The band is still playing, and so, somehow, are you.',
@@ -223,41 +186,7 @@ export const ETHIOPIA_CORE: Record<CoreSceneId, SceneDef> = {
     },
     hidden: ['inside-joke'],
   },
-  confrontation: {
-    id: 'confrontation', archetype: 'confrontation', spec: SCENES.confrontation, setting: 'fight',
-    endLine: 'Whatever happens next, you both know where you stand. That is more than most people ever get.',
-    cast: ['partner'],
-    intro: 'You have the clues and the receipts, and it is only the two of you. Each of you wants to be believed. Tonight shows whether the love was built on trust or only on tact. Ten actions, then the moment of truth: accuse them, or trust them. Either can end well, if you are honest, and either can end badly, if you are only loud. You are still the person who flew across the world for this.',
-    finale: 'verdict',
-    pool: {
-      family: false,
-      challenges: [
-        {
-          by: 'partner', id: 'deflect',
-          text: '"Why are you looking at me like that? Who have you been talking to?"',
-          expects: ['check', 'share-true'], bonus: { suspicion: 6 }, penalty: { suspicion: -4 },
-          goodText: 'You stay calm and ask exactly what you mean to ask. Their answer takes a beat too long.',
-          badText: 'You get flustered and back down. They relax, visibly.',
-        },
-        {
-          by: 'partner', id: 'turn-it',
-          text: '"And what about YOUR secrets? Hm?"',
-          expects: ['share-true'], bonus: { loveThem: 3 }, penalty: { loveThem: -3 },
-          goodText: 'You own your part first. It changes the whole conversation.',
-          badText: 'You dodge. Now it is about you.',
-        },
-        {
-          by: 'partner', id: 'tears',
-          text: 'They start to cry. Real or not, you can\'t tell.',
-          expects: ['ask-theirs', 'check', 'defer'], bonus: { suspicion: 4, loveYou: 2 }, penalty: { loveYou: -2 },
-          goodText: 'You wait, and you ask, gently. What comes out is the truth, or close to it.',
-          badText: 'You comfort them and drop the subject. The subject stays dropped.',
-        },
-      ],
-      ambient: [{ by: 'partner', text: 'checks their phone. Then turns it face down.', deltas: { suspicion: 2 } }],
-    },
-    hidden: ['hold-hands', 'show-off', 'share-yours', 'flirt', 'inside-joke'],
-  },
+  confrontation: confrontationScene(),
 };
 
 // The Ethiopian year's holidays reuse the same slots (family meal, hospitality
