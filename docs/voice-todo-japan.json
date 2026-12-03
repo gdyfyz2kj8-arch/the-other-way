@@ -2,8 +2,8 @@
   "country": "japan",
   "mappedLines": 68,
   "mappedFiles": 128,
-  "unrecordedCount": 148,
-  "unrecordedCharacters": 7051,
+  "unrecordedCount": 156,
+  "unrecordedCharacters": 7622,
   "unmatchedClipCount": 32,
   "unrecorded": [
     {
@@ -1231,6 +1231,71 @@
         "f"
       ],
       "tts_text": "Osaka was a long time ago."
+    },
+    {
+      "id": "japan.dinner.mother.genkan",
+      "speaker": "mother",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "Those slippers are for you."
+    },
+    {
+      "id": "japan.dinner.elder.a01",
+      "speaker": "elder",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "The grandfather studies the ceiling, with great courtesy, while you finish blowing your nose at the table."
+    },
+    {
+      "id": "japan.dinner.mother.a01",
+      "speaker": "mother",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "The mother hears that you rent a small room for your things, and looks around her small, perfectly arranged home with new pride."
+    },
+    {
+      "id": "japan.market.vendor.stand-and-eat",
+      "speaker": "vendor",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "Here, please."
+    },
+    {
+      "id": "japan.sting.brother.05",
+      "speaker": "brother",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "Your dog has a sweater, a stroller and a birthday. I am asking only: does the dog have a job?"
+    },
+    {
+      "id": "japan.sting.mother.05",
+      "speaker": "mother",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "You left your parents’ house at eighteen? And they allowed it?"
+    },
+    {
+      "id": "japan.sting.mother.06",
+      "speaker": "mother",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "Why do you fall asleep to stories about murders? Here, I will make you tea."
+    },
+    {
+      "id": "japan.sting.partner.04",
+      "speaker": "partner",
+      "variants": [
+        "m",
+        "f"
+      ],
+      "tts_text": "I love you. But you tell me about a murder every night over dinner."
     }
   ],
   "unmatchedClips": [

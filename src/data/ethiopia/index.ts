@@ -23,7 +23,7 @@ export const ETHIOPIA: CountryPack = {
     mistranslations: ETHIOPIA_MISTRANSLATIONS,
     softenings: ETHIOPIA_SOFTENINGS,
     // ቆንጆ = beautiful, እሺ = okay
-    insidePhrases: ['ቆንጆ honey', 'ishi, babe', 'betam cute', 'a shiro emergency', 'the coffee look'],
+    insidePhrases: ['ቆንጆ honey', 'ishi, babe', 'betam cute', 'a shiro emergency', 'the coffee look', 'the murder podcast'], // player's true-crime habit; see HABIT_STINGS in pride.ts
   },
   flavor: {
     foreigner: 'ferenji', staple: 'injera', secretTown: 'Bahir Dar', exportBiz: 'coffee export business',

@@ -36,8 +36,33 @@ const core: CountryPack['scenes'] = {
     id: 'dinner', archetype: 'family-meal', spec: spec('dinner', 'Sunday lunch at Lola’s', 6, 'everyday', true), setting: 'dinner', props: { label: 'adobo · sinigang · pancit · lechon' },
     endLine: 'Lunch is over. The leftovers are being packed for you in a stack of reused ice-cream tubs.',
     cast: ['partner', 'mother', 'elder', 'brother'],
-    intro: 'Sunday lunch at Lola’s house, after Mass. Every tita, tito and cousin is here. The rice never runs out. Neither do the questions.',
-    pool: {},
+    intro: 'Sunday lunch at Lola’s house, after Mass: every tita, tito and cousin, and questions that never run out. Sandals line up by the door she mopped this morning. The mother wants you fed, and Lola wants a good look at you. You expect your life to be your own business; here caring for family is called a duty by most, so no question is idle. Answer warmly and the table pulls up a chair. Answer coldly and it pulls up another course.',
+    pool: {
+      challenges: [
+        // REVIEW(native): salamat po — salamat “thank you” plus po, the respect word. Already in the phrasebook. Confirm it fits taking shoes off for Lola.
+        { id: 'slippers', by: 'elder',
+          text: 'Lola points a finger at the row of sandals by the door, then at your sneakers, then at the floor she mopped this morning. She waits.',
+          expects: ['defer', 'speak'],
+          bonus: { standing: { elder: 8 }, loveThem: 2 },
+          penalty: { standing: { elder: -4 } },
+          goodText: 'You hurry back, slip off your sneakers and say “salamat po.” Lola pats the chair beside her. You are in.',
+          badText: 'You say you will be quick. Lola lets you finish crossing the floor. The mop is already in a cousin’s hand.' },
+        // US fact: CDC/NCHS 2021, 10.9% of adults had counselling in the past year (grade A). The line never states that. Cultural Atlas: privacy is often not demanded, and possessions can be communal. Context only, not a claim in the line.
+        { id: 'self-care', by: 'mother',
+          text: 'You say you need to “set a boundary and process.” Tita blinks, looks at your partner, and quietly starts making you a plate.',
+          expects: ['share-true', 'defer', 'ask-theirs'],
+          bonus: { standing: { mother: 7 }, loveThem: 3 },
+          penalty: { standing: { mother: -3 } },
+          goodText: 'You drop the vocabulary and say the plain thing: you are overwhelmed. Tita sits beside you. The plate can wait.',
+          badText: 'You say “I’m prioritizing my self-care.” She nods gravely and gives you a second plate. For your self.' },
+      ],
+      ambient: [
+        // US fact: Self Storage Association 2025, 12.6% of households rented storage (grade C). The joke is the rented room. No claim that the family finds it strange.
+        { by: 'brother', text: 'asks where you keep your things. You say you rent a small room for them, in a building of small rooms for things. He waits for the rest of the joke.', deltas: {} },
+        // US fact: Health & Fitness Association, grade C, gym membership. The brother is curious. No host-country claim. Dinner, because the market cast has no brother.
+        { by: 'brother', text: 'asks what a treadmill is, then why you pay for it, then why you walk on it indoors, then looks out the window at the street.', deltas: {} },
+      ],
+    },
     reward: { etiquette: 'Paggalang', needHonored: 2 },
   },
   coffee: {
@@ -149,7 +174,7 @@ export const PHILIPPINES: CountryPack = {
       { said: 'She asked if your parents are paying for the wedding.', told: 'She asks if you like the lechon.' },
     ],
     softenings: ['Your partner translates: “She says you look… healthy.” She said fat. It is a compliment here.', 'Your partner translates: “He says welcome.” He said several things about your height.'],
-    insidePhrases: ['the song I knew', 'Joe, for short', 'a Lola-sized portion', 'okay lang, love', 'bahala na, babe'],
+    insidePhrases: ['the song I knew', 'Joe, for short', 'a Lola-sized portion', 'okay lang, love', 'bahala na, babe', 'the murder podcast'], // player's true-crime habit; see HABIT_STINGS in pride.ts
   },
   flavor: {
     foreigner: 'Kano', staple: 'rice', secretTown: 'Cebu', exportBiz: 'dried mango export business',
@@ -204,7 +229,8 @@ export const PHILIPPINES: CountryPack = {
     no: 'You won’t, but you keep the meat out of Lola’s sight on Fridays. She appreciates the effort.',
   },
   season: { from: 44, to: 52, arrives: 'Typhoon season. Rain for days, brownouts, and everyone indoors together. A good time to have friends.', lonely: 'A typhoon closes the city for three days. You have nobody to text.' },
-  notes: { 2: 'It is September: the “ber months.” Christmas songs are already playing in every mall. Christmas here lasts four months.', 24: 'Lent is coming. Lola is already planning the Holy Week.', 52: 'A whole year in Manila. The cameras are setting up for the Tell-All.' },
+  // Week 14. Q37: having children is a duty to society, Philippines 82% (0.8238) vs US 10% (0.1021). The family would celebrate a baby. The cannon is the player's import.
+  notes: { 2: 'It is September: the “ber months.” Christmas songs are already playing in every mall. Christmas here lasts four months.', 14: 'You explain a gender reveal party. Tita asks what the cannon is for, and whether everyone is all right afterward.', 24: 'Lent is coming. Lola is already planning the Holy Week.', 52: 'A whole year in Manila. The cameras are setting up for the Tell-All.' },
   fights: {
     children: { title: 'A big family, soon', setup: (p) => `${p} wants four children. Starting right after the wedding. Lola has already blessed the nursery, which is currently your office.`, value: ['Family', 'Freedom', 'Independence'] as Value[], basis: 'children' }, // 82% vs US 10%: having children is a duty to society (Q37)
     money: { title: 'The padala', setup: (p) => `${p} has been sending a third of their salary home every month. To Tita. Since before you met. It never came up.`, value: ['Independence', 'Generosity', 'Family'] as Value[], basis: 'family' }, // child's duty to care for parents 83% (Q38)

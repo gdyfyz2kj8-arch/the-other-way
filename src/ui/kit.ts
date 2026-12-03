@@ -65,10 +65,10 @@ export function plateText(
     c.setSize(w, h);
   };
   draw();
-  const plate = Object.assign(c, {
-    get text() { return t.text; },
-    setText(next: string) { t.setText(next); draw(); return plate; },
-  });
+  const plate = c as InkPlate;
+  // A getter has to stay a getter. Object.assign would copy the first value and the bar would stay blank.
+  Object.defineProperty(plate, 'text', { get: () => t.text });
+  plate.setText = (next: string) => { t.setText(next); draw(); return plate; };
   return plate;
 }
 

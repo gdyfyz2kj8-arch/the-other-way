@@ -20,7 +20,7 @@ const words: Word[] = [
   { id: 'provecho', am: '¡Provecho!', roman: 'provecho', means: 'enjoy your meal (said to anyone eating)', fits: ['dinner', 'reyes', 'mother'], land: 'You say “¡provecho!” to the whole table as you sit. Everyone answers “¡gracias!” You belong a little more.', blunder: 'You say “¡provecho!” to a man eating alone at the next stall. He thanks you, puzzled but pleased.' },
   { id: 'mande', am: '¿Mande?', roman: 'mande', means: 'pardon? (the polite Mexican way)', fits: ['elder', 'mother', 'shimagle'], land: 'You answer the abuelo with “¿mande?” instead of “¿qué?”. His eyebrows go up. Someone taught you well.', blunder: 'You say “¿mande?” to a parrot. The parrot does not repeat itself.' },
   { id: 'con-permiso', am: 'Con permiso', roman: 'con permiso', means: 'excuse me (passing, leaving the table)', fits: ['coffee', 'elder', 'wedding'], land: '“Con permiso,” you murmur as you leave the table. The tías approve in unison.', blunder: 'You say “con permiso” and then don’t go anywhere. Everyone waits.' },
-  { id: 'rico', am: '¡Está bien rico!', roman: 'está bien rico', means: 'it’s delicious', fits: ['dinner', 'mother', 'reyes', 'posadas'], land: '“¡Está bien rico!” The abuela serves you a second plate before you can stop her. Worth it.', blunder: 'You call the coffee “bien rico” three times. They start to worry about you.' },
+  { id: 'rico', am: '¡Está bien rico!', roman: 'está bien rico', means: 'it’s delicious', fits: ['dinner', 'mother', 'reyes', 'posadas', 'market', 'vendor'], land: '“¡Está bien rico!” The abuela serves you a second plate before you can stop her. Worth it.', blunder: 'You call the coffee “bien rico” three times. They start to worry about you.' },
   { id: 'que-padre', am: '¡Qué padre!', roman: 'qué padre', means: 'how cool!', fits: ['brother', 'market', 'grito'], land: '“¡Qué padre!” The cousin grins: you talk like a local now.', blunder: 'You say “¡qué padre!” at a funeral mass. Literally “how father.” Nobody laughs. Yet.' },
   { id: 'salud', am: '¡Salud!', roman: 'salud', means: 'cheers! (and bless you)', fits: ['wedding', 'grito', 'posadas'], land: '“¡Salud!” Glasses clink all the way down the table.', blunder: 'You shout “¡salud!” during grace. It was not a toast.' },
   { id: 'andale', am: '¡Ándale!', roman: 'ándale', means: 'come on! / that’s it!', fits: ['market', 'brother', 'vendor'], land: '“¡Ándale!” you tell the vendor, counting out a fair price. He laughs and wraps it up.', blunder: '“¡Ándale!” you urge the abuelo up the church steps. He is ninety-one.' },
@@ -35,7 +35,22 @@ const core: CountryPack['scenes'] = {
     endLine: 'The comida is over. The sobremesa will go on for hours without you.',
     cast: ['partner', 'mother', 'elder', 'brother'],
     intro: 'Sunday comida at the abuelo’s house: three generations, one table, and a mole that took two days. Everyone will answer back.',
-    pool: {},
+    pool: {
+      challenges: [
+        // Reversal on purpose. Mexico News Daily 2019: about 8 in 10 Mexicans drink bottled water, and Mexico leads per-capita consumption. The joke is the player reaching for the tap. Not a WVS claim. No shoes hook: Cultural Atlas lists no shoes-off custom.
+        { id: 'purified-water', by: 'mother',
+          text: 'The mother pours you a glass from the big jug of purified water. You, out of habit, are already holding a glass under the kitchen tap.',
+          expects: ['defer', 'joke'],
+          bonus: { standing: { mother: 6 } },
+          penalty: { standing: { mother: -3 } },
+          goodText: 'You put the glass down, say “gracias,” and take hers. She pats your arm. A glass of water, and you already belong a little more.',
+          badText: 'You fill the glass from the tap, “just like home.” Everyone watches the glass. Everyone watches you. For a long time.' },
+      ],
+      ambient: [
+        // US fact: Health & Fitness Association, grade C, gym membership. The brother is curious. No host-country claim. Comida, because the market cast has no brother.
+        { by: 'brother', text: 'asks what a treadmill is, then why you pay for it, then why you walk on it indoors, then looks out the window at the street.', deltas: {} },
+      ],
+    },
     reward: { etiquette: 'Respeto', needHonored: 2 },
   },
   coffee: {
@@ -54,6 +69,8 @@ const core: CountryPack['scenes'] = {
         { by: 'elder', text: 'tells the story of the earthquake of ’85 again. Everyone knows the ending. Everyone listens.', deltas: {} },
         { by: 'partner', text: 'squeezes your knee under the table: you are doing great.', deltas: { loveYou: 2 } },
         { by: 'mother', text: 'refills cups that are not empty.', deltas: {} },
+        // US fact: EPA WaterSense, outdoor use is about 30% of household water, up to 60% in arid regions (grade A). No comparison with Mexico. The question is only about the player's grass.
+        { by: 'elder', text: 'asks how much of your family’s land in America is grass nobody eats. You start counting. You stop counting.', deltas: {} },
       ],
     },
     hidden: ['inside-joke'],
@@ -70,6 +87,15 @@ const core: CountryPack['scenes'] = {
         { by: 'vendor', id: 'price', text: 'The vendor names a price for a hand-carved molcajete. It is roughly the gringo price. He waits, smiling.', expects: ['joke', 'ask-theirs', 'speak'], bonus: { standing: { vendor: 8 }, language: 2 }, penalty: { standing: { vendor: -2 } }, goodText: 'You laugh, counter, laugh again. He throws in a wooden spoon. You are both very pleased.', badText: 'You pay it. He looks almost disappointed. The whole row now knows your face.' },
         { by: 'stranger', id: 'directions', text: 'You are lost between the chiles and a wall of phone cases, and you tell yourself this is a shortcut. A stranger asks, in careful English, where you are going.', expects: ['share-true', 'ask-theirs', 'joke'], bonus: { standing: { stranger: 10 } }, penalty: { standing: { stranger: -2 } }, goodText: 'You admit you are completely lost. They walk you there themselves, chatting the whole way.', badText: 'You insist you know where you are going. You do not.' },
         { by: 'stranger', id: 'exchange', text: '“I want to practice my English. You want to learn Spanish, yes? Intercambio, every Thursday?”', expects: ['share-true', 'ask-theirs', 'compliment', 'joke'], bonus: { standing: { stranger: 12 }, language: 3 }, penalty: { standing: { stranger: -5 } }, goodText: 'You trade numbers. A language exchange: your first friendship here that is yours, not your partner’s.', badText: 'You say “maybe.” They nod politely. The moment passes.' },
+        // Custom: Cultural Atlas (Mexican etiquette). Street food is eaten at the stand where you bought it. Grade B, not a WVS claim.
+        // REVIEW(native): está bien rico — “this is delicious.” Already in the phrasebook. Confirm regional use. Here it is the food, not a flirt.
+        { id: 'taco-stool', by: 'vendor',
+          text: 'The taco man slides your plate across and nods at the plastic stool beside his stand. Here, you eat where you bought it, and you eat it now.',
+          expects: ['defer', 'speak'],
+          bonus: { standing: { vendor: 6 } },
+          penalty: { standing: { vendor: -3 } },
+          goodText: 'You take the stool and eat, and you say “está bien rico.” The stand’s regulars nod at you.',
+          badText: 'You try to carry the plate down the street. He waits, polite and very still, until you walk back.' },
       ],
       ambient: [
         { by: 'partner', text: 'haggles for avocados in rapid Spanish and wins. You understood one word: “no.”', deltas: { language: 1 } },
@@ -149,7 +175,7 @@ export const MEXICO: CountryPack = {
       { said: 'She asked if your parents are paying for the wedding.', told: 'She asks if you like spicy food.' },
     ],
     softenings: ['Your partner translates: “She says you’re very… tall.” She did not say tall.', 'Your partner translates: “He says welcome.” It was a four-minute speech about your haircut.'],
-    insidePhrases: ['mi gordo/a', 'the mole emergency', 'a ver, babe', 'güerito/a', 'the tía look'],
+    insidePhrases: ['mi gordo/a', 'the mole emergency', 'a ver, babe', 'güerito/a', 'the tía look', 'the murder podcast'], // player's true-crime habit; see HABIT_STINGS in pride.ts
   },
   flavor: {
     foreigner: 'gringo', staple: 'tortillas', secretTown: 'Guadalajara', exportBiz: 'mezcal export business',
@@ -204,7 +230,8 @@ export const MEXICO: CountryPack = {
     no: 'You’ll eat as usual. The abuela says nothing, and makes you a separate plate, which is worse.',
   },
   season: { from: 41, to: 52, arrives: 'The rainy season arrives: every afternoon at four, the sky opens. Every evening at seven, it stops. A good time to have friends.', lonely: 'Rain hammering the roof at four o’clock, again. You have nobody to call.' },
-  notes: { 2: 'Everybody keeps asking whether you are ready for September. September is the month of the fatherland. You are not ready.', 52: 'A whole year in Mexico. The cameras are setting up for the Tell-All.' },
+  // Week 8. Cultural Atlas: comida is the main meal and cena is smaller. ATUS 2018–2022 (FlowingData): US dinner peaks at 6:19 pm, so this says six o’clock, not five. Not a WVS claim.
+  notes: { 2: 'Everybody keeps asking whether you are ready for September. September is the month of the fatherland. You are not ready.', 8: 'It is six o’clock and you ask what is for dinner. The mother looks at the clock, then at you, and offers coffee and pan dulce. The big meal was hours ago; dinner is a smaller, later idea here.', 52: 'A whole year in Mexico. The cameras are setting up for the Tell-All.' },
   fights: {
     money: { title: 'The money for the cousin', setup: (p) => `${p}’s cousin needs money for her quinceañera. ${p} already said yes. With your money.`, value: ['Independence', 'Generosity', 'Family'] as Value[], basis: 'family' },
     home: { title: 'The house next to your suegra', setup: (p) => `${p} has found a house to rent. It is next door to the mother. As in, shares a wall.`, value: ['Independence', 'Freedom', 'Family'] as Value[], basis: 'family' },

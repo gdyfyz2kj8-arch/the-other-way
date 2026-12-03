@@ -48,6 +48,14 @@ describe('voice ids', () => {
     expect(named.needsName).toBe(true);
     expect(byId['japan.sting.partner.02'].text).toContain('Japanese');
     expect(byId['japan.sting.partner.02'].text).not.toContain('{lang}');
+    // Habit stings are appended after shared lines and after Japan's own, so recorded files keep their ids.
+    expect(byId['japan.sting.mother.04'].text).toContain('chopsticks');
+    expect(byId['japan.sting.brother.04'].text).toContain('sumimasen');
+    expect(byId['japan.sting.elder.03'].text).toContain('gift');
+    expect(byId['japan.sting.mother.05'].text).toContain('eighteen');
+    expect(byId['japan.sting.mother.06'].text).toContain('murders');
+    expect(byId['japan.sting.partner.04'].text).toContain('murder');
+    expect(byId['japan.sting.brother.05'].text).toContain('sweater');
   });
 });
 

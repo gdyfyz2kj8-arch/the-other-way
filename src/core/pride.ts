@@ -25,14 +25,40 @@ export const STINGS: Record<string, string[]> = {
   advocate: ['"I can speak for you. Can you, for once, not speak?"'],
 };
 
+/**
+ * Habits the player brought from home. These sit after the shared lines and
+ * after that country's own stings, so they do not renumber a recording.
+ * Japan's recorded stings stay mother.04, brother.04, and elder.03.
+ *
+ * Moving out. WVS Q271, "Lives with parents or parents-in-law," asked of all
+ * adults (wvs.json): US 0.1097 (11.0%), Japan 0.2146 (21.5%), the Philippines
+ * 0.197 (19.7%), Vietnam 0.2927 (29.3%), Ethiopia 0.2705 (27.1%), Egypt 0.224
+ * (22.4%), Mexico 0.2826 (28.3%). She is asking, not scolding. Pew 2023: leaving
+ * at eighteen is not even universal in the US, so the line is the player's assumption.
+ *
+ * True crime. Pew Research Center, 20 June 2023: 34% of US podcast listeners
+ * regularly listen to true crime. No line uses that survey's gender split.
+ *
+ * The dog's sweater, stroller, and birthday are anecdotal (no sourced rate).
+ * REVIEW: keep the joke on the player's dog, and keep it warm.
+ */
+export const HABIT_STINGS: Record<string, string[]> = {
+  partner: ['“I love you. But you tell me about a murder every night over dinner.”'],
+  mother: [
+    '“You left your parents’ house at eighteen? And they allowed it?”',
+    '“Why do you fall asleep to stories about murders? Here, I will make you tea.”',
+  ],
+  brother: ['“Your dog has a sweater, a stroller and a birthday. I am asking only: does the dog have a job?”'],
+};
+
 /** How likely someone stings you this action: proud people, and proud you, sting more. */
 export function stingChance(theirPride: number, yourPride: number): number {
   return Math.min(0.3, 0.06 + Math.max(0, theirPride + yourPride - 90) / 400);
 }
 
-/** Shared sting lines first, then this country's own, so an added local line does not renumber the shared ones. */
+/** Shared lines, then this country's own, then the habit lines. A new local sting still does not renumber the shared ones. */
 export function stingPool(actorId: string, local: Record<string, string[]> = {}): string[] {
-  return [...(STINGS[actorId] ?? STINGS.stranger), ...(local[actorId] ?? [])];
+  return [...(STINGS[actorId] ?? STINGS.stranger), ...(local[actorId] ?? []), ...(HABIT_STINGS[actorId] ?? [])];
 }
 
 export function stingChallenge(actor: { id: string; name: string }, rng: Rng, local: Record<string, string[]> = {}): Challenge {
