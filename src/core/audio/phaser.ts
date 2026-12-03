@@ -16,6 +16,7 @@ interface Job {
 export class PhaserAudioBackend implements AudioBackend {
   private queue: Job[] = [];
   private flushing = false;
+  private waiting = false;
   private inflight = new Map<string, Promise<'ok' | 'missing'>>();
 
   constructor(private game: Phaser.Game, private baseUrl: string) {}
@@ -54,14 +55,33 @@ export class PhaserAudioBackend implements AudioBackend {
     }
   }
 
+  /**
+   * Art (the paintings) uses the same scene loader. Adding music to a load
+   * that is already running makes that load wait on a long decode, so a
+   * painting or the title menu can miss its moment. Wait until the loader is
+   * idle, then take a batch of our own.
+   */
   private flush() {
-    if (this.flushing || !this.queue.length) return;
-    const batch = this.queue.splice(0);
-    const scene = this.sceneOf(batch);
+    if (this.flushing || this.waiting || !this.queue.length) return;
+    const scene = this.sceneOf(this.queue);
     if (!scene?.load) {
+      const batch = this.queue.splice(0);
       for (const job of batch) this.settle(job, 'missing');
       return;
     }
+    if (scene.load.isLoading()) {
+      this.waiting = true;
+      const again = () => {
+        scene.load.off('complete', again);
+        scene.events.off('shutdown', again);
+        this.waiting = false;
+        this.flush();
+      };
+      scene.load.once('complete', again);
+      scene.events.once('shutdown', again);
+      return;
+    }
+    const batch = this.queue.splice(0);
     this.flushing = true;
     let settled = false;
     const finish = () => {
@@ -92,11 +112,13 @@ export class PhaserAudioBackend implements AudioBackend {
   }
 
   private sceneOf(batch: Job[]): Phaser.Scene | undefined {
+    const live = (host: Phaser.Scene | undefined) => !!(host?.load && host.sys?.isActive());
     for (const job of batch) {
       const host = job.host as Phaser.Scene | undefined;
-      if (host?.load) return host;
+      if (live(host)) return host;
     }
-    return this.game.scene.getScenes(true)[0];
+    const active = this.game.scene.getScenes(true)[0];
+    return live(active) ? active : undefined;
   }
 }
 

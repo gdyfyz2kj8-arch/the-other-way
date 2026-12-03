@@ -65,10 +65,10 @@ export function plateText(
     c.setSize(w, h);
   };
   draw();
-  const plate = Object.assign(c, {
-    get text() { return t.text; },
-    setText(next: string) { t.setText(next); draw(); return plate; },
-  });
+  // Object.assign would copy the getter's current value and then freeze it.
+  Object.defineProperty(c, 'text', { get: () => t.text, enumerable: true });
+  const plate = c as InkPlate;
+  plate.setText = (next: string) => { t.setText(next); draw(); return plate; };
   return plate;
 }
 
