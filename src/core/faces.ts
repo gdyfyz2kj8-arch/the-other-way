@@ -96,6 +96,12 @@ function palette(seed: number, opts: FaceOpts) {
   return { r, skin, hair, darkSkin, iris, shirt, accent, bg };
 }
 
+/** Skin, hair and clothes for a seated pair. The same colours as the portrait, not a dream recolour. */
+export function portraitColors(seed: number, opts: FaceOpts) {
+  const { skin, hair, shirt } = palette(seed, opts);
+  return { skin, hair, outfit: shirt };
+}
+
 /**
  * Cel shading: flat colour, one hard-edged shadow tone, heavy ink outlines and a few
  * hatch strokes in the shadow. The ink look of comic-book shooters meets the soft

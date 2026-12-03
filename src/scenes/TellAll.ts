@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { W, H, COLORS, text, button, loadFace, DISPLAY, plateText, paperPanel, INK } from '../ui/kit';
-import { clearSavedRun, session, saveNow } from '../game';
+import { session, saveNow } from '../game';
+import { ENDING_TIMING } from '../art/finaleMap';
 import { computeEnding, ENDINGS } from '../core/endings';
 import { curtainCall } from '../core/week';
 import { ABOUT_WVS } from '../core/credits';
@@ -15,30 +16,34 @@ import { mountDebugPanel } from '../ui/debugPanel';
 import { isScreen, placementsIn } from '../data/gallery';
 import { hangRoom, hitBanana } from '../ui/wallArt';
 
-/** The reunion special: the year, replayed on the couch. */
+/** An original face for the host. Not a real person; the same one every show. */
+const HOST = { faceSeed: 1701, gender: 'f' as const, region: 'any' as const };
+
+/** The reunion special: the year, replayed on the couch. Day ink, not the night HUD. */
 export class TellAll extends Phaser.Scene {
   private lines: TellAllLine[] = [];
   private i = 0;
   private lineText!: Phaser.GameObjects.Text;
   private speakerText!: Phaser.GameObjects.Text;
+  private host?: Phaser.GameObjects.Container;
+  private hostLeft = false;
 
   constructor() { super('TellAll'); }
 
   async create() {
     const st = session.state;
     if (!st) return this.scene.start('Title');
-    if (!st.flags.ending) curtainCall(st); // an unconfessed secret comes out on the couch
+    if (!st.flags.ending) curtainCall(st);
     const ending = computeEnding(st);
     st.flags.ending = ending;
     saveNow();
 
     const g = this.add.graphics();
     g.fillGradientStyle(0x1f2c56, 0x1f2c56, 0x2b2d42, 0x2b2d42, 1).fillRect(0, 0, W, H);
-    for (let i = 0; i < 9; i++) g.fillStyle(0xe8b14a, 0.08).fillTriangle(W / 2, -40, i * 160 - 40, H, i * 160 + 40, H); // stage lights
-    // a low navy band so the two frames sit on a wall, not in the lights
+    for (let i = 0; i < 9; i++) g.fillStyle(0xe8b14a, 0.08).fillTriangle(W / 2, -40, i * 160 - 40, H, i * 160 + 40, H);
     g.fillStyle(0x1f2c56, 1).fillRect(48, 96, W - 96, 88);
     g.lineStyle(2, 0x1d1712, 1).strokeRect(48, 96, W - 96, 88);
-    g.fillStyle(COLORS.rust, 1).fillRoundedRect(W / 2 - 360, 250, 720, 80, 30); // the couch
+    g.fillStyle(COLORS.rust, 1).fillRoundedRect(W / 2 - 360, 250, 720, 80, 30);
     plateText(this, W / 2, 28, 'The Tell-All', 40, { fontFamily: DISPLAY }, 0.5, 0);
     plateText(this, W / 2, 84, ENDINGS[ending].title, 22, { fontStyle: '600' }, 0.5, 0);
     const dialogue = this.add.graphics();
@@ -53,6 +58,14 @@ export class TellAll extends Phaser.Scene {
       const mask = this.make.graphics({}).fillCircle(x, 200, 62);
       img.setMask(mask.createGeometryMask());
     }
+    const hostKey = await loadFace(this, HOST);
+    this.host = this.add.container(W / 2, 206);
+    const ring = this.add.circle(0, 0, 54, 0xe8b14a);
+    const hostFace = this.add.image(0, 0, hostKey).setDisplaySize(96, 116);
+    const hostMask = this.make.graphics({}).fillCircle(W / 2, 206, 46);
+    hostFace.setMask(hostMask.createGeometryMask());
+    const hostName = plateText(this, 0, -74, 'Host', 16, { fontStyle: '700' });
+    this.host.add([ring, hostFace, hostName]);
 
     this.speakerText = text(this, W / 2, 348, '', 22, INK, { fontStyle: '800' }).setOrigin(0.5, 0);
     this.lineText = text(this, W / 2, 384, '', 22, INK, { align: 'center', wordWrap: { width: W - 220 } }).setOrigin(0.5, 0);
@@ -98,16 +111,22 @@ export class TellAll extends Phaser.Scene {
     this.lineText.setText(l.text).setColor(INK).setFontSize(l.speaker === 'VERDICT' ? 26 : 22);
     this.playVoice(l);
     if (this.i === this.lines.length - 1) {
+      this.dismissHost();
       plateText(this, W / 2, H - 120, ABOUT_WVS.short, 15, { align: 'center', wordWrap: { width: W - 240 } }, 0.5, 1);
-      button(this, W / 2, H - 60, 320, 64, 'Start a new life', () => {
-        clearSavedRun();
-        session.debug = false;
-        session.state = null;
-        this.scene.start('CharacterSelect');
+      button(this, W / 2, H - 60, 320, 64, 'Walk on', () => {
+        voice.stop();
+        this.scene.start('Finale', { play: true });
       });
     } else {
       plateText(this, W - 30, H - 30, 'click or space', 18, {}, 1, 1).setData('hint', true);
     }
+  }
+
+  /** The host fades, and the couple is left to walk on. */
+  private dismissHost() {
+    if (this.hostLeft || !this.host) return;
+    this.hostLeft = true;
+    this.tweens.add({ targets: this.host, alpha: 0, duration: ENDING_TIMING.hostFade, ease: 'Sine.In' });
   }
 
   private playVoice(l: { voiceId?: string; text: string }) {
