@@ -13,6 +13,7 @@ import { Explore } from './scenes/Explore';
 import { Social } from './scenes/Social';
 import { session } from './game';
 import { TellAll } from './scenes/TellAll';
+import { Home } from './scenes/Home';
 
 await loadFonts();
 const game = new Phaser.Game({
@@ -24,7 +25,7 @@ const game = new Phaser.Game({
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
   render: { antialias: true },
   input: { activePointers: 1 },
-  scene: [Title, CharacterSelect, Explore, Social, TellAll],
+  scene: [Title, CharacterSelect, Explore, Social, TellAll, Home],
 });
 
 // F toggles full screen: the game is made for a computer screen.

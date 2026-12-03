@@ -1,0 +1,178 @@
+[
+ {
+  "id": "g01",
+  "file": "g01-couch-banana-man.webp",
+  "w": 512,
+  "h": 475,
+  "title": "Couch (anxiety)",
+  "kind": "banana man",
+  "diamond": false,
+  "banana": {
+   "u": 0.5,
+   "v": 0.93,
+   "color": "lemon",
+   "len": 9
+  },
+  "note": "working title"
+ },
+ {
+  "id": "g02",
+  "file": "g02-stage-banana-man.webp",
+  "w": 512,
+  "h": 471,
+  "title": "Stage (stand-up)",
+  "kind": "banana man",
+  "diamond": false,
+  "banana": {
+   "u": 0.5,
+   "v": 0.92,
+   "color": "lemon",
+   "len": 8
+  },
+  "note": ""
+ },
+ {
+  "id": "g03",
+  "file": "g03-bike-banana-man.webp",
+  "w": 512,
+  "h": 227,
+  "title": "Bike",
+  "kind": "banana man",
+  "diamond": false,
+  "banana": {
+   "u": 0.5,
+   "v": 0.9,
+   "color": "cobalt",
+   "len": 8
+  },
+  "note": ""
+ },
+ {
+  "id": "g04",
+  "file": "g04-cheese-banana-man.webp",
+  "w": 512,
+  "h": 247,
+  "title": "Cheese",
+  "kind": "banana man",
+  "diamond": false,
+  "banana": {
+   "u": 0.06,
+   "v": 0.88,
+   "color": "lemon",
+   "len": 8
+  },
+  "note": ""
+ },
+ {
+  "id": "g05",
+  "file": "g05-banana-pile.webp",
+  "w": 512,
+  "h": 488,
+  "title": "Banana pile",
+  "kind": "still life",
+  "diamond": true,
+  "banana": {
+   "u": 0.5,
+   "v": 0.92,
+   "color": "lemon",
+   "len": 8
+  },
+  "note": "hang at 45 degrees"
+ },
+ {
+  "id": "g06",
+  "file": "g06-fleur-de-lis.webp",
+  "w": 512,
+  "h": 486,
+  "title": "Fleur-de-lis",
+  "kind": "contour + circle fills",
+  "diamond": true,
+  "banana": {
+   "u": 0.5,
+   "v": 0.9,
+   "color": "cobalt",
+   "len": 9
+  },
+  "note": "hang at 45 degrees"
+ },
+ {
+  "id": "g07",
+  "file": "g07-flat-shapes.webp",
+  "w": 272,
+  "h": 512,
+  "title": "Flat shapes (kitchen triptych, panel 3)",
+  "kind": "flat shapes",
+  "diamond": false,
+  "banana": {
+   "u": 0.5,
+   "v": 0.96,
+   "color": "lemon",
+   "len": 7
+  },
+  "note": ""
+ },
+ {
+  "id": "g08",
+  "file": "g08-calico-cat.webp",
+  "w": 253,
+  "h": 512,
+  "title": "Calico cat",
+  "kind": "animal",
+  "diamond": false,
+  "banana": {
+   "u": 0.516,
+   "v": 0.93,
+   "color": "lemon",
+   "len": 9
+  },
+  "note": ""
+ },
+ {
+  "id": "g09",
+  "file": "g09-goose-rabbits.webp",
+  "w": 512,
+  "h": 221,
+  "title": "Goose and rabbits",
+  "kind": "animal",
+  "diamond": false,
+  "banana": {
+   "u": 0.051,
+   "v": 0.9,
+   "color": "cobalt",
+   "len": 8
+  },
+  "note": ""
+ },
+ {
+  "id": "g10",
+  "file": "g10-squiggle-diamond.webp",
+  "w": 512,
+  "h": 472,
+  "title": "Squiggle diamond",
+  "kind": "abstract",
+  "diamond": true,
+  "banana": {
+   "u": 0.508,
+   "v": 0.916,
+   "color": "lemon",
+   "len": 8
+  },
+  "note": "hang at 45 degrees"
+ },
+ {
+  "id": "g11",
+  "file": "g11-black-squiggle.webp",
+  "w": 427,
+  "h": 512,
+  "title": "Black squiggle (impasto)",
+  "kind": "abstract",
+  "diamond": false,
+  "banana": {
+   "u": 0.51,
+   "v": 0.929,
+   "color": "lemon",
+   "len": 9
+  },
+  "note": ""
+ }
+]

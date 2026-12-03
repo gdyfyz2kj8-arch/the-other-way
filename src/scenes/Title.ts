@@ -11,6 +11,8 @@ import { voice } from '../core/voice/player';
 import { mountVoiceToggle } from '../core/voice/toggle';
 import { debugQuery, debugSceneFor, jumpDebugRun } from '../core/debug';
 import { mountDebugPanel } from '../ui/debugPanel';
+import { isScreen, placementsIn } from '../data/gallery';
+import { bananaLine, hangRoom, hitBanana } from '../ui/wallArt';
 
 const CREDITS_SEEN = 'tow-credits-seen';
 const seenCredits = () => { try { return localStorage.getItem(CREDITS_SEEN) === '1'; } catch { return false; } };
@@ -19,7 +21,7 @@ const markCreditsSeen = () => { try { localStorage.setItem(CREDITS_SEEN, '1'); }
 export class Title extends Phaser.Scene {
   constructor() { super('Title'); }
 
-  create() {
+  async create() {
     const q = debugQuery();
     if (!session.jumpUsed && q.week != null) {
       session.jumpUsed = true;
@@ -38,8 +40,18 @@ export class Title extends Phaser.Scene {
     g.fillStyle(PASTEL.seafoam, 1).fillEllipse(W * 0.75, H * 0.92, 1100, 300);
     g.fillStyle(PASTEL.sage, 1).fillEllipse(W * 0.2, H * 0.98, 1000, 280);
     g.fillStyle(0x4f7f6a, 1).fillEllipse(W * 0.6, H * 1.06, 1300, 220);
+    // a short fence in the lower-left hills; the little diamond leans on it
+    g.fillStyle(0x6a4a32, 1);
+    g.lineStyle(3, 0x1d1712, 1);
+    for (const x of [78, 118, 158]) {
+      g.fillRect(x, 548, 6, 36);
+      g.strokeRect(x, 548, 6, 36);
+    }
+    g.fillRect(70, 556, 100, 5);
+    g.strokeRect(70, 556, 100, 5);
 
     plateText(this, W / 2, 150, 'The Other Way', 64, { fontFamily: DISPLAY });
+    const count = plateText(this, 24, 470, bananaLine(), 16, {}, 0, 0).setDepth(30);
     // The first click or key is what browsers require before sound can play.
     const unlock = () => {
       const ctx = (this.sound as Phaser.Sound.WebAudioSoundManager).context;
@@ -47,7 +59,13 @@ export class Title extends Phaser.Scene {
       voice.unlock();
     };
     this.input.keyboard?.on('keydown', unlock);
-    this.input.on('pointerdown', unlock);
+    this.input.on('pointerdown', (_p: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]) => {
+      if (hitBanana(over)) return;
+      unlock();
+    });
+
+    await hangRoom(this, 'title', placementsIn('title').filter(isScreen), { onFound: () => count.setText(bananaLine()) });
+    if (!this.scene.isActive()) return;
 
     const saved = load();
     this.loadDetail = saved
