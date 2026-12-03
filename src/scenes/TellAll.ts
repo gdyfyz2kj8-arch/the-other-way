@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { W, H, COLORS, text, button, loadFace, DISPLAY } from '../ui/kit';
+import { W, H, COLORS, text, button, loadFace, DISPLAY, plateText, paperPanel, INK } from '../ui/kit';
 import { clearSavedRun, session, saveNow } from '../game';
 import { computeEnding, ENDINGS } from '../core/endings';
 import { curtainCall } from '../core/week';
@@ -12,10 +12,6 @@ import { clipFor } from '../core/voice/clips';
 import { parseVoiceId, variantFor } from '../core/voice/id';
 import { mountVoiceToggle } from '../core/voice/toggle';
 import { mountDebugPanel } from '../ui/debugPanel';
-
-const COLOR: Record<TellAllLine['speaker'], string> = {
-  HOST: '#e8b14a', YOU: '#f3ead4', PARTNER: '#e8a0a0', FAMILY: '#a8d0c8', AUDIENCE: '#9a9a9a', VERDICT: '#ffffff',
-};
 
 /** The reunion special: the year, replayed on the couch. */
 export class TellAll extends Phaser.Scene {
@@ -38,8 +34,10 @@ export class TellAll extends Phaser.Scene {
     g.fillGradientStyle(0x1f2c56, 0x1f2c56, 0x2b2d42, 0x2b2d42, 1).fillRect(0, 0, W, H);
     for (let i = 0; i < 9; i++) g.fillStyle(0xe8b14a, 0.08).fillTriangle(W / 2, -40, i * 160 - 40, H, i * 160 + 40, H); // stage lights
     g.fillStyle(COLORS.rust, 1).fillRoundedRect(W / 2 - 360, 250, 720, 80, 30); // the couch
-    text(this, W / 2, 30, 'The Tell-All', 48, '#e8b14a', { fontFamily: DISPLAY }).setOrigin(0.5, 0);
-    text(this, W / 2, 84, ENDINGS[ending].title, 22, COLORS.sand, { fontStyle: 'italic' }).setOrigin(0.5, 0);
+    plateText(this, W / 2, 28, 'The Tell-All', 40, { fontFamily: DISPLAY }, 0.5, 0);
+    plateText(this, W / 2, 84, ENDINGS[ending].title, 22, { fontStyle: '600' }, 0.5, 0);
+    const dialogue = this.add.graphics();
+    paperPanel(dialogue, 70, 330, W - 140, 230, 16);
 
     for (const [who, x] of [[st.player, W / 2 - 180], [st.partner, W / 2 + 180]] as const) {
       const key = await loadFace(this, who);
@@ -48,8 +46,8 @@ export class TellAll extends Phaser.Scene {
       img.setMask(mask.createGeometryMask());
     }
 
-    this.speakerText = text(this, W / 2, 352, '', 22, '#e8b14a', { fontStyle: '800' }).setOrigin(0.5, 0);
-    this.lineText = text(this, W / 2, 388, '', 24, COLORS.cream, { align: 'center', wordWrap: { width: W - 200 } }).setOrigin(0.5, 0);
+    this.speakerText = text(this, W / 2, 348, '', 22, INK, { fontStyle: '800' }).setOrigin(0.5, 0);
+    this.lineText = text(this, W / 2, 384, '', 22, INK, { align: 'center', wordWrap: { width: W - 220 } }).setOrigin(0.5, 0);
     mountVoiceToggle(this, W - 100, 36);
     mountDebugPanel(this);
     this.events.once('shutdown', () => voice.stop());
@@ -85,11 +83,11 @@ export class TellAll extends Phaser.Scene {
     if (!l) return;
     this.children.list.filter((o) => o.getData?.('hint')).forEach((o) => o.destroy());
     this.speakerText.setText(l.speaker === 'VERDICT' ? '— THE VERDICT —' : l.speaker === 'YOU' ? session.state!.player.name.toUpperCase() : l.speaker === 'PARTNER' ? session.state!.partner.name.toUpperCase() : l.speaker);
-    this.speakerText.setColor(COLOR[l.speaker]);
-    this.lineText.setText(l.text).setFontSize(l.speaker === 'VERDICT' ? 30 : 24);
+    this.speakerText.setColor(INK);
+    this.lineText.setText(l.text).setColor(INK).setFontSize(l.speaker === 'VERDICT' ? 26 : 22);
     this.playVoice(l);
     if (this.i === this.lines.length - 1) {
-      text(this, W / 2, H - 112, ABOUT_WVS.short, 13, '#c9b79c', { fontStyle: 'italic', align: 'center', wordWrap: { width: W - 200 } }).setOrigin(0.5);
+      plateText(this, W / 2, H - 120, ABOUT_WVS.short, 15, { align: 'center', wordWrap: { width: W - 240 } }, 0.5, 1);
       button(this, W / 2, H - 60, 320, 64, 'Start a new life', () => {
         clearSavedRun();
         session.debug = false;
@@ -97,7 +95,7 @@ export class TellAll extends Phaser.Scene {
         this.scene.start('CharacterSelect');
       });
     } else {
-      text(this, W - 30, H - 30, 'click or space ▸', 18, COLORS.sand).setOrigin(1, 1).setData('hint', true);
+      plateText(this, W - 30, H - 30, 'click or space', 18, {}, 1, 1).setData('hint', true);
     }
   }
 

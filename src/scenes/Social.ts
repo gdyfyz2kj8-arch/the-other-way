@@ -1,7 +1,8 @@
 import Phaser from 'phaser';
-import { W, H, COLORS, text, button, loadFace, loadBody, DISPLAY } from '../ui/kit';
+import { W, H, COLORS, text, button, loadFace, loadBody, DISPLAY, plateText, paperPanel, type InkPlate, type Tone, INK, DUSK_INK } from '../ui/kit';
+import { toneFor } from '../ui/ink';
 import { PASTEL, DS } from '../ui/theme';
-import { showGuide, seenTips, guideOpen, SCENE_TIPS, MOVE_HINTS } from '../ui/tutorial';
+import { showGuide, seenTips, guideOpen, sceneTips, MOVE_HINTS } from '../ui/tutorial';
 import { makeWheel, styleName, THEMES } from '../ui/wheel';
 import { MOVE_LABELS, type Move, type Actor } from '../core/social';
 import { session, saveNow } from '../game';
@@ -10,7 +11,7 @@ import { packOf } from '../data/packs';
 import { sceneDef } from '../data/pack';
 import { CONFLICT_STYLES, type ConflictStyle } from '../core/conflict';
 import { stageFor, canPreview, STAGES } from '../core/competence';
-import { SceneRun, ALL_MOVES, NO_TARGET } from '../core/sceneRun';
+import { SceneRun, ALL_MOVES } from '../core/sceneRun';
 import { rivalryReason } from '../core/family';
 import type { ConfessionKind } from '../core/confessional';
 import { voice } from '../core/voice/player';
@@ -18,6 +19,9 @@ import { clipFor } from '../core/voice/clips';
 import { parseVoiceId, variantFor } from '../core/voice/id';
 import { mountVoiceToggle } from '../core/voice/toggle';
 import { mountDebugPanel } from '../ui/debugPanel';
+import { placeBubble, seatSpots, standingPhrase, takeGloss, type Rect } from '../ui/layout';
+import { mountSaveButton } from '../ui/saveButton';
+import type { CounterResult } from '../core/sceneRun';
 
 /** Keyboard shortcuts for the move buttons, in order. */
 
@@ -27,17 +31,34 @@ export class Social extends Phaser.Scene {
   private def!: SceneDef;
   run!: SceneRun;
   private pending: Move | null = null;
-  private logText!: Phaser.GameObjects.Text;
-  private counterText!: Phaser.GameObjects.Text;
-  private captionText!: Phaser.GameObjects.Text;
-  private apText!: Phaser.GameObjects.Text;
+  private logHead!: InkPlate;
+  private logText!: InkPlate;
+  private counterText!: InkPlate;
+  private cueText!: Phaser.GameObjects.Text;
+  private sideNote!: InkPlate;
+  private apText!: InkPlate;
+  private tone: Tone = 'day';
   private seatBars = new Map<string, Phaser.GameObjects.Graphics>();
-  private seatBelow = new Map<string, number>();
+  private seatLabels = new Map<string, InkPlate>();
+  private seatPos = new Map<string, { x: number; y: number }>();
+  private rings = new Map<string, Phaser.GameObjects.Arc>();
+  private bubble?: Phaser.GameObjects.Container;
+  bubbleText = '';
+  bubbleRect: Rect | null = null;
+  private continueZone!: Phaser.GameObjects.Zone;
+  /** 'play' is choosing a move. Other phases are one beat at a time. */
+  phase: 'play' | 'aim' | 'confirm' | 'beat' | 'finale' | 'end' = 'play';
+  continueArmed = false;
+  private nextBeat: (() => void) | null = null;
+  private confirmLayer?: Phaser.GameObjects.Container;
   wheel!: ReturnType<typeof makeWheel>;
   /** Where a move's button is, opening its theme first (used by the tests). */
   revealMove(m: Move) { return this.wheel.reveal(m); }
+  /** Head of the person with this id, in game pixels (used by the tests). */
+  seatOf(id: string) { return this.seatPos.get(id) ?? null; }
+  barLabel(id: string) { return this.seatLabels.get(id)?.text ?? ''; }
   backButton: ReturnType<typeof button> | null = null;
-  private busy = false;
+  busy = false;
   private finaleButtons: Phaser.GameObjects.Container[] = [];
 
   constructor() { super('Social'); }
@@ -48,47 +69,59 @@ export class Social extends Phaser.Scene {
     const st = session.state;
     if (!st) return this.scene.start('Title');
     this.def = sceneDef(packOf(st), data?.sceneId ?? 'dinner');
+    this.tone = toneFor(this.def.setting);
     this.cameras.main.fadeIn(300);
     Object.assign(this, { pending: null, busy: false, finaleButtons: [], backButton: null, confessionalButtons: [] });
     this.seatBars = new Map();
-    this.seatBelow = new Map();
+    this.seatLabels = new Map();
+    this.seatPos = new Map();
+    this.rings = new Map();
+    this.phase = 'play';
+    this.continueArmed = false;
+    this.nextBeat = null;
+    this.bubble = undefined;
+    this.bubbleText = '';
+    this.bubbleRect = null;
+    const progress = st.sceneProgress;
+    const resume = !!(progress && progress.sceneId === this.def.id && progress.week === st.week);
     this.run = new SceneRun(st, this.def);
+    if (resume && progress) this.run.restore(progress);
+    else if (progress) st.sceneProgress = null;
     this.drawSetting();
     const actors = this.ctx.actors;
-    const spots = actors.length === 4
-      ? [[W / 2 - 370, 120], [W / 2 - 130, 60], [W / 2 + 130, 60], [W / 2 + 370, 120]]
-      : actors.length === 3 ? [[W / 2 - 340, 120], [W / 2, 60], [W / 2 + 340, 120]] : [[W / 2, 90]];
+    const spots = seatSpots(actors.length, W);
     for (const [i, a] of actors.entries()) {
       const who = this.run.people.get(a.id)!;
       const key = await loadFace(this, who);
       const bodyKey = await loadBody(this, who);
       if (!this.scene.isActive()) return;
-      this.seat(spots[i][0], spots[i][1], a, key, bodyKey, actors.length > 1 && spots[i][1] === 60);
+      this.seat(spots[i].x, spots[i].y, a, key, bodyKey);
     }
 
-    text(this, 20, 12, `${this.def.spec.title} · week ${st.week}`, 24, COLORS.cream, { fontFamily: DISPLAY });
-    this.apText = text(this, 20, 44, '', 19, '#e8b14a');
+    plateText(this, 20, 16, `${this.def.spec.title} · week ${st.week}`, 22, { fontFamily: DISPLAY, align: 'left' }, 0, 0, this.tone);
+    this.apText = plateText(this, 20, 58, '', 20, { fontStyle: '700', align: 'left' }, 0, 0, this.tone);
     const stage = STAGES[stageFor(st.meters.language)];
-    text(this, W - 20, 16, `${stage.name}\n${stage.feel}`, 15, COLORS.sand, { fontStyle: 'italic', align: 'right' }).setOrigin(1, 0); // two lines, never wrapped
+    this.stageNote(stage.name, stage.feel);
 
-    this.logText = text(this, W / 2, 392, '', 19, COLORS.cream, {
-      align: 'center', wordWrap: { width: W - 160 }, backgroundColor: '#10303acc', padding: { x: 14, y: 8 },
-    }).setOrigin(0.5, 0.5);
-    this.counterText = text(this, W / 2, 470, '', 18, '#f2d7a0', { align: 'center', wordWrap: { width: W - 160 }, fontStyle: 'italic' }).setOrigin(0.5, 0.5);
-    // Subtitle for a recorded line, above the log and clear of the wheel (hub y=612, top choice ~509).
-    this.captionText = text(this, W / 2, 336, '', 16, '#1d211c', {
-      align: 'center', wordWrap: { width: W - 200 },
-      fontFamily: '"Alegreya Sans", "Hiragino Sans", "Noto Sans JP", sans-serif',
-      backgroundColor: '#f3ead4ee', padding: { x: 10, y: 4 },
-    }).setOrigin(0.5).setVisible(false);
+    this.logHead = plateText(this, W / 2, 430, '', 20, { fontStyle: '700' }, 0.5, 0, this.tone);
+    this.logText = plateText(this, W / 2, 458, '', 20, { align: 'center', wordWrap: { width: 700 } }, 0.5, 0, this.tone);
+    this.counterText = plateText(this, W / 2, 520, '', 20, { align: 'center', wordWrap: { width: W - 200 } }, 0.5, 0, this.tone).setVisible(false);
+    this.cueText = text(this, W / 2, 14, '', 18, '#1a120c', {
+      fontStyle: '700', align: 'center', backgroundColor: '#ffe7a3', padding: { x: 14, y: 6 },
+    }).setOrigin(0.5).setVisible(false).setDepth(45);
+    this.sideNote = plateText(this, 16, 468, 'Pick a tone, then a move, then the person you mean.', 16, { fontStyle: '600', align: 'left', wordWrap: { width: 220 }, lineSpacing: 3 }, 0, 0, this.tone);
+    // Voice sits top-right. Bubbles are placed to leave this rectangle clear.
     mountVoiceToggle(this, W - 90, 96);
+    mountSaveButton(this, W - 90, 158, () => this.persist());
     this.events.once('shutdown', () => voice.stop());
+    this.continueZone = this.add.zone(W / 2, H / 2, W, H).setDepth(40);
+    this.continueZone.on('pointerup', () => this.advance());
+    this.continueZone.disableInteractive();
 
     // The moves, grouped by theme on a wheel; what each does shows beside it.
-    const hint = text(this, W / 2 + 330, 612, '', 18, COLORS.sand, { fontStyle: 'italic', wordWrap: { width: 300 } }).setOrigin(0, 0.5);
-    text(this, W / 2 - 330, 612, 'Pick a theme, then a move,\nthen the person you mean.', 17, COLORS.sand, { align: 'right' }).setOrigin(1, 0.5);
+    const hint = plateText(this, W / 2 + 330, 616, '', 16, { fontStyle: '600', align: 'left', wordWrap: { width: 240 } }, 0, 0.5, this.tone);
     this.wheel = makeWheel(this, {
-      x: W / 2, y: 612,
+      x: W / 2, y: 616,
       available: ALL_MOVES.filter((m) => !this.def.hidden?.includes(m)),
       locked: (m) => m === 'inside-joke' && !this.ctx.insidePhrases.length ? 'you two don’t have an inside joke yet. Share a laugh first.'
         : m === 'speak' && !this.run.nextWord ? `you don’t know any ${this.run.pack.lang.name} yet. Ask about theirs, and listen.` : null,
@@ -96,33 +129,59 @@ export class Social extends Phaser.Scene {
       label: (m) => this.label(m),
       hint: (m) => this.run.cutIn?.hint(m) ?? MOVE_HINTS[m] ?? '',
       onPick: (m) => this.pick(m),
-      onHint: (h) => hint.setText(h),
+      onHint: (h) => { hint.setText(h); hint.setVisible(!!h); },
+      tone: this.tone,
     });
     // Keyboard: numbers pick round the wheel; Escape steps back, or cancels choosing a person.
     this.input.keyboard?.on('keydown', (e: KeyboardEvent) => {
-      if (guideOpen(this) || !this.wheel.root.visible) return;
-      if (e.key === 'Escape' && this.pending) { this.pending = null; return this.log('Never mind.'); }
+      if (guideOpen(this)) return;
+      if ((e.key === ' ' || e.key === 'Enter') && this.continueArmed) { this.advance(); return; }
+      if (e.key === 'Escape' && this.phase === 'aim') return this.cancelAim();
+      if (e.key === 'Escape' && this.phase === 'confirm') return this.cancelConfirm();
+      if (!this.wheel.root.visible || (this.phase !== 'play' && this.phase !== 'aim')) return;
       this.wheel.key(e);
     });
     const topic = this.run.topic;
     const fight = topic ? this.run.pack.fights[topic] : null;
     let intro = fight ? `${fight.title}. ${fight.setup(st.partner.name)} The last of your ${this.def.spec.actions} actions decides how it ends.` : this.def.intro;
-    if (this.def.id === 'dinner' && !st.flags.rivalTold) {
+    if (!resume && this.def.id === 'dinner' && !st.flags.rivalTold) {
       st.flags.rivalTold = true;
       intro += `\nFamily politics: ${rivalryReason(st)}`;
     }
-    if (this.run.coldOpen.length) intro += `\n❄ Cold war: ${this.run.coldOpen.join(' and ')} won't speak to you. You start an action down. Someone has to go first.`;
-    this.log(intro);
+    if (this.run.coldOpen.length) intro += `\nCold war: ${this.run.coldOpen.join(' and ')} won't speak to you. You start an action down. Someone has to go first.`;
     this.refreshAp();
     mountDebugPanel(this);
-    if (!seenTips('scene')) showGuide(this, SCENE_TIPS, undefined, 'scene');
+    if (resume && this.ctx.ap <= 0) {
+      this.wheel.setVisible(false);
+      if (this.run.bubble) this.showSpeech(this.run.bubble.by, this.run.bubble.say, this.run.challenge?.text ?? '', this.run.bubble.voiceId, false);
+      this.arm(() => this.finish(), 'This scene is over. Click to see how it went.');
+    } else if (resume) {
+      this.showLog('', 'Picking up where you left off.');
+      if (this.run.bubble) this.showSpeech(this.run.bubble.by, this.run.bubble.say, this.run.challenge?.text ?? '', this.run.bubble.voiceId);
+      this.phase = 'play';
+      this.busy = false;
+    } else {
+      const gloss = takeGloss(intro);
+      if (gloss) this.sideNote.setText(gloss);
+      this.showLog('', intro);
+      this.persist();
+    }
+    if (!seenTips('scene')) showGuide(this, sceneTips(this.def.setting), undefined, 'scene');
+  }
+
+  /** How well you read the room: light text on a solid panel, clear of the portraits and Voice. */
+  private stageNote(name: string, feel: string) {
+    const plain = name === 'Unconscious incompetence'
+      ? `You can't tell yet\n${feel}`
+      : `${name}\n${feel}`;
+    plateText(this, W - 188, 8, plain, 17, { align: 'center', fontStyle: '600', wordWrap: { width: 280 }, lineSpacing: 2 }, 1, 0, this.tone);
   }
 
   private drawSetting() {
     const g = this.add.graphics();
     const p = this.run.pack;
     const label = this.def.props?.label;
-    const tag = (y: number, color = '#5a3a22', size = 17) => label && text(this, W / 2, y, label, size, color).setOrigin(0.5);
+    const tag = (y: number, _color = INK, size = 17) => label && plateText(this, W / 2, y, label, size, {}, 0.5, 0.5, this.tone);
     const flag = (i: number) => p.colors[i % 3];
     g.fillGradientStyle(PASTEL.dusk, PASTEL.dusk, 0x2b2d42, 0x2b2d42, 1).fillRect(0, 0, W, H); // a soft painted evening
     switch (this.def.setting) {
@@ -138,7 +197,7 @@ export class Social extends Phaser.Scene {
         g.fillStyle(0x7a3b22, 1).fillCircle(W / 2 - 30, 252, 20);
         for (let i = 0; i < 6; i++) g.fillStyle(0xf3e6cf, 1).fillCircle(W / 2 + 30 + i * 20, 270, 7); // little cups
         g.fillStyle(0xcfcfcf, 0.35).fillEllipse(W / 2 - 150, 200, 30, 80); // incense smoke
-        tag(300, '#1f2c56', 16);
+        if (label) plateText(this, W / 2 + 150, 248, label, 16, {}, 0.5, 0.5, this.tone);
         break;
       case 'tea': // tatami, a low table, a single scroll
         g.fillStyle(PASTEL.straw, 1).fillRect(0, 230, W, H - 230);
@@ -228,24 +287,27 @@ export class Social extends Phaser.Scene {
     }
   }
 
-  /** A person: round portrait on a body. The back row stands behind the table, so only shows to the waist. */
-  private seat(x: number, y: number, a: Actor, key: string, bodyKey: string, back = false) {
+  /** A person, full length, with a plain-words line under the bar. */
+  private seat(x: number, y: number, a: Actor, key: string, bodyKey: string) {
+    this.seatPos.set(a.id, { x, y });
     const c = this.add.container(x, y);
-    const body = this.add.image(0, 23, bodyKey).setOrigin(0.5, 0).setDisplaySize(110, 150);
-    if (back) body.setCrop(0, 0, 120, 96);
-    const below = back ? 114 : 168; // where the name goes: under the waist, or under the feet
-    this.seatBelow.set(a.id, below);
-    const ring = this.add.circle(0, 0, 48, a.id === 'partner' ? COLORS.clay : COLORS.teal);
-    const face = this.add.image(0, 0, key).setDisplaySize(84, 100);
-    const mask = this.make.graphics({}).fillCircle(x, y, 44);
+    const body = this.add.image(0, 14, bodyKey).setOrigin(0.5, 0).setDisplaySize(96, 118);
+    const nameY = 138;
+    const ring = this.add.circle(0, 0, 42, a.id === 'partner' ? COLORS.clay : COLORS.teal);
+    ring.setStrokeStyle(5, 0x000000, 0);
+    const face = this.add.image(0, 0, key).setDisplaySize(76, 90);
+    const mask = this.make.graphics({}).fillCircle(x, y, 38);
     face.setMask(mask.createGeometryMask());
     const p = this.run.pack;
     const role: Record<string, string> = { partner: 'your partner', ...p.roles, vendor: 'vendor', stranger: 'a stranger', advocate: p.advocate.label };
-    const name = text(this, 0, below, `${a.name} · ${role[a.id] ?? a.role}`, 16, COLORS.cream, { align: 'center' }).setOrigin(0.5, 0);
+    const name = plateText(this, 0, nameY, `${a.name} · ${role[a.id] ?? a.role}`, 16, { align: 'center', wordWrap: { width: 220 } }, 0.5, 0, this.tone);
     const bar = this.add.graphics();
-    c.add([body, ring, face, name, bar]);
+    const label = plateText(this, 0, nameY + 40, '', 17, { fontStyle: '700', align: 'center', wordWrap: { width: 230 } }, 0.5, 0, this.tone);
+    c.add([body, ring, face, name, bar, label]);
     this.seatBars.set(a.id, bar);
-    c.setSize(150, 260).setInteractive({ hitArea: new Phaser.Geom.Rectangle(0, 80, 150, 260), hitAreaCallback: Phaser.Geom.Rectangle.Contains, useHandCursor: true });
+    this.seatLabels.set(a.id, label);
+    this.rings.set(a.id, ring);
+    c.setSize(160, 230).setInteractive({ hitArea: new Phaser.Geom.Rectangle(-80, -48, 160, 230), hitAreaCallback: Phaser.Geom.Rectangle.Contains, useHandCursor: true });
     c.on('pointerup', () => this.aim(a.id));
     this.drawBar(a.id);
   }
@@ -253,78 +315,166 @@ export class Social extends Phaser.Scene {
 
   private drawBar(id: string) {
     const bar = this.seatBars.get(id);
+    const label = this.seatLabels.get(id);
     if (!bar) return;
-    const by = (this.seatBelow.get(id) ?? 168) + 24;
-    bar.clear().fillStyle(0x000000, 0.4).fillRoundedRect(-50, by, 100, 8, 4);
-    bar.fillStyle(id === 'partner' ? COLORS.clay : COLORS.gold, 1).fillRoundedRect(-50, by, Math.max(4, this.standingOf(id)), 8, 4);
+    const by = 160;
+    const value = this.standingOf(id);
+    bar.clear().fillStyle(0x000000, 0.55).fillRoundedRect(-54, by, 108, 10, 5);
+    bar.fillStyle(id === 'partner' ? COLORS.clay : COLORS.gold, 1).fillRoundedRect(-54, by, Math.max(6, value * 1.08), 10, 5);
+    label?.setText(standingPhrase(id, value));
   }
   private drawBars() { this.ctx.actors.forEach((a) => this.drawBar(a.id)); }
 
   private pick(m: Move) {
-    if (this.busy || this.ctx.ap <= 0) return;
-    if (NO_TARGET.includes(m)) return this.apply(m, this.ctx.actors[0].id);
+    if (this.busy || this.phase === 'beat' || this.phase === 'confirm' || this.ctx.ap <= 0) return;
+    if (m === 'excuse') return this.confirmStepOut();
+    if (m === 'speak' && !this.run.nextWord) {
+      this.showLog('Your move', `You don't know any ${this.run.pack.lang.name} yet. Ask about theirs, and listen.`);
+      return;
+    }
     this.pending = m;
+    this.phase = 'aim';
     const st = session.state!;
     const t = this.run.nextTopic;
     const w = this.run.nextWord;
     const hint = m === 'joke' && canPreview(stageFor(st.meters.language))
-      ? `  (It'll be about ${t}${this.ctx.taboos.includes(t) ? ', which is risky here' : ''}.)`
-      : m === 'speak' && w ? (canPreview(stageFor(st.meters.language)) ? `  (You'll try ${w.am}, ${w.roman}: "${w.means}.")` : `  (Something comes to mind: ${w.am}…)`) : '';
-    if (m === 'speak' && !w) return this.log(`You don't know any ${this.run.pack.lang.name} yet. Ask about theirs, and listen.`);
-    this.log(`${this.label(m)}: who at? Click someone.${hint}`);
+      ? `\nIt will be about ${t}${this.ctx.taboos.includes(t) ? ', which is risky here' : ''}.`
+      : m === 'speak' && w ? (canPreview(stageFor(st.meters.language)) ? `\nYou'll try ${w.am}, ${w.roman}: "${w.means}."` : `\nSomething comes to mind: ${w.am}…`) : '';
+    this.showLog('Your move', `Click the person you mean.\nThis is ${this.label(m)}.${hint}`);
+    this.markAll(true);
+  }
+
+  private cancelAim() {
+    this.pending = null;
+    this.phase = 'play';
+    this.markAll(false);
+    this.showLog('', 'Never mind. Pick another tone.');
+    this.wheel.close();
+  }
+
+  private confirmStepOut() {
+    if (this.confirmLayer) return;
+    this.phase = 'confirm';
+    this.wheel.setEnabled(false);
+    const layer = this.add.container(0, 0).setDepth(60);
+    const shade = this.add.rectangle(0, 0, W, H, 0x071018, 0.82).setOrigin(0).setInteractive();
+    const panel = this.add.graphics();
+    paperPanel(panel, W / 2 - 340, 200, 680, 280, 18, this.tone);
+    const ink = this.tone === 'dusk' ? DUSK_INK : INK;
+    const title = text(this, W / 2, 230, 'Step out of the room?', 32, ink, { fontFamily: DISPLAY }).setOrigin(0.5, 0);
+    const body = text(this, W / 2, 290, 'This uses one action and leaves the conversation. You can come back another week.', 22, ink, { align: 'center', wordWrap: { width: 600 } }).setOrigin(0.5, 0);
+    layer.add([shade, panel, title, body]);
+    layer.add(button(this, W / 2 - 160, 420, 280, 64, 'Stay here', () => this.cancelConfirm(), COLORS.teal));
+    layer.add(button(this, W / 2 + 160, 420, 280, 64, 'Yes, step out', () => {
+      this.cancelConfirm();
+      this.begin(this.label('excuse'), 'excuse', this.ctx.actors[0].id);
+    }, COLORS.plum));
+    this.confirmLayer = layer;
+  }
+
+  private cancelConfirm() {
+    this.confirmLayer?.destroy();
+    this.confirmLayer = undefined;
+    this.phase = 'play';
+    this.wheel.setEnabled(true);
   }
 
   private aim(id: string) {
-    if (!this.pending || this.busy) return;
+    if (this.phase !== 'aim' || !this.pending || this.busy) return;
     const m = this.pending;
+    const who = this.ctx.actors.find((a) => a.id === id)?.name ?? '';
     this.pending = null;
-    this.apply(m, id);
+    this.markAll(false);
+    this.begin(`${this.label(m)}, toward ${who}`, m, id);
   }
 
-  private apply(m: Move, target: string) {
-    // remember the tone, for the play style on the wheel's hub
+  /** Beat (a): the move you chose, on its own, before any result. */
+  private begin(line: string, m: Move, target: string) {
+    this.clearSpeech();
+    this.phase = 'beat';
+    this.wheel.setEnabled(false);
+    this.showLog('Your move', line);
+    this.arm(() => this.showResult(m, target));
+  }
+
+  /** Beat (b): the result, the bar changes, then the truth if you misread it. */
+  private showResult(m: Move, target: string) {
     const theme = THEMES.find((t) => t.moves.includes(m));
-    if (theme) { const st = session.state!; st.flags[`tone.${theme.id}`] = Number(st.flags[`tone.${theme.id}`] ?? 0) + 1; }
-
+    if (theme) { const st = session.state!; st.flags[`tone.${theme.id}`] = Number(st.flags[`tone.${theme.id}`] ?? 0) + 1; this.noteStyle(); }
     const r = this.run.play(m, target);
-    this.log(r.text);
-    if (!r.ok) return;
-    this.drawBars();
-    this.counterText.setText('');
-    this.captionText.setText('').setVisible(false);
-    voice.stop();
-    this.refreshAp();
-    saveNow();
-
-    // The counter-action, after a beat.
-    this.busy = true;
-    this.time.delayedCall(900, () => {
-      const c = this.run.counter();
-      this.drawBars();
-      this.counterText.setText(c.challenge ? `${c.say}\n▶ ${c.challenge.text}  Your next move is your answer.` : c.say);
-      this.playVoice(c.voiceId);
-      saveNow();
+    this.wheel.close();
+    if (!r.ok) {
+      this.showLog('What happened', r.text);
+      this.phase = 'play';
       this.busy = false;
-      if (this.def.finale === 'conflict' && this.run.finaleDue) this.time.delayedCall(1200, () => this.showConflictFinale());
-      else if (this.def.finale === 'verdict' && this.run.finaleDue) this.time.delayedCall(1200, () => this.showVerdict());
-      else if (this.run.over) this.time.delayedCall(1400, () => this.finish());
+      this.wheel.setEnabled(this.ctx.ap > 0);
+      return;
+    }
+    this.drawBars();
+    this.refreshAp();
+    if (this.ctx.ap <= 0) this.wheel.setVisible(false);
+    this.showLog('What happened', r.text);
+    this.arm(() => {
+      if (r.missed) {
+        this.showLog('What happened', r.missed);
+        this.arm(() => this.showReply());
+      } else this.showReply();
     });
+  }
+
+  /** Beat (c): the next thing someone says. The previous result is already gone. */
+  private showReply() {
+    const c = this.run.counter();
+    this.drawBars();
+    this.showLog('', '');
+    this.presentReply(c);
+  }
+
+  private presentReply(c: CounterResult) {
+    const canAnswer = this.ctx.ap > 0 && !this.run.finaleDue;
+    if (c.by && (c.challenge || c.say)) this.showSpeech(c.by, c.say, c.challenge?.text ?? '', c.voiceId, canAnswer);
+    else this.clearSpeech();
+    this.persist();
+    if (this.def.finale === 'conflict' && this.run.finaleDue) { this.phase = 'finale'; this.busy = false; this.showConflictFinale(); return; }
+    if (this.def.finale === 'verdict' && this.run.finaleDue) { this.phase = 'finale'; this.busy = false; this.showVerdict(); return; }
+    if (this.run.over || this.ctx.ap <= 0) {
+      this.wheel.setVisible(false);
+      this.refreshAp();
+      this.arm(() => this.finish(), 'This scene is over. Click to see how it went.');
+      return;
+    }
+    this.phase = 'play';
+    this.busy = false;
+    this.wheel.setEnabled(true);
+    this.refreshAp();
+  }
+
+  /** Write the scene, including which action you are on, so a reload can continue. */
+  stash() { return this.persist(); }
+
+  private persist() {
+    const st = session.state;
+    if (!st || !this.run) return saveNow();
+    st.sceneProgress = this.run.capture();
+    return saveNow();
   }
 
   /** The last action of a big fight: choose how it ends (Romano's four styles). */
   private showConflictFinale() {
+    this.clearSpeech();
     this.wheel.setVisible(false);
     this.run.challenge = null;
-    this.counterText.setText('');
+    this.run.bubble = null;
+    this.counterText.setVisible(false);
     const v = this.run.vulnerability;
-    this.log(`Last action. How does this end?${v ? `  (${v} honest moment${v > 1 ? 's' : ''} landed tonight.)` : '  (Nothing honest has landed tonight. Working it out will be hard.)'}`);
+    this.showLog('Last action', `How does this end?${v ? `  (${v} honest moment${v > 1 ? 's' : ''} landed tonight.)` : '  Nothing honest has landed tonight. Working it out will be hard.'}`);
     const styles = Object.keys(CONFLICT_STYLES) as ConflictStyle[];
     const bw = 300, gap = 10, left = (W - (bw * 4 + gap * 3)) / 2;
     styles.forEach((style, i) => {
       const x = left + bw / 2 + i * (bw + gap);
       const b = button(this, x, H - 92, bw, 70, CONFLICT_STYLES[style].label, () => this.endFight(style), [COLORS.clay, COLORS.teal, COLORS.plum, 0x3d6b35][i]);
-      const blurb = text(this, x, H - 44, CONFLICT_STYLES[style].blurb, 14, COLORS.sand, { align: 'center', wordWrap: { width: bw - 10 } }).setOrigin(0.5, 0);
-      this.finaleButtons.push(b, this.add.container(0, 0, [blurb]));
+      const blurb = plateText(this, x, H - 8, CONFLICT_STYLES[style].blurb, 16, { align: 'center', fontStyle: '600', wordWrap: { width: bw - 16 } }, 0.5, 1, this.tone);
+      this.finaleButtons.push(b, blurb);
     });
     saveNow();
   }
@@ -332,10 +482,12 @@ export class Social extends Phaser.Scene {
   /** The confrontation's last action: accuse them, or trust them. */
   private showVerdict() {
     const st = session.state!;
+    this.clearSpeech();
     this.wheel.setVisible(false);
     this.run.challenge = null;
-    this.counterText.setText('');
-    this.log(`Last action. Suspicion: ${Math.round(st.meters.suspicion)}. Do you believe ${st.partner.name}?`);
+    this.run.bubble = null;
+    this.counterText.setVisible(false);
+    this.showLog('Last action', `Suspicion: ${Math.round(st.meters.suspicion)}. Do you believe ${st.partner.name}?`);
     this.finaleButtons.push(
       button(this, W / 2 - 220, H - 90, 380, 76, `Accuse ${st.partner.name}`, () => this.endVerdict(true), COLORS.rust),
       button(this, W / 2 + 220, H - 90, 380, 76, `Trust ${st.partner.name}`, () => this.endVerdict(false), COLORS.teal),
@@ -357,62 +509,92 @@ export class Social extends Phaser.Scene {
   }
 
   private finish() {
+    this.phase = 'end';
+    this.busy = false;
+    this.continueArmed = false;
+    this.nextBeat = null;
+    this.continueZone?.disableInteractive();
+    this.cueText?.setVisible(false);
+    this.clearSpeech();
     const st = session.state!;
+    const missed = this.run.missedRecap.length
+      ? `You misread ${this.run.missedRecap.length === 1 ? 'one moment' : `${this.run.missedRecap.length} moments`} tonight. The real result was shown right after each one.`
+      : '';
     const { news, week } = this.run.finish();
+    st.sceneProgress = null;
     saveNow();
     this.drawBars();
     this.wheel.setVisible(false);
-    this.log(`${this.def.endLine}\nTheir love: ${Math.round(st.meters.loveThem)} · Your spirit: ${Math.round(st.meters.spirit)} · $${st.player.money.toLocaleString()}`);
-    this.counterText.setText([this.run.fightOutcome, ...news, ...week].filter(Boolean).join('\n'));
-    const back = () => (this.backButton = button(this, W / 2, 490, 320, 60, 'Back to the compound', () => {
-      st.pos.tile = [5, 8];
-      saveNow();
-      this.scene.start('Explore');
-    }, COLORS.plum));
+    this.logHead.setY(250);
+    this.logText.setY(286);
+    this.showLog('This scene is over', [
+      this.def.endLine,
+      `Their love: ${Math.round(st.meters.loveThem)} · Your spirit: ${Math.round(st.meters.spirit)} · $${st.player.money.toLocaleString()}`,
+      missed,
+    ].filter(Boolean).join('\n'));
+    this.counterText.setVisible(true).setY(470).setText([this.run.fightOutcome, ...news, ...week].filter(Boolean).join('\n'));
+    const back = () => {
+      this.backButton = button(this, W / 2, 640, 340, 58, 'Back to the compound', () => {
+        st.pos.tile = [5, 8];
+        st.sceneProgress = null;
+        saveNow();
+        this.scene.start('Explore', { arriving: false });
+      }, COLORS.plum);
+    };
     const choices = this.run.confessionalChoices();
     if (!choices.length) return back();
-    this.time.delayedCall(1800, () => this.confessionalBooth(choices, back));
+    this.time.delayedCall(400, () => this.confessionalBooth(choices, back));
   }
 
   /** The talking head: alone with the camera, after a big night. */
   confessionalButtons: ReturnType<typeof button>[] = [];
   private confessionalBooth(choices: ReturnType<SceneRun['confessionalChoices']>, back: () => void) {
     const st = session.state!;
-    const layer = this.add.container(0, 0).setDepth(40);
-    const shade = this.add.rectangle(0, 0, W, H, 0x000000, 0.82).setOrigin(0).setInteractive();
-    const rec = text(this, 40, 30, '● REC  CONFESSIONAL', 22, '#e5484d', { fontStyle: '800' });
-    const about = text(this, W / 2, 110, `About tonight: ${this.run.moment!.text}`, 22, COLORS.cream, { align: 'center', wordWrap: { width: W - 200 } }).setOrigin(0.5, 0);
-    const ask = text(this, W / 2, 190, 'The producer leans in. "So. How do you feel about what happened?"', 20, COLORS.sand, { fontStyle: 'italic', align: 'center', wordWrap: { width: W - 200 } }).setOrigin(0.5, 0);
+    const layer = this.add.container(0, 0).setDepth(80);
+    const shade = this.add.rectangle(0, 0, W, H, 0x071018, 0.96).setOrigin(0).setInteractive();
+    const ink = this.tone === 'dusk' ? DUSK_INK : INK;
+    const rec = plateText(this, 40, 24, 'Recording · Confessional', 20, { fontStyle: '700', align: 'left' }, 0, 0, this.tone);
+    const about = plateText(this, W / 2, 64, `About tonight: ${this.run.moment!.text}`, 20, { align: 'center', wordWrap: { width: W - 200 } }, 0.5, 0, this.tone);
+    const ask = plateText(this, W / 2, 130, 'The producer leans in. "So. How do you feel about what happened?"', 18, { align: 'center', wordWrap: { width: W - 200 } }, 0.5, 0, this.tone);
     layer.add([shade, rec, about, ask]);
     const bw = 380, gap = 18, left = (W - (bw * 3 + gap * 2)) / 2;
     this.confessionalButtons = choices.map((c, i) => {
       const x = left + bw / 2 + i * (bw + gap);
-      const b = button(this, x, 330, bw, 70, c.label, () => {
+      const card = this.add.graphics();
+      paperPanel(card, x - bw / 2, 200, bw, 360, 16, this.tone);
+      const b = button(this, x, 250, bw - 28, 64, c.label, () => {
         const line = this.run.confess(c.kind as ConfessionKind);
         saveNow();
         layer.destroy();
-        this.counterText.setText(`On camera: "${line}"\nIt airs in a few weeks. ${st.partner.name} will see it.`);
+        this.counterText.setVisible(true).setY(500).setText(`On camera: "${line}"\nIt airs in a few weeks. ${st.partner.name} will see it.`);
         back();
       }, [COLORS.teal, COLORS.plum, COLORS.clay][i]);
-      const hint = text(this, x, 372, c.line, 15, COLORS.sand, { align: 'center', wordWrap: { width: bw - 10 }, fontStyle: 'italic' }).setOrigin(0.5, 0);
-      layer.add([b, hint]);
+      const blurb = text(this, x, 330, c.blurb, 18, ink, { align: 'center', wordWrap: { width: bw - 36 } }).setOrigin(0.5, 0);
+      const said = text(this, x, 330 + blurb.height + 16, `You would say: "${c.line}"`, 16, ink, { align: 'center', wordWrap: { width: bw - 36 } }).setOrigin(0.5, 0);
+      layer.add([card, b, blurb, said]);
       return b;
     });
   }
 
   private refreshAp() {
     this.wheel?.refresh();
-    const used = this.ctx.apPerRound - this.ctx.ap;
-    this.apText.setText(`Action ${Math.min(used + 1, this.ctx.apPerRound)} of ${this.ctx.apPerRound} · ${'●'.repeat(this.ctx.ap)}${'○'.repeat(used)}`);
+    this.noteStyle();
+    if (this.ctx.ap <= 0) this.apText.setText('Scene over');
+    else if (this.ctx.ap === 1) this.apText.setText('Last action');
+    else {
+      const used = this.ctx.apPerRound - this.ctx.ap;
+      this.apText.setText(`Action ${used + 1} of ${this.ctx.apPerRound} · ${'●'.repeat(this.ctx.ap)}${'○'.repeat(used)}`);
+    }
   }
 
-  private playVoice(id: string | null) {
+  /** Play a recorded line, and return the subtitle to put in the speech bubble. */
+  private playVoice(id: string | null): string {
     const clip = id ? clipFor(id) : undefined;
-    this.captionText?.setText(clip?.spokenText ?? '').setVisible(!!clip?.spokenText);
-    if (!id) { voice.stop(); return; }
+    const subtitle = clip?.spokenText ?? '';
+    if (!id) { voice.stop(); return subtitle; }
     const parsed = parseVoiceId(id);
     const st = session.state;
-    if (!parsed || !st) { voice.stop(); return; }
+    if (!parsed || !st) { voice.stop(); return subtitle; }
     const who: Parameters<typeof variantFor>[1] = { partner: st.partner.gender, player: st.player.gender };
     for (const [role, person] of this.run.people) {
       if (person.gender === 'm' || person.gender === 'f') {
@@ -422,11 +604,122 @@ export class Social extends Phaser.Scene {
       }
     }
     const variant = variantFor(parsed.speaker, who);
-    if (!variant) { voice.stop(); return; }
+    if (!variant) { voice.stop(); return subtitle; }
     void voice.play({ country: parsed.country, id, variant });
+    return subtitle;
   }
 
-  private log(s: string) { this.logText.setText(s); }
+  private showLog(heading: string, body: string) {
+    this.logHead.setText(heading).setVisible(!!heading);
+    this.logText.setText(body).setVisible(!!body);
+  }
+
+  private noteStyle() {
+    const name = styleName(styleCounts(session.state!));
+    if (!name) return;
+    const gloss = takeGloss(name);
+    if (gloss) this.sideNote.setText(gloss);
+  }
+
+  private arm(next: () => void, cue = 'Click anywhere, or press Space') {
+    this.busy = true;
+    this.phase = 'beat';
+    this.continueArmed = false;
+    this.nextBeat = next;
+    this.cueText.setVisible(false);
+    this.continueZone.disableInteractive();
+    this.time.delayedCall(280, () => {
+      if (!this.scene.isActive() || this.nextBeat !== next) return;
+      this.continueArmed = true;
+      this.cueText.setText(cue).setVisible(true);
+      this.continueZone.setInteractive();
+    });
+  }
+
+  advance() {
+    if (!this.continueArmed || !this.nextBeat) return;
+    const fn = this.nextBeat;
+    this.nextBeat = null;
+    this.continueArmed = false;
+    this.cueText.setVisible(false);
+    this.continueZone.disableInteractive();
+    fn();
+  }
+
+  private showSpeech(by: string, say: string, challenge: string, voiceId: string | null, canAnswer = true) {
+    this.clearSpeech();
+    const actor = this.ctx.actors.find((a) => a.id === by);
+    const name = actor?.name ?? 'Someone';
+    const head = this.seatPos.get(by);
+    if (!head) return;
+    const subtitle = this.playVoice(voiceId);
+    const lines = [say, challenge && !say.includes(challenge) ? challenge : ''].filter(Boolean);
+    let body = lines.join('\n');
+    if (subtitle && !body.includes(subtitle)) body = `${subtitle}\n${body}`;
+    const gloss = takeGloss(`${say}\n${challenge}\n${subtitle}`);
+    if (gloss) body += `\n\n${gloss}`;
+    const cue = canAnswer ? `Answer ${name}` : '';
+    this.bubbleText = `${name}. ${body}${cue ? ` ${cue}` : ''}`;
+    if (canAnswer) this.markSpeaker(by);
+
+    const wrap = 360;
+    const bubbleInk = this.tone === 'dusk' ? DUSK_INK : INK;
+    const nameText = text(this, 0, 0, name, 22, bubbleInk, { fontStyle: '700' }).setOrigin(0.5, 0);
+    const bodyText = text(this, 0, 0, body, 20, bubbleInk, {
+      align: 'center', wordWrap: { width: wrap - 40 }, lineSpacing: 3,
+      fontFamily: '"Alegreya Sans", "Hiragino Sans", "Noto Sans JP", sans-serif',
+    }).setOrigin(0.5, 0);
+    const cueText = text(this, 0, 0, cue, 22, bubbleInk, { fontStyle: '700' }).setOrigin(0.5, 0);
+    const h = 18 + 28 + bodyText.height + (cue ? 8 + cueText.height : 0) + 16;
+    const w = wrap;
+    const rect = placeBubble(head.x, head.y - 42, w, h, W, H, this.obstacles(by), 8);
+    this.bubbleRect = rect;
+    const g = this.add.graphics();
+    const bubbleFill = this.tone === 'dusk' ? 0x10303a : 0xfbf6ea;
+    const bubbleEdge = this.tone === 'dusk' ? 0xf3ead4 : 0x1d1712;
+    g.fillStyle(0x000000, 0.25).fillRoundedRect(3, 5, w, h, 18);
+    g.fillStyle(bubbleFill, 1).fillRoundedRect(0, 0, w, h, 18);
+    g.lineStyle(2, bubbleEdge, 1).strokeRoundedRect(0, 0, w, h, 18);
+    const tailX = Math.max(22, Math.min(w - 22, head.x - rect.x));
+    const tipY = h + 16;
+    g.fillStyle(bubbleFill, 1).fillTriangle(tailX - 12, h - 1, tailX + 12, h - 1, tailX, tipY);
+    g.lineStyle(2, bubbleEdge, 1).lineBetween(tailX - 12, h - 1, tailX, tipY).lineBetween(tailX + 12, h - 1, tailX, tipY);
+    nameText.setPosition(w / 2, 12);
+    bodyText.setPosition(w / 2, 42);
+    cueText.setPosition(w / 2, 46 + bodyText.height);
+    this.bubble = this.add.container(rect.x, rect.y, [g, nameText, bodyText, cueText]).setDepth(35);
+  }
+
+  private obstacles(except: string): Rect[] {
+    const boxes: Rect[] = [
+      { x: 0, y: 0, w: 400, h: 66 },
+      { x: 980, y: 0, w: 300, h: 56 },
+      { x: W - 176, y: 70, w: 168, h: 56 },
+    ];
+    for (const [id, pos] of this.seatPos) {
+      if (id === except) continue;
+      boxes.push({ x: pos.x - 50, y: pos.y - 48, w: 100, h: 96 });
+    }
+    return boxes;
+  }
+
+  private markAll(on: boolean) {
+    for (const ring of this.rings.values()) ring.setStrokeStyle(on ? 6 : 0, 0xffe08a, 1);
+  }
+
+  private markSpeaker(id: string) {
+    this.markAll(false);
+    this.rings.get(id)?.setStrokeStyle(8, 0xffe08a, 1);
+  }
+
+  private clearSpeech() {
+    this.bubble?.destroy();
+    this.bubble = undefined;
+    this.bubbleText = '';
+    this.bubbleRect = null;
+    this.markAll(false);
+    voice.stop();
+  }
 
   /** A move's button label, in this country's words ("Try Amharic", "Try Spanish"…). */
   private label(m: Move) { return m === 'speak' ? this.run.pack.lang.move : MOVE_LABELS[m]; }

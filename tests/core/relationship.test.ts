@@ -42,7 +42,11 @@ describe('conflict styles (Romano)', () => {
     expect(won.deltas.loveThem).toBeGreaterThan(0);
     expect(won.deltas.loveYou).toBeGreaterThan(0);
     const lost = resolveConflict('consensus', { roll: 0.4, vulnerability: 0 });
-    expect(lost.style).toBe('compromise'); // talks broke down
+    expect(lost.style).toBe('consensus');
+    expect(lost.failed).toBe(true);
+    expect(lost.text).toMatch(/fails/);
+    expect(lost.text.toLowerCase()).not.toMatch(/split/);
+    expect(lost.deltas.loveThem).toBeLessThan(0);
   });
 });
 

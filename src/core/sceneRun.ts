@@ -21,6 +21,7 @@ import { rivalOf, jealousy, jealousLine, saboteurChallenge } from './family';
 import { pickWord, wordFits, learnWord, type Word } from './language';
 import { confessionalMoment, confessionalOptions, recordConfessional, type ConfessionKind } from './confessional';
 import { tryCutIn, answerCut, planCut, type CutIn } from './interrupt';
+import type { SceneProgress } from './sceneProgress';
 
 export const ALL_MOVES: Move[] = [
   'flirt', 'joke', 'compliment', 'defer', 'share-true', 'hold-hands',
@@ -29,8 +30,8 @@ export const ALL_MOVES: Move[] = [
 export const NO_TARGET: Move[] = ['excuse'];
 const clamp = (v: number) => Math.max(0, Math.min(100, v));
 
-export interface PlayResult { ok: boolean; text: string; outcome: Outcome; seen: Outcome }
-export interface CounterResult { say: string; challenge: Challenge | null; voiceId: string | null }
+export interface PlayResult { ok: boolean; text: string; outcome: Outcome; seen: Outcome; missed?: string }
+export interface CounterResult { say: string; challenge: Challenge | null; voiceId: string | null; by: string }
 
 /**
  * One social scene's rules, with no Phaser in sight: the Social screen draws it,
@@ -57,8 +58,8 @@ export class SceneRun {
   readonly coldOpen: string[] = []; // who isn't speaking to you as the scene starts
   private lastHidden: string | null = null;
   private last: { move: Move; target: string; outcome: Outcome; seen: Outcome } | null = null;
-  private readonly logStart: number;
-  private readonly sceneWeek: number;
+  private logStart: number;
+  private sceneWeek: number;
   private notes: string[] = [];
   private jealousSeen = new Set<string>();
   private stings = 0;
@@ -66,12 +67,13 @@ export class SceneRun {
   private translated = false;
   /** The partner cut in on this beat. Your next move answers them. */
   cutIn: CutIn | null = null;
-  /**
-   * Voice id for that line: `<country>.interrupt.partner.<key>`.
-   * Playback can speak it once the voice branch lands; the id does not move if the words do.
-   */
+  /** Voice id for that line: `<country>.interrupt.partner.<key>`. */
   cutVoiceId: string | null = null;
   private cutUsed = false;
+  /** Real results the player misread. Shown right away, and again at the end of the scene. */
+  readonly missedRecap: string[] = [];
+  /** The line currently waiting above someone's head, so a reload can put it back. */
+  bubble: { by: string; say: string; voiceId: string | null } | null = null;
 
   constructor(readonly st: GameState, readonly def: SceneDef, seed = st.seed + st.week * 101 + def.id.length) {
     this.rng = makeRng(seed);
@@ -140,7 +142,7 @@ export class SceneRun {
       const actor = this.ctx.actors.find((a) => a.id === id)!;
       const ans = answerSting(this.challenge, actor, st.player.pride, m);
       this.applyDeltas(ans.deltas, scale);
-      lines.push((ans.kind === 'swallow' ? '✓ ' : ans.kind === 'double-down' ? '✗ ' : '… ') + ans.text);
+      lines.push((ans.kind === 'swallow' ? 'You let it go. ' : ans.kind === 'double-down' ? 'You pushed back. ' : 'You let it pass. ') + ans.text);
       st.log.push({ week: st.week, kind: ans.kind === 'swallow' ? 'pride-swallowed' : 'pride-doubled', text: `${actor.name} stung you; you ${ans.kind === 'swallow' ? 'swallowed your pride' : ans.kind === 'double-down' ? 'doubled down' : 'pretended not to hear'}`, weight: ans.coldWar ? 8 : 4 });
       if (ans.coldWar) {
         startColdWar(st, id);
@@ -160,7 +162,7 @@ export class SceneRun {
       const ch = resolveChallenge(this.challenge, m);
       this.applyDeltas(ch.deltas, scale);
       if (ch.honored) this.honored += 1;
-      lines.push((ch.honored ? '✓ ' : '✗ ') + ch.text);
+      lines.push((ch.honored ? 'You gave them what the moment needed. ' : 'That was not what they were hoping for. ') + ch.text);
       st.log.push({ week: st.week, kind: 'challenge', text: `${this.challenge.id}: ${ch.honored ? 'honored' : 'fumbled'}`, weight: ch.honored ? 4 : 6 });
       this.challenge = null;
     }
@@ -199,12 +201,15 @@ export class SceneRun {
     const who = this.ctx.actors.find((a) => a.id === target)?.name ?? target;
 
     let shown = r.text;
+    let missed: string | undefined;
     if (r.reveal) {
-      shown = this.lastHidden ? `${r.text} Turns out: ${this.lastHidden}` : `${r.text} Everything's fine, actually.`;
+      shown = this.lastHidden ? `${r.text} Turns out: ${this.lastHidden}` : r.text;
       this.lastHidden = null;
     } else if (hidden) {
-      shown = `You're pretty sure that went great. ${who} smiles. Probably.`;
+      shown = misreadLine(m, who, this.pack.lang.name);
       this.lastHidden = r.text;
+      missed = `What actually happened: ${r.text} You read that as a win. It was not.`;
+      this.missedRecap.push(`${MOVE_LABELS[m]} with ${who}: ${r.text}`);
       st.log.push({ week: st.week, kind: 'hidden-blunder', text: `Thought "${MOVE_LABELS[m]}" with ${who} went great. It did not.`, weight: 8 });
     }
     if (this.ctx.lecturing >= 3 && m === 'share-yours') {
@@ -221,16 +226,16 @@ export class SceneRun {
     }
     st.log.push({ week: st.week, kind: 'move', text: `${MOVE_LABELS[m]} → ${who}: ${r.outcome}`, weight: r.outcome === 'offend' ? 7 : r.outcome === 'land' ? 3 : 2 });
 
-    const mark = seen === 'land' ? '✓ ' : seen === 'offend' ? '✗ ' : '… ';
+    const mark = seen === 'land' ? 'That landed. ' : seen === 'offend' ? 'That went badly. ' : 'Not much changed. ';
     lines.push(mark + shown + (r.adaptation ? '  (Adapting, not changing who you are.)' : '') + (coined ? `  New inside phrase: "${coined}"` : ''));
     lines.push(...this.notes.splice(0));
     this.last = { move: m, target, outcome: r.outcome, seen };
-    return { ok: true, text: lines.join('\n'), outcome: r.outcome, seen };
+    return { ok: true, text: lines.join('\n'), outcome: r.outcome, seen, missed };
   }
 
   /** Step 3: someone at the table answers your move. */
   counter(): CounterResult {
-    if (!this.last) return { say: '', challenge: null, voiceId: null };
+    if (!this.last) return { say: '', challenge: null, voiceId: null, by: '' };
     const st = this.st;
     const present = (id: string) => this.ctx.actors.some((a) => a.id === id);
     let c = counterMove(this.ctx, this.last, this.rng, this.def.pool, this.pack.family);
@@ -318,7 +323,84 @@ export class SceneRun {
     this.challenge = c.challenge ?? null;
     this.st.log.push({ week: this.st.week, kind: 'counter', text: say, weight: 1 });
     const id = slot ? voiceId(this.pack.id, slot.slot === '@scene' ? this.def.id : slot.slot, slot.speaker, slot.key) : null;
-    return { say, challenge: this.challenge, voiceId: id };
+    const by = c.actorId;
+    this.bubble = by ? { by, say, voiceId: id } : null;
+    return { say, challenge: this.challenge, voiceId: id, by };
+  }
+
+  /** A snapshot of this scene, taken after a whole action (move and reply) has landed. */
+  capture(): SceneProgress {
+    const extras = ['vendor', 'stranger', 'advocate']
+      .filter((id) => this.people.has(id))
+      .map((id) => ({ id, person: this.people.get(id)! }));
+    return {
+      sceneId: this.def.id,
+      week: this.st.week,
+      sceneWeek: this.sceneWeek,
+      ap: this.ctx.ap,
+      apPerRound: this.ctx.apPerRound,
+      round: this.ctx.round,
+      lecturing: this.ctx.lecturing,
+      used: { ...this.ctx.used },
+      honored: this.honored,
+      vulnerability: this.vulnerability,
+      challenge: this.challenge,
+      local: [...this.local.entries()],
+      nextTopic: this.nextTopic,
+      nextWordId: this.nextWord?.id ?? null,
+      lastHidden: this.lastHidden,
+      last: this.last,
+      logStart: this.logStart,
+      stings: this.stings,
+      sabotaged: this.sabotaged,
+      translated: this.translated,
+      jealousSeen: [...this.jealousSeen],
+      rng: this.rng.getState(),
+      fightOutcome: this.fightOutcome,
+      coldOpen: [...this.coldOpen],
+      missedRecap: [...this.missedRecap],
+      extras,
+      bubble: this.bubble,
+    };
+  }
+
+  /** Put a saved scene back. The constructor has already built the cast; this overwrites the live bits. */
+  restore(p: SceneProgress) {
+    this.ctx.ap = p.ap;
+    this.ctx.apPerRound = p.apPerRound;
+    this.ctx.round = p.round;
+    this.ctx.lecturing = p.lecturing;
+    this.ctx.used = { ...p.used };
+    this.honored = p.honored;
+    this.vulnerability = p.vulnerability;
+    this.challenge = p.challenge;
+    this.local.clear();
+    for (const [id, value] of p.local) this.local.set(id, value);
+    this.nextTopic = p.nextTopic;
+    this.nextWord = p.nextWordId ? this.pack.lang.words.find((w) => w.id === p.nextWordId) ?? null : null;
+    this.lastHidden = p.lastHidden;
+    this.last = p.last ? { ...p.last, seen: p.last.outcome } : null;
+    this.logStart = p.logStart;
+    this.sceneWeek = p.sceneWeek;
+    this.stings = p.stings;
+    this.sabotaged = p.sabotaged;
+    this.translated = p.translated;
+    this.jealousSeen = new Set(p.jealousSeen);
+    this.rng.setState(p.rng);
+    this.fightOutcome = p.fightOutcome;
+    this.coldOpen.splice(0, this.coldOpen.length, ...p.coldOpen);
+    this.missedRecap.splice(0, this.missedRecap.length, ...p.missedRecap);
+    this.bubble = p.bubble;
+    for (const extra of p.extras) {
+      this.people.set(extra.id, extra.person);
+      if (extra.id === 'stranger') this.stranger = extra.person as Friend;
+      const actor = this.ctx.actors.find((a) => a.id === extra.id);
+      if (actor) {
+        actor.name = extra.person.name;
+        actor.pride = extra.person.pride;
+        actor.traits = extra.person.traits;
+      }
+    }
   }
 
   /** The confrontation's last action: accuse them, or trust them. */
@@ -379,7 +461,7 @@ export class SceneRun {
     st.flags.fights = Number(st.flags.fights ?? 0) + 1;
     st.log.push({
       week: st.week, kind: 'big-fight',
-      text: `${fight ? fight.title : 'A fight'}: ${CONFLICT_STYLES[res.style].label}${res.valueBroken && touched.length ? ` (gave up on ${touched.join(', ')})` : ''}`,
+      text: `${fight ? fight.title : 'A fight'}: ${CONFLICT_STYLES[res.style].label}${res.failed ? ', and it failed' : ''}${res.valueBroken && touched.length ? ` (gave up on ${touched.join(', ')})` : ''}`,
       weight: 9,
     });
     for (let i = 0; i < res.weeksCost - 1; i++) endWeek(st); // consensus takes longer
@@ -475,4 +557,12 @@ export class SceneRun {
     this.moment = null;
     return opt.line;
   }
+}
+
+/** Stage 1 reads a miss as a win. The joke stays on the player's ego, and the real line follows. */
+function misreadLine(move: Move, who: string, lang: string): string {
+  if (move === 'speak') return `You're pretty sure your ${lang} worked. ${who} smiles. Probably.`;
+  if (move === 'joke') return `You're pretty sure that was funny. ${who} laughs. Probably.`;
+  if (move === 'compliment') return `You're pretty sure that was kind. ${who} smiles. Probably.`;
+  return `You're pretty sure that went great. ${who} smiles. Probably.`;
 }

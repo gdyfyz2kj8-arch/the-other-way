@@ -1,5 +1,5 @@
 import type Phaser from 'phaser';
-import { COLORS, text, button } from './kit';
+import { COLORS, text, button, paperPanel, INK, INK_MUTED } from './kit';
 import { session } from '../game';
 import { LATE_WEEKS, debugSceneFor, jumpDebugRun, showDebugPanel } from '../core/debug';
 
@@ -20,8 +20,7 @@ export function mountDebugPanel(scene: Phaser.Scene) {
   const layer = scene.add.container(0, 0).setScrollFactor(0).setDepth(200000);
 
   const bg = scene.add.graphics();
-  bg.fillStyle(0x10303a, 0.92).fillRoundedRect(X, Y, PW, PH, 10);
-  bg.lineStyle(1, COLORS.gold, 0.85).strokeRoundedRect(X, Y, PW, PH, 10);
+  paperPanel(bg, X, Y, PW, PH, 10);
   // The readout swallows map clicks. The week buttons sit below it and take their own.
   const hit = scene.add.rectangle(X + PW / 2, Y + 29, PW, 58, 0x000000, 0.01).setInteractive();
 
@@ -35,9 +34,9 @@ export function mountDebugPanel(scene: Phaser.Scene) {
     : null;
   const line3 = fam == null ? where : `${where} · family ${fam}`;
 
-  const t1 = text(scene, X + 10, Y + 8, head, 13, COLORS.cream, { fontStyle: '700' });
-  const t2 = text(scene, X + 10, Y + 26, line3, 12, COLORS.sand);
-  const t3 = text(scene, X + 10, Y + 42, meters, 12, COLORS.sand);
+  const t1 = text(scene, X + 10, Y + 8, head, 14, INK, { fontStyle: '700' });
+  const t2 = text(scene, X + 10, Y + 26, line3, 13, INK_MUTED);
+  const t3 = text(scene, X + 10, Y + 42, meters, 13, INK_MUTED);
   layer.add([bg, hit, t1, t2, t3]);
 
   LATE_WEEKS.forEach((jump, i) => {

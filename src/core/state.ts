@@ -7,6 +7,7 @@ import { makeRng } from './rng';
 import { generateCharacter, generatePartner, type Character, type Gender, type Partner } from './characters';
 import type { Friend } from './friends';
 import { newSecret, type SecretState } from './secrets';
+import type { SceneProgress } from './sceneProgress';
 
 export type RelativeRole = 'mother' | 'brother' | 'elder';
 
@@ -63,6 +64,11 @@ export interface GameState {
   /** Things the partner translated… creatively. A friend may catch them. */
   mistranslations: { week: number; said: string; told: string; caught: boolean }[];
   pos: { map: string; tile: [number, number] };
+  /**
+   * Set while a social scene is unfinished, so a reload can pick it up.
+   * Missing on saves written before this field existed.
+   */
+  sceneProgress?: SceneProgress | null;
 }
 
 const other = (g: Gender): Gender => (g === 'f' ? 'm' : 'f');
@@ -107,5 +113,6 @@ export function newGame(seed: number, player: Character, partnerGender: Gender =
     phrasebook: [pack(country).lang.words[0].id],
     mistranslations: [],
     pos: { map: 'compound', tile: pack(country).map.start },
+    sceneProgress: null,
   };
 }
