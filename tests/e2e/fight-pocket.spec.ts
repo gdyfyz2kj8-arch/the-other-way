@@ -76,7 +76,7 @@ test('a fight carries you into each pocket, and both ways out snap you back', as
     const voice = await page.evaluate(() => {
       const see = (o: any, depth: number): boolean => {
         if (!o || depth > 8) return false;
-        if (typeof o.text === 'string' && o.text.startsWith('Voice')) return true;
+        if (typeof o.text === 'string' && /^(Voice|Sound)\b/.test(o.text)) return true;
         const list = o.list || o.children?.list;
         return !!list?.some((c: any) => see(c, depth + 1));
       };
