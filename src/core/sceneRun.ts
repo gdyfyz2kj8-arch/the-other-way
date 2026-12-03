@@ -16,6 +16,7 @@ import { gainScale, familyGainScale, proofChance } from './balance';
 import { sameSexDisapproval } from './wvs';
 import type { GameState, LogEntry } from './state';
 import { stingChallenge, stingChance, answerSting, startColdWar, inColdWar, tryBreakIce } from './pride';
+import { voiceId, pad2, type VoiceSlot } from './voice/id';
 import { rivalOf, jealousy, jealousLine, saboteurChallenge } from './family';
 import { pickWord, wordFits, learnWord, type Word } from './language';
 import { confessionalMoment, confessionalOptions, recordConfessional, type ConfessionKind } from './confessional';
@@ -28,7 +29,7 @@ export const NO_TARGET: Move[] = ['excuse'];
 const clamp = (v: number) => Math.max(0, Math.min(100, v));
 
 export interface PlayResult { ok: boolean; text: string; outcome: Outcome; seen: Outcome }
-export interface CounterResult { say: string; challenge: Challenge | null }
+export interface CounterResult { say: string; challenge: Challenge | null; voiceId: string | null }
 
 /**
  * One social scene's rules, with no Phaser in sight: the Social screen draws it,
@@ -211,16 +212,18 @@ export class SceneRun {
 
   /** Step 3: someone at the table answers your move. */
   counter(): CounterResult {
-    if (!this.last) return { say: '', challenge: null };
+    if (!this.last) return { say: '', challenge: null, voiceId: null };
     const st = this.st;
     const present = (id: string) => this.ctx.actors.some((a) => a.id === id);
     let c = counterMove(this.ctx, this.last, this.rng, this.def.pool, this.pack.family);
+    let slot: VoiceSlot | null = c.line ?? null;
     // A brother you've lost sets you up.
     if (!this.sabotaged && present('brother') && this.rng.next() < 0.4) {
       const sab = saboteurChallenge(st, this.rng);
       if (sab) {
         this.sabotaged = true;
         c = { actorId: 'brother', text: `${this.ctx.actors.find((a) => a.id === 'brother')!.name} grins at you across the room.`, deltas: {}, challenge: sab };
+        slot = { slot: 'sabotage', speaker: 'brother', key: sab.id };
         st.log.push({ week: st.week, kind: 'sabotage', text: sab.id.replace('sabotage-', 'The brother set you up: '), weight: 7 });
       }
     }
@@ -231,6 +234,7 @@ export class SceneRun {
         this.stings += 1;
         const ch = stingChallenge(stinger, this.rng, this.pack.stings);
         c = { actorId: stinger.id, text: `${stinger.name} has a remark for you.`, deltas: {}, challenge: { ...ch, text: fill(ch.text, this.pack) } };
+        slot = ch.voiceKey ? { slot: 'sting', speaker: stinger.id, key: ch.voiceKey } : null;
       }
     }
     this.applyDeltas(c.deltas, stakesScale(this.def.spec.stakes));
@@ -241,14 +245,23 @@ export class SceneRun {
     if (family && present('partner') && !this.translated && stageFor(st.meters.language) <= 1 && this.rng.next() < 0.3) {
       this.translated = true;
       if (st.partner.motive !== 'sincere') {
-        const mt = this.rng.pick(this.pack.lang.mistranslations);
+        const list = this.pack.lang.mistranslations;
+        const index = Math.floor(this.rng.next() * list.length);
+        const mt = list[index];
         st.mistranslations.push({ week: st.week, said: mt.said, told: mt.told, caught: false });
         say += `  ${st.partner.name} translates: "${mt.told}"`;
-      } else say += `  ${this.rng.pick(this.pack.lang.softenings)}`;
+        slot = { slot: 'mistranslation', speaker: 'partner', key: pad2(index + 1) };
+      } else {
+        const list = this.pack.lang.softenings;
+        const index = Math.floor(this.rng.next() * list.length);
+        say += `  ${list[index]}`;
+        slot = { slot: 'softening', speaker: 'partner', key: pad2(index + 1) };
+      }
     }
     this.challenge = c.challenge ?? null;
     this.st.log.push({ week: this.st.week, kind: 'counter', text: say, weight: 1 });
-    return { say, challenge: this.challenge };
+    const id = slot ? voiceId(this.pack.id, slot.slot === '@scene' ? this.def.id : slot.slot, slot.speaker, slot.key) : null;
+    return { say, challenge: this.challenge, voiceId: id };
   }
 
   /** The confrontation's last action: accuse them, or trust them. */

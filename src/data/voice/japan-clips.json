@@ -1,0 +1,74 @@
+{
+  "country": "japan",
+  "voices": {
+    "f": "Rie",
+    "m": "Sho"
+  },
+  "note": "spokenText is what Rie and Sho said: the English line plus a short Japanese phrase. Filenames use the game ids, not provisionalId.",
+  "lines": [
+    {
+      "id": "japan.wedding.partner.a01",
+      "provisionalId": "japan.wedding.ambient.partner",
+      "speaker": "partner",
+      "ttsText": "We did it.",
+      "spokenText": "We did it. やったね.",
+      "gameText": "wedding ambient: squeezes your hand under the table. “We did it,” they whisper."
+    },
+    {
+      "id": "japan.fight.partner.a04",
+      "provisionalId": "japan.fight.ambient.partner",
+      "speaker": "partner",
+      "ttsText": "Mō ii.",
+      "spokenText": "もういい. Never mind.",
+      "gameText": "fight ambient: says “mō ii,” never mind, which absolutely means mind."
+    },
+    {
+      "id": "japan.mistranslation.partner.01",
+      "provisionalId": "japan.mistranslation.told",
+      "speaker": "partner",
+      "ttsText": "She says the weather is very nice today.",
+      "spokenText": "She says the weather is very nice today. いい天気ですね.",
+      "gameText": "mistranslations[0].told"
+    },
+    {
+      "id": "japan.mistranslation.partner.02",
+      "provisionalId": "japan.mistranslation.told.2",
+      "speaker": "partner",
+      "ttsText": "He asks if you like sushi.",
+      "spokenText": "He asks if you like sushi. お寿司、好き？",
+      "gameText": "mistranslations[1].told"
+    },
+    {
+      "id": "japan.mistranslation.partner.03",
+      "provisionalId": "japan.mistranslation.told.3",
+      "speaker": "partner",
+      "ttsText": "She says please, eat more.",
+      "spokenText": "She says please, eat more. もっと食べて.",
+      "gameText": "mistranslations[2].told"
+    },
+    {
+      "id": "japan.softening.partner.01",
+      "provisionalId": "japan.softening.partner",
+      "speaker": "partner",
+      "ttsText": "She says your Japanese is… very brave.",
+      "spokenText": "She says your Japanese is… very brave. 頑張りましたね.",
+      "gameText": "softenings[0] quoted speech"
+    },
+    {
+      "id": "japan.softening.partner.02",
+      "provisionalId": "japan.softening.partner.2",
+      "speaker": "partner",
+      "ttsText": "He says it is fine. Interesting.",
+      "spokenText": "He says it is fine. 大丈夫. Interesting.",
+      "gameText": "softenings[1] quoted speech"
+    },
+    {
+      "id": "japan.family.partner.translate",
+      "provisionalId": "japan.family.translate",
+      "speaker": "partner",
+      "ttsText": "She says welcome.",
+      "spokenText": "She says welcome. ようこそ.",
+      "gameText": "family.translate quoted speech"
+    }
+  ]
+}

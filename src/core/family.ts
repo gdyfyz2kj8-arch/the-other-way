@@ -44,7 +44,7 @@ export function jealousLine(rival: string, name: string, of: string): string {
  * with an embarrassing custom in front of everyone.
  */
 export const SABOTAGE_BELOW = 35;
-const SABOTAGE: Challenge[] = [
+export const SABOTAGE: Challenge[] = [
   {
     id: 'sabotage-eskista',
     text: 'The brother announces that you will now dance eskista, the shoulder dance, for everyone. People start clapping. There is no way out.',

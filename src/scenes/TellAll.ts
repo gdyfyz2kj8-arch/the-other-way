@@ -7,6 +7,10 @@ import { ABOUT_WVS } from '../core/credits';
 import { libraryTellAll, type TellAllLine } from '../core/tellall/library';
 import { chooseTellAllEngine, detectEnv } from '../core/tellall/capability';
 import { aiTellAll } from '../core/tellall/ai';
+import { voice } from '../core/voice/player';
+import { clipFor } from '../core/voice/clips';
+import { parseVoiceId, variantFor } from '../core/voice/id';
+import { mountVoiceToggle } from '../core/voice/toggle';
 
 const COLOR: Record<TellAllLine['speaker'], string> = {
   HOST: '#e8b14a', YOU: '#f3ead4', PARTNER: '#e8a0a0', FAMILY: '#a8d0c8', AUDIENCE: '#9a9a9a', VERDICT: '#ffffff',
@@ -45,6 +49,8 @@ export class TellAll extends Phaser.Scene {
 
     this.speakerText = text(this, W / 2, 352, '', 22, '#e8b14a', { fontStyle: '800' }).setOrigin(0.5, 0);
     this.lineText = text(this, W / 2, 388, '', 24, COLORS.cream, { align: 'center', wordWrap: { width: W - 200 } }).setOrigin(0.5, 0);
+    mountVoiceToggle(this, W - 100, 36);
+    this.events.once('shutdown', () => voice.stop());
 
     const engine = chooseTellAllEngine(detectEnv());
     const start = (lines: TellAllLine[]) => {
@@ -79,6 +85,7 @@ export class TellAll extends Phaser.Scene {
     this.speakerText.setText(l.speaker === 'VERDICT' ? '— THE VERDICT —' : l.speaker === 'YOU' ? session.state!.player.name.toUpperCase() : l.speaker === 'PARTNER' ? session.state!.partner.name.toUpperCase() : l.speaker);
     this.speakerText.setColor(COLOR[l.speaker]);
     this.lineText.setText(l.text).setFontSize(l.speaker === 'VERDICT' ? 30 : 24);
+    this.playVoice(l);
     if (this.i === this.lines.length - 1) {
       text(this, W / 2, H - 112, ABOUT_WVS.short, 13, '#c9b79c', { fontStyle: 'italic', align: 'center', wordWrap: { width: W - 200 } }).setOrigin(0.5);
       button(this, W / 2, H - 60, 320, 64, 'Start a new life', () => {
@@ -89,6 +96,18 @@ export class TellAll extends Phaser.Scene {
     } else {
       text(this, W - 30, H - 30, 'click or space ▸', 18, COLORS.sand).setOrigin(1, 1).setData('hint', true);
     }
+  }
+
+  private playVoice(l: { voiceId?: string; recordable?: boolean; text: string }) {
+    if (!l.recordable || !l.voiceId) { voice.stop(); return; }
+    const parsed = parseVoiceId(l.voiceId);
+    const st = session.state;
+    if (!parsed || !st) { voice.stop(); return; }
+    const variant = variantFor(parsed.speaker, { partner: st.partner.gender, player: st.player.gender });
+    if (!variant) { voice.stop(); return; }
+    const clip = clipFor(l.voiceId);
+    if (clip) this.lineText.setText(`${l.text}\n${clip.spokenText}`);
+    void voice.play({ country: parsed.country, id: l.voiceId, variant });
   }
 
   private advance() {

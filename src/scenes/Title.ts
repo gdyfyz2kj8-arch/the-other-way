@@ -5,6 +5,8 @@ import { showGuide, HOW_TO_PLAY } from '../ui/tutorial';
 import { load } from '../core/save';
 import { session } from '../game';
 import { ABOUT_WVS } from '../core/credits';
+import { voice } from '../core/voice/player';
+import { mountVoiceToggle } from '../core/voice/toggle';
 
 export class Title extends Phaser.Scene {
   constructor() { super('Title'); }
@@ -32,6 +34,7 @@ export class Title extends Phaser.Scene {
       // Browsers only allow sound after a click or key press, so unlock it here.
       const ctx = (this.sound as Phaser.Sound.WebAudioSoundManager).context;
       ctx?.resume?.();
+      voice.unlock();
       prompt.destroy();
       this.showMenu();
     });
@@ -50,6 +53,7 @@ export class Title extends Phaser.Scene {
     }
     button(this, W - 130, 40, 220, 50, '📊 About the data', () => this.aboutPanel(), COLORS.plum);
     button(this, 130, 40, 220, 50, '❓ How to play', () => showGuide(this, HOW_TO_PLAY), COLORS.teal);
+    mountVoiceToggle(this, W / 2, 40);
   }
 
   /** Credits for the World Values Survey: what it is, what it shaped, and the citation. */
