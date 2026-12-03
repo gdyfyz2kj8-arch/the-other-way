@@ -1,6 +1,7 @@
 import { rivalsFor } from './family';
 import type { GameState } from './state';
 import { migrateSecret } from './secrets';
+import { isFightOrigin, isSouvenir } from './fightSmoke';
 
 export const SAVE_KEY = 'otw.save.v1';
 export type SaveResult = { ok: true } | { ok: false; reason: 'storage' };
@@ -50,6 +51,9 @@ export function load(storage: Storage | undefined = defaultStorage()): GameState
     data.confessionals ??= [];
     data.phrasebook ??= ['selam'];
     data.mistranslations ??= [];
+    if ('fightOrigin' in data && !isFightOrigin(data.fightOrigin)) delete data.fightOrigin;
+    if ('souvenirs' in data && !Array.isArray(data.souvenirs)) delete data.souvenirs;
+    else if (Array.isArray(data.souvenirs)) data.souvenirs = data.souvenirs.filter(isSouvenir);
     data.player.region ??= 'any';
     data.partner.region ??= 'east-africa';
     for (const r of data.relatives ?? []) r.region ??= 'east-africa';

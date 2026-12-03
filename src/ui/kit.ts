@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { faceSvg, bodySvg } from '../core/faces';
+import { tintSvg, type Dream } from '../core/fightSmoke';
 import type { Gender, Character } from '../core/characters';
 import { DS, FONTS, css } from './theme';
 
@@ -55,10 +56,13 @@ export function button(scene: Phaser.Scene, x: number, y: number, w: number, h: 
   });
 }
 
-/** Turn a generated face into a Phaser texture (once per seed). */
-export function loadFace(scene: Phaser.Scene, who: Pick<Character, 'faceSeed' | 'gender' | 'region'>): Promise<string> {
+export interface PortraitMood { dream?: Dream; band?: number }
+
+/** Turn a generated face into a Phaser texture (once per seed, and once per dream band). */
+export function loadFace(scene: Phaser.Scene, who: Pick<Character, 'faceSeed' | 'gender' | 'region'>, mood?: PortraitMood): Promise<string> {
   const { faceSeed: seed, gender, region } = who;
-  const key = `face-${gender}-${region}-${seed}`;
+  const suffix = mood?.dream ? `-${mood.dream}-w${mood.band ?? 0}` : '';
+  const key = `face-${gender}-${region}-${seed}${suffix}`;
   if (scene.textures.exists(key)) return Promise.resolve(key);
   return new Promise((resolve) => {
     const img = new Image();
@@ -66,7 +70,8 @@ export function loadFace(scene: Phaser.Scene, who: Pick<Character, 'faceSeed' | 
       if (!scene.textures.exists(key)) scene.textures.addImage(key, img);
       resolve(key);
     };
-    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(faceSvg(seed, { gender: gender as Gender, region }));
+    const svg = faceSvg(seed, { gender: gender as Gender, region });
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(mood?.dream ? tintSvg(svg, mood.dream) : svg);
   });
 }
 
@@ -85,9 +90,10 @@ export function meterBar(scene: Phaser.Scene, x: number, y: number, w: number, l
 }
 
 /** The body that goes under a face (hands, feet, clothes), as a Phaser texture. */
-export function loadBody(scene: Phaser.Scene, who: Pick<Character, 'faceSeed' | 'gender' | 'region'>): Promise<string> {
+export function loadBody(scene: Phaser.Scene, who: Pick<Character, 'faceSeed' | 'gender' | 'region'>, mood?: PortraitMood): Promise<string> {
   const { faceSeed: seed, gender, region } = who;
-  const key = `body-${gender}-${region}-${seed}`;
+  const suffix = mood?.dream ? `-${mood.dream}-w${mood.band ?? 0}` : '';
+  const key = `body-${gender}-${region}-${seed}${suffix}`;
   if (scene.textures.exists(key)) return Promise.resolve(key);
   return new Promise((resolve) => {
     const img = new Image();
@@ -95,6 +101,7 @@ export function loadBody(scene: Phaser.Scene, who: Pick<Character, 'faceSeed' | 
       if (!scene.textures.exists(key)) scene.textures.addImage(key, img);
       resolve(key);
     };
-    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(bodySvg(seed, { gender: gender as Gender, region }));
+    const svg = bodySvg(seed, { gender: gender as Gender, region });
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(mood?.dream ? tintSvg(svg, mood.dream) : svg);
   });
 }

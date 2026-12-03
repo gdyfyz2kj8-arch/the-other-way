@@ -6,6 +6,7 @@ import { foreignTrust, sameSexDisapproval } from './wvs';
 import { makeRng } from './rng';
 import { generateCharacter, generatePartner, type Character, type Gender, type Partner } from './characters';
 import type { Friend } from './friends';
+import type { FightOrigin, SouvenirMushroom } from './fightSmoke';
 import { newSecret, type SecretState } from './secrets';
 
 export type RelativeRole = 'mother' | 'brother' | 'elder';
@@ -51,6 +52,13 @@ export interface GameState {
   suspicionOfYou: number;
   /** Story progress: approved (the elders said yes), fights (count), married… */
   flags: Record<string, boolean | number | string>;
+  /**
+   * Where the couple was standing when a fight carried them into a pocket.
+   * Absent on old saves, and cleared once they snap back.
+   */
+  fightOrigin?: FightOrigin;
+  /** One small mushroom left on a tile a fight started from. Old saves omit this. */
+  souvenirs?: SouvenirMushroom[];
   log: LogEntry[];
   /** Two relatives who compete for your attention: warming to one cools the other. */
   rivals: [string, string];

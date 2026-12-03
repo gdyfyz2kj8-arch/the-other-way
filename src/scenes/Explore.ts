@@ -5,6 +5,8 @@ import { W, H, COLORS, text, loadFace, loadBody, meterBar, button, DISPLAY } fro
 import { PASTEL } from '../ui/theme';
 import { showGuide, seenTips, MAP_TIPS, HOW_TO_PLAY } from '../ui/tutorial';
 import { isoToScreen, screenToIso, TILE_W, TILE_H } from '../core/iso';
+import { enterPocket, settleInterrupted } from '../core/fightSmoke';
+import { creepSmoke, paintMushroom } from './fightPocket';
 import { findPath, type Tile } from '../core/path';
 import { session, saveNow } from '../game';
 import { SECRETS } from '../core/secrets';
@@ -51,6 +53,7 @@ export class Explore extends Phaser.Scene {
     if (!st) return this.scene.start('Title');
     if (st.week > 52 || st.meters.spirit <= 0 || st.flags.exposed) return this.scene.start('TellAll');
     this.pack = packOf(st);
+    settleInterrupted(st);
     audio.warmCountry(st.country, this);
     void audio.playCue({ place: 'explore', country: st.country }, this);
     this.tile = st.pos.tile;
@@ -128,8 +131,16 @@ export class Explore extends Phaser.Scene {
         }
       }
     }
-    // Only what you can actually do this week gets a label and a glowing spot.
     const st = session.state!;
+    for (const s of st.souvenirs ?? []) {
+      if (s.map !== st.pos.map) continue;
+      const { x, y } = isoToScreen(s.tile[0], s.tile[1]);
+      const px = ORIGIN.x + x, py = ORIGIN.y + y;
+      const shroom = this.add.graphics().setDepth(py + TILE_H + 8);
+      paintMushroom(shroom, px + 28, py + TILE_H * 0.72, 1.15, s.kind);
+      world.add(shroom);
+    }
+    // Only what you can actually do this week gets a label and a glowing spot.
     for (const h of this.pack.map.hotspots) {
       const { x, y } = isoToScreen(h.tile[0], h.tile[1]);
       const hol = holidayThisWeek(this.pack, st.week, st.flags);
@@ -211,9 +222,19 @@ export class Explore extends Phaser.Scene {
     }
     const open = availability(st, sceneId);
     if (!open.open) return this.say(open.why ?? 'Not yet.');
-    sceneDef(this.pack, sceneId); // must exist
+    const def = sceneDef(this.pack, sceneId); // must exist
+    const go = () => this.scene.start('Social', { sceneId });
+    if (def.finale === 'conflict') {
+      // The yard is a morning, so the pocket's meters stay on day paper.
+      enterPocket(st, this.pack.map.partnerTile, 'day');
+      creepSmoke(this, 'in', () => {
+        this.cameras.main.fadeOut(260, 78, 56, 89);
+        this.cameras.main.once('camerafadeoutcomplete', go);
+      });
+      return;
+    }
     this.cameras.main.fadeOut(350);
-    this.cameras.main.once('camerafadeoutcomplete', () => this.scene.start('Social', { sceneId }));
+    this.cameras.main.once('camerafadeoutcomplete', go);
   }
 
   /** The next thing on the calendar, so the player knows what's ahead without a map full of locked doors. */
