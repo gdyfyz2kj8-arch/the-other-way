@@ -5,6 +5,9 @@ export interface Rng {
   pick<T>(items: readonly T[]): T;
   weighted<T>(items: readonly (readonly [T, number])[]): T;
   shuffle<T>(items: readonly T[]): T[];
+  /** So a scene can resume after a reload without re-rolling what already happened. */
+  getState(): number;
+  setState(n: number): void;
 }
 
 export function makeRng(seed: number): Rng {
@@ -37,6 +40,8 @@ export function makeRng(seed: number): Rng {
       }
       return out;
     },
+    getState: () => a,
+    setState: (n: number) => { a = n >>> 0; },
   };
 }
 

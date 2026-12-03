@@ -24,9 +24,10 @@ export class CharacterSelect extends Phaser.Scene {
 
   create() {
     this.add.rectangle(0, 0, W, H, COLORS.dark).setOrigin(0);
-    text(this, W / 2, 34, 'Who falls in love this time?', 32, COLORS.cream, { fontFamily: DISPLAY }).setOrigin(0.5);
+    text(this, W / 2, 28, 'Who falls in love this time?', 32, COLORS.cream, { fontFamily: DISPLAY }).setOrigin(0.5);
+    text(this, W / 2, 58, 'These cards are you. Pick one.', 18, '#fff6dc').setOrigin(0.5);
     button(this, 110, 34, 160, 56, '↻ Reroll', () => this.roll(), COLORS.teal);
-    this.go = button(this, W - 150, 34, 260, 56, 'Fly to Addis Ababa ✈', () => this.start());
+    this.go = button(this, W - 170, 34, 300, 56, 'Pick yourself first', () => this.start());
     this.go.setEnabled(false);
     this.destinations();
     this.roll();
@@ -36,6 +37,7 @@ export class CharacterSelect extends Phaser.Scene {
     this.cards.forEach((c) => c.destroy());
     this.cards = [];
     this.chosen = null;
+    this.go.setLabel('Pick yourself first');
     this.go.setEnabled(false);
     const seed = randomSeed();
     const people = [0, 1, 2].map((i) => generateCharacter(seed + i, 'f', 'us'))
@@ -69,6 +71,7 @@ export class CharacterSelect extends Phaser.Scene {
     c.on('pointerup', () => {
       this.chosen = p;
       this.cards.forEach((k) => (k.getData('draw') as (b: boolean) => void)(k === c));
+      this.go.setLabel(`Fly to ${pack(this.country).city} ✈`);
       this.go.setEnabled(true);
     });
     c.setData('draw', draw);
@@ -80,7 +83,7 @@ export class CharacterSelect extends Phaser.Scene {
     const packs = availablePacks();
     const cw = 186, ch = 54, y = 574;
     const gap = (W - packs.length * cw) / (packs.length + 1);
-    text(this, W / 2, y - 44, 'Where are you flying?', 18, COLORS.sand).setOrigin(0.5);
+    text(this, W / 2, y - 44, 'Where are you flying?', 18, '#fff6dc').setOrigin(0.5);
     packs.forEach((p, i) => {
       const x = gap + cw / 2 + i * (cw + gap);
       const c = this.add.container(x, y);
@@ -99,7 +102,7 @@ export class CharacterSelect extends Phaser.Scene {
       c.on('pointerup', () => this.pick(p.id as CountryId));
       this.chips.push({ id: p.id as CountryId, redraw });
     });
-    this.blurb = text(this, W / 2, y + 52, '', 16, COLORS.sand, { align: 'center', fontStyle: 'italic', wordWrap: { width: W - 120 } }).setOrigin(0.5, 0);
+    this.blurb = text(this, W / 2, y + 52, '', 16, '#fff6dc', { align: 'center', fontStyle: '600', wordWrap: { width: W - 120 } }).setOrigin(0.5, 0);
     this.pick(this.country);
   }
 
@@ -107,7 +110,7 @@ export class CharacterSelect extends Phaser.Scene {
     this.country = id;
     this.chips.forEach((c) => c.redraw());
     const p = pack(id);
-    this.go.setLabel(`Fly to ${p.city} ✈`);
+    if (this.chosen) this.go.setLabel(`Fly to ${p.city} ✈`);
     // one WVS fact: the biggest gap from the US, so the choice means something
     const notes = cultureNotes(id).sort((a, b) => Math.abs(b.here - b.us) - Math.abs(a.here - a.us));
     const n = notes[0];

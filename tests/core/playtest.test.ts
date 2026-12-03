@@ -1,0 +1,171 @@
+import { describe, it, expect } from 'vitest';
+import { exploreLine, hiddenFor, placeBubble, seatSpots, separateLabels, standingPhrase, takeGloss, overlaps } from '../../src/ui/layout';
+import { TABLE_PEOPLE_TIP, sceneTips } from '../../src/ui/tutorial';
+import { OPENING_CREDITS } from '../../src/data/credits';
+import { ABOUT_WVS } from '../../src/core/credits';
+import { newGame } from '../../src/core/state';
+import { generateCharacter } from '../../src/core/characters';
+import { save, load, saveBlurb, type SaveResult } from '../../src/core/save';
+import { SceneRun } from '../../src/core/sceneRun';
+import { ETHIOPIA_SCENES } from '../../src/data/ethiopia';
+import { weekNote } from '../../src/core/week';
+import { ETHIOPIA } from '../../src/data/ethiopia';
+
+const memory = () => {
+  const store = new Map<string, string>();
+  return { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k), clear: () => store.clear(), key: () => null, length: 0 } as Storage;
+};
+
+describe('plain words', () => {
+  it('names what a bar measures, in bands', () => {
+    expect(standingPhrase('partner', 52)).toBe('Loves you: a little');
+    expect(standingPhrase('mother', 30)).toBe('Approves of you: not yet');
+    expect(standingPhrase('elder', 80)).toBe('Approves of you: a lot');
+    expect(standingPhrase('stranger', 10)).toBe('Warming to you: not at all');
+  });
+  it('says 1 week, not 1 weeks', () => {
+    expect(hiddenFor(1)).toBe('Hidden for 1 week');
+    expect(hiddenFor(0)).toBe('Hidden for 0 weeks');
+    expect(hiddenFor(4)).toBe('Hidden for 4 weeks');
+  });
+  it('does not replay the week-1 landing line once the week has moved on', () => {
+    const arrival = 'Week 1. You landed at Bole this morning.';
+    const note = weekNote(ETHIOPIA, 2);
+    const line = exploreLine({ week: 2, city: 'Addis Ababa', arrival, note, arriving: true });
+    expect(line).not.toMatch(/landed at/);
+    expect(line).toMatch(/Week 2/);
+    expect(line).toMatch(/Pagume/);
+    expect(exploreLine({ week: 1, city: 'Addis Ababa', arrival, note: null, arriving: true })).toBe(arrival);
+  });
+});
+
+describe('speech bubbles stay on screen', () => {
+  const voice: { x: number; y: number; w: number; h: number } = { x: 1280 - 176, y: 68, w: 168, h: 58 };
+  for (const count of [3, 4]) {
+    it(`a bubble for every person in a ${count}-person scene is fully on screen`, () => {
+      const seats = seatSpots(count);
+      for (const seat of seats) {
+        const others = seats.filter((s) => s !== seat).map((s) => ({ x: s.x - 50, y: s.y - 48, w: 100, h: 96 }));
+        const bubble = placeBubble(seat.x, seat.y - 42, 360, 140, 1280, 720, [voice, { x: 0, y: 0, w: 400, h: 66 }, { x: 980, y: 0, w: 300, h: 56 }, ...others], 8);
+        expect(Math.abs(bubble.x + bubble.w / 2 - seat.x)).toBeLessThanOrEqual(280);
+        expect(bubble.x).toBeGreaterThanOrEqual(8);
+        expect(bubble.y).toBeGreaterThanOrEqual(8);
+        expect(bubble.x + bubble.w).toBeLessThanOrEqual(1272);
+        expect(bubble.y + bubble.h).toBeLessThanOrEqual(712);
+        expect(overlaps(bubble, voice)).toBe(false);
+        for (const head of others) expect(overlaps(bubble, head)).toBe(false);
+      }
+    });
+  }
+  it('nudges labels that would sit on each other', () => {
+    const moved = separateLabels([
+      { x: 100, y: 40, w: 160, h: 28 },
+      { x: 120, y: 48, w: 160, h: 28 },
+    ]);
+    expect(moved[1].y).toBeGreaterThan(moved[0].y);
+  });
+});
+
+describe('a misread is explained, not only later', () => {
+  const game = () => newGame(7, generateCharacter(3, 'f', 'us'));
+  it('keeps the joke, then says what really happened, and does not reuse one line for Amharic', () => {
+    const g = game();
+    g.meters.language = 5;
+    const run = new SceneRun(g, ETHIOPIA_SCENES.dinner, 4);
+    const rude = run.play('hold-hands', 'mother');
+    expect(rude.outcome).toBe('offend');
+    expect(rude.seen).toBe('land');
+    expect(rude.text).toMatch(/pretty sure that went great/);
+    expect(rude.text).not.toMatch(/[✓✗]/);
+    expect(rude.missed).toMatch(/What actually happened/);
+    expect(rude.missed).not.toMatch(/pretty sure/);
+    expect(run.missedRecap.length).toBe(1);
+    run.nextWord = { id: 'beqa', am: 'በቃ', roman: 'beqa', means: 'enough', fits: ['market'], land: 'ok', blunder: 'You told her enough.' };
+    const said = run.play('speak', 'mother');
+    expect(said.text).toMatch(/your Amharic worked/);
+    expect(said.text).not.toMatch(/pretty sure that went great/);
+    if (said.seen !== said.outcome) expect(said.missed).toMatch(/What actually happened/);
+  });
+  it('saves the scene in progress, and an old save without that field still loads', () => {
+    const g = game();
+    const run = new SceneRun(g, ETHIOPIA_SCENES.coffee, 2);
+    run.play('compliment', 'mother');
+    run.counter();
+    g.sceneProgress = run.capture();
+    const again = new SceneRun(g, ETHIOPIA_SCENES.coffee, 2);
+    again.restore(g.sceneProgress);
+    expect(again.ctx.ap).toBe(run.ctx.ap);
+    expect(again.challenge?.id).toBe(run.challenge?.id);
+    const store = memory();
+    const bare = { ...g } as Record<string, unknown>;
+    delete bare.sceneProgress;
+    delete bare.rivals;
+    expect((save(bare as unknown as typeof g, store) as SaveResult).ok).toBe(true);
+    const back = load(store)!;
+    expect(back.sceneProgress).toBeNull();
+    expect(back.player.name).toBe(g.player.name);
+  });
+});
+
+describe('save and load', () => {
+  it('describes a save as week, country, and partner', () => {
+    expect(saveBlurb({ week: 2, partner: { name: 'Meron' }, countryName: 'Ethiopia' })).toBe('Week 2 of 52 · Ethiopia · with Meron');
+    expect(saveBlurb({ week: 1, partner: { name: 'Aya' }, countryName: 'the Philippines' })).toBe('Week 1 of 52 · Philippines · with Aya');
+  });
+  it('loads a save written before scene progress existed', () => {
+    const g = newGame(4, generateCharacter(8, 'm', 'us'));
+    const old = JSON.parse(JSON.stringify(g)) as Record<string, unknown>;
+    for (const k of ['sceneProgress', 'rivals', 'coldWars', 'confessionals', 'phrasebook', 'mistranslations', 'insidePhrases']) delete old[k];
+    const store = memory();
+    store.setItem('otw.save.v1', JSON.stringify(old));
+    const back = load(store)!;
+    expect(back.week).toBe(1);
+    expect(back.sceneProgress).toBeNull();
+    expect(back.phrasebook).toEqual(['selam']);
+    expect(back.partner.name).toBe(g.partner.name);
+  });
+});
+
+describe('credits', () => {
+  it('uses the confirmed names, and one survey citation', () => {
+    expect(OPENING_CREDITS.map((s) => s.heading)).toEqual([
+      'Made by', 'Paintings', 'Voices', 'Music and sound', 'Culture research (WVS)', 'Thanks',
+    ]);
+    expect(OPENING_CREDITS.find((s) => s.heading === 'Made by')?.lines).toEqual(['Ryan Cooper Hall']);
+    expect(OPENING_CREDITS.find((s) => s.heading === 'Paintings')?.lines).toEqual(['Deanna Hart Hall']);
+    expect(OPENING_CREDITS.find((s) => s.heading === 'Voices')?.lines).toEqual(['Character voices made with ElevenLabs']);
+    expect(OPENING_CREDITS.find((s) => s.heading === 'Music and sound')?.lines).toEqual([
+      'Original music and sound effects made with ElevenLabs, plus a few interface sounds synthesized in code',
+    ]);
+    expect(OPENING_CREDITS.find((s) => s.heading === 'Thanks')?.lines).toEqual([
+      'Thank you to the Hall household, and in particular my beautiful and adoring wife, Deanna Hall.',
+    ]);
+    const culture = OPENING_CREDITS.find((s) => s.heading === 'Culture research (WVS)');
+    expect(culture?.lines).toBe(ABOUT_WVS.lines);
+    expect(ABOUT_WVS.citation).toBe(ABOUT_WVS.lines[1]);
+    expect(ABOUT_WVS.citation).toContain('Version 5.0');
+    expect(ABOUT_WVS.citation).toContain('doi:10.14281/18241.20');
+    expect(ABOUT_WVS.short).toContain('doi:10.14281/18241.20');
+    expect(ABOUT_WVS.lines[2]).toBe('The characters are fictional. The survey describes averages, not people.');
+  });
+});
+
+describe('tip copy', () => {
+  it('keeps Ryan\'s table line exactly, and does not use it away from a table', () => {
+    expect(sceneTips('dinner')[0].body).toBe(TABLE_PEOPLE_TIP);
+    expect(sceneTips('coffee')[0].body).toBe(TABLE_PEOPLE_TIP);
+    expect(sceneTips('market')[0].body).not.toMatch(/table/);
+    expect(sceneTips('bonfire')[0].body).not.toMatch(/table/);
+  });
+});
+
+describe('jargon, the first time', () => {
+  it('explains Gursha, the coffee rounds, and Pagume once each', () => {
+    const store = memory();
+    expect(takeGloss('She offers gursha.', store)).toMatch(/bite of food/);
+    expect(takeGloss('Gursha again.', store)).toBeNull();
+    expect(takeGloss('abol, tona, baraka', store)).toMatch(/three rounds/);
+    expect(takeGloss('It is Pagume.', store)).toMatch(/thirteenth month/);
+    expect(takeGloss('the Listener', store)).toMatch(/Listen tone/);
+  });
+});

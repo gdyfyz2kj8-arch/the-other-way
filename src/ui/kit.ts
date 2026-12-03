@@ -2,6 +2,16 @@ import Phaser from 'phaser';
 import { faceSvg, bodySvg } from '../core/faces';
 import type { Gender, Character } from '../core/characters';
 import { DS, FONTS, css } from './theme';
+import { INK, INK_MUTED, PLATE_FILL, PLATE_INK, hexOf, inkFor } from './ink';
+
+export { INK, INK_MUTED, PLATE_FILL, PLATE_INK };
+
+/** A line of ink on a cream plate. Scenes use this wherever words would otherwise sit on the painting. */
+export type InkPlate = Phaser.GameObjects.Container & {
+  text: string;
+  setText(next: string): InkPlate;
+  setVisible(on: boolean): InkPlate;
+};
 
 export const W = 1280;
 export const H = 720; // 16:9, for a computer screen
@@ -24,8 +34,47 @@ export const FONT = FONTS.ui;
 export const DISPLAY = FONTS.display;
 export const HAND = FONTS.hand;
 
-export function text(scene: Phaser.Scene, x: number, y: number, s: string, size = 24, color: string = COLORS.cream, extra: Phaser.Types.GameObjects.Text.TextStyle = {}) {
+export function text(scene: Phaser.Scene, x: number, y: number, s: string, size = 24, color: string = INK, extra: Phaser.Types.GameObjects.Text.TextStyle = {}) {
   return scene.add.text(x, y, s, { fontFamily: FONT, fontSize: `${size}px`, color, ...extra });
+}
+
+/**
+ * Words on a light plate with a 2px ink edge, so they stay readable on navy,
+ * on a painted shirt, or on a cream table.
+ */
+export function plateText(
+  scene: Phaser.Scene, x: number, y: number, s: string, size = 18,
+  extra: Phaser.Types.GameObjects.Text.TextStyle = {}, originX = 0.5, originY = 0.5,
+): InkPlate {
+  const color = (extra.color as string) || INK;
+  const t = text(scene, 0, 0, s, size, color, { fontStyle: '600', align: 'center', ...extra, color }).setOrigin(0.5, 0.5);
+  const g = scene.add.graphics();
+  const c = scene.add.container(x, y, [g, t]);
+  const draw = () => {
+    const w = Math.max(t.width + 18, 28);
+    const h = Math.max(t.height + 12, 22);
+    const ox = (0.5 - originX) * w;
+    const oy = (0.5 - originY) * h;
+    g.clear();
+    g.fillStyle(PLATE_FILL, 1).fillRoundedRect(ox - w / 2, oy - h / 2, w, h, 8);
+    g.lineStyle(2, PLATE_INK, 1).strokeRoundedRect(ox - w / 2, oy - h / 2, w, h, 8);
+    t.setPosition(ox, oy);
+    c.setSize(w, h);
+  };
+  draw();
+  const plate = Object.assign(c, {
+    get text() { return t.text; },
+    setText(next: string) { t.setText(next); draw(); return plate; },
+    setVisible(on: boolean) { c.setVisible(on); return plate; },
+  });
+  return plate;
+}
+
+/** A cream panel with a 2px ink edge. Night stays behind it; the words go on the paper. */
+export function paperPanel(g: Phaser.GameObjects.Graphics, x: number, y: number, w: number, h: number, radius = 18) {
+  g.fillStyle(PLATE_FILL, 1).fillRoundedRect(x, y, w, h, radius);
+  g.lineStyle(2, PLATE_INK, 1).strokeRoundedRect(x, y, w, h, radius);
+  return g;
 }
 
 /** A rounded button: hover highlights it, click (or its keyboard shortcut) presses it. */
@@ -39,12 +88,13 @@ export function button(scene: Phaser.Scene, x: number, y: number, w: number, h: 
     bg.fillRoundedRect(-w / 2, -h / 2, w, h, 12);
   };
   draw(1);
-  const t = text(scene, 0, 0, label, Math.min(26, h * 0.4), COLORS.cream, { fontStyle: '600', align: 'center', wordWrap: { width: w - 16 } }).setOrigin(0.5);
+  let inkColor = inkFor(hexOf(fill));
+  const t = text(scene, 0, 0, label, Math.min(26, Math.max(16, h * 0.42)), inkColor, { fontStyle: '700', align: 'center', wordWrap: { width: w - 16 } }).setOrigin(0.5);
   c.add([bg, t]);
   c.setSize(w, h).setInteractive({ useHandCursor: true });
-  c.on('pointerover', () => { draw(0.85); t.setColor('#ffffff'); });
+  c.on('pointerover', () => draw(0.85));
   c.on('pointerdown', () => draw(0.7));
-  c.on('pointerout', () => { draw(1); t.setColor(COLORS.cream); });
+  c.on('pointerout', () => { draw(1); t.setColor(inkColor); });
   c.on('pointerup', () => { draw(1); onTap(); });
   return Object.assign(c, {
     setEnabled(on: boolean) {
@@ -52,6 +102,7 @@ export function button(scene: Phaser.Scene, x: number, y: number, w: number, h: 
       if (on) c.setInteractive(); else c.disableInteractive();
     },
     setLabel(s: string) { t.setText(s); },
+    setInk(color: string) { inkColor = color; t.setColor(color); },
   });
 }
 
@@ -72,7 +123,7 @@ export function loadFace(scene: Phaser.Scene, who: Pick<Character, 'faceSeed' | 
 
 export function meterBar(scene: Phaser.Scene, x: number, y: number, w: number, label: string, color: number) {
   const g = scene.add.graphics();
-  const t = text(scene, x, y - 22, label, 16, COLORS.sand);
+  const t = text(scene, x, y - 22, label, 16, INK, { fontStyle: '700' });
   return {
     parts: [g, t] as Phaser.GameObjects.GameObject[],
     set(v: number) {

@@ -36,27 +36,39 @@ export function load(storage: Storage | undefined = defaultStorage()): GameState
   try {
     const raw = storage?.getItem(SAVE_KEY);
     if (!raw) return null;
-    const data = JSON.parse(raw);
-    if (!data || data.v !== 1 || !data.player || !data.partner) return null;
-    // fill fields added after a save was written
-    data.insidePhrases ??= [];
-    data.lingering ??= [];
-    data.friends ??= [];
-    data.secret = migrateSecret(data.secret, data.player.seed ?? 1);
-    data.suspicionOfYou ??= 0;
-    data.flags ??= {};
-    data.rivals ??= rivalsFor(data.seed);
-    data.coldWars ??= [];
-    data.confessionals ??= [];
-    data.phrasebook ??= ['selam'];
-    data.mistranslations ??= [];
-    data.player.region ??= 'any';
-    data.partner.region ??= 'east-africa';
-    for (const r of data.relatives ?? []) r.region ??= 'east-africa';
-    return data as GameState;
+    return fillSave(JSON.parse(raw));
   } catch {
     return null;
   }
+}
+
+/** Fields added after a save was written. Old saves omit them; they stay optional. */
+export function fillSave(data: unknown): GameState | null {
+  if (!data || typeof data !== 'object') return null;
+  const saved = data as GameState;
+  if (saved.v !== 1 || !saved.player || !saved.partner) return null;
+  saved.insidePhrases ??= [];
+  saved.lingering ??= [];
+  saved.friends ??= [];
+  saved.secret = migrateSecret(saved.secret, saved.player.seed ?? 1);
+  saved.suspicionOfYou ??= 0;
+  saved.flags ??= {};
+  saved.rivals ??= rivalsFor(saved.seed);
+  saved.coldWars ??= [];
+  saved.confessionals ??= [];
+  saved.phrasebook ??= ['selam'];
+  saved.mistranslations ??= [];
+  saved.sceneProgress ??= null;
+  saved.player.region ??= 'any';
+  saved.partner.region ??= 'east-africa';
+  for (const r of saved.relatives ?? []) r.region ??= 'east-africa';
+  return saved;
+}
+
+/** One line a non-gamer can read on the Load game button. */
+export function saveBlurb(st: { week: number; partner: { name: string }; countryName: string }): string {
+  const place = st.countryName.replace(/^the /i, '');
+  return `Week ${st.week} of 52 · ${place} · with ${st.partner.name}`;
 }
 
 /** Export as a file the player can keep, and import it back. */
@@ -64,7 +76,7 @@ export const exportSave = (state: GameState) => btoa(unescape(encodeURIComponent
 export function importSave(text: string): GameState | null {
   try {
     const data = JSON.parse(decodeURIComponent(escape(atob(text.trim()))));
-    return data?.v === 1 ? (data as GameState) : null;
+    return fillSave(data);
   } catch {
     return null;
   }

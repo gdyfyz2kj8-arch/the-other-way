@@ -67,8 +67,9 @@ export function showGuide(scene: Phaser.Scene, pages: GuidePage[], onDone?: () =
       const sx = p.spot.x + p.spot.w / 2, sy = p.spot.y + p.spot.h / 2;
       cx = sx < W / 2 ? W - cw / 2 - 40 : cw / 2 + 40;
       cy = Math.min(Math.max(sy, ch / 2 + 30), H - ch / 2 - 30);
-      if (p.spot.w > W * 0.6) { cx = W / 2; cy = sy < H / 2 ? H - ch / 2 - 30 : ch / 2 + 30; }
+      if (p.spot.w > W * 0.6) { cx = W / 2; cy = sy < H / 2 ? H - ch / 2 - 90 : ch / 2 + 30; }
     }
+    cy = Math.max(ch / 2 + 12, Math.min(cy, H - 96 - ch / 2)); // stay above Back / Next, which do not move
     const card = scene.add.graphics();
     card.fillStyle(0x000000, 0.3).fillRoundedRect(cx - cw / 2, cy - ch / 2 + 6, cw, ch, 20);
     card.fillStyle(0xfbf6ea, 1).fillRoundedRect(cx - cw / 2, cy - ch / 2, cw, ch, 20); // paper
@@ -85,12 +86,13 @@ export function showGuide(scene: Phaser.Scene, pages: GuidePage[], onDone?: () =
     }
     layer.add(text(scene, cx, y, p.body, full ? 21 : 19, '#1d211c', { align: 'center', wordWrap: { width: cw - 70 }, lineSpacing: 6 }).setOrigin(0.5, 0));
 
-    // page dots, then Back / Next
-    const by = top + ch - 40;
-    pages.forEach((_, k) => layer.add(scene.add.circle(cx - (pages.length - 1) * 9 + k * 18, by - 44, 5, k === i ? 0xb8322d : 0xc9b994)));
-    if (i > 0) layer.add(button(scene, cx - cw / 2 + 100, by, 150, 50, '◀ Back', back, COLORS.plum));
-    layer.add(button(scene, cx + cw / 2 - 110, by, 170, 50, i === pages.length - 1 ? 'Let’s go' : 'Next ▶', next));
-    layer.add(button(scene, cx, by, 130, 44, 'Skip', close, 0x7d6c4c));
+    // Page dots travel with the card. Back and Next stay put, so a second click
+    // in the same place cannot land on the other button when the card moves.
+    const by = H - 40;
+    pages.forEach((_, k) => layer.add(scene.add.circle(W / 2 - (pages.length - 1) * 9 + k * 18, by - 48, 5, k === i ? 0xb8322d : 0xc9b994)));
+    if (i > 0) layer.add(button(scene, 180, by, 160, 50, '◀ Back', back, COLORS.plum));
+    layer.add(button(scene, W - 190, by, 180, 50, i === pages.length - 1 ? 'Let’s go' : 'Next ▶', next));
+    layer.add(button(scene, W / 2, by, 140, 46, 'Skip', close, 0x7d6c4c));
     layer.setScrollFactor(0, 0, true);
   };
   render();
@@ -127,7 +129,7 @@ const person = (scene: Phaser.Scene, g: Phaser.GameObjects.Graphics, x: number, 
 export const HOW_TO_PLAY: GuidePage[] = [
   {
     title: 'Welcome to The Other Way',
-    body: 'You fall in love with someone from another country and move there for one year. Win over their family, survive the wedding, and find out if their love is real. All you need is the mouse: point at things and click.',
+    body: 'You fall in love abroad, and for one year you live where they live. Their family is before you, the wedding is before you, and the truth of their love is yet to show itself. You need only the mouse: point where you would go, and click.',
     draw: (s, g, cx, cy) => {
       person(s, g, cx - 50, cy - 10, 0xb8322d);
       person(s, g, cx + 50, cy - 10, 0x1f6f78);
@@ -136,7 +138,7 @@ export const HOW_TO_PLAY: GuidePage[] = [
   },
   {
     title: '1. Your week on the map',
-    body: 'Each week begins on a little map of your new neighborhood. Click any spot to walk there. The dark labels tell you what happens at each place and how many actions it takes. Not up for anything? Click “Quiet week” to rest and move on.',
+    body: 'Each week opens on a small map of your new streets. Click the open ground, and you walk. The dark labels name what waits there, and how many turns it asks. If you need rest, click Quiet week, and let the week pass.',
     draw: (s, g, cx, cy) => {
       for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) {
         const x = cx - 120 + i * 80 - j * 40, y = cy - 40 + j * 40 + i * 0;
@@ -148,7 +150,7 @@ export const HOW_TO_PLAY: GuidePage[] = [
   },
   {
     title: '2. Talking to people',
-    body: 'When you arrive, the people there appear at the top of the screen. You get a few actions, shown as dots at the top left. For each one, use the wheel at the bottom: click a tone (say, “Open up”), then a move (“Compliment”), then the person you mean. Each move tells you what it might cost. Sometimes your partner cuts in, to save you or to make it worse. You answer with the same wheel.',
+    body: 'You arrive, and the people are already gathered for you. The line at the top left counts the turns you still have. On the wheel, choose how you will speak, then what you will say, then whom you mean. Nothing is sprung on you: each choice tells its cost before you commit. Sometimes your partner cuts in, to save you or to make it worse. You answer with the same wheel.',
     draw: (s, g, cx, cy) => {
       person(s, g, cx - 130, cy - 40, 0x7b5f6e);
       person(s, g, cx, cy - 40, 0x739660);
@@ -165,7 +167,7 @@ export const HOW_TO_PLAY: GuidePage[] = [
   },
   {
     title: '3. Reading the room',
-    body: 'The box in the middle tells you how it went. The little bar under each person shows how much they like you. On the map, “Their love” is how much your partner loves you, and “Your spirit” is how you’re holding up. If your spirit runs out, you fly home.',
+    body: 'The box in the middle tells you how the moment landed. The words under each person say how they feel toward you now. On the map, Their love is your partner’s heart for you, and Your spirit is your own strength. Keep them both, for if your spirit fails, you fly home.',
     draw: (s, g, cx, cy) => {
       const bar = (y: number, label: string, v: number, color: number) => {
         g.fillStyle(0x0a222a, 1).fillRoundedRect(cx - 150, y, 300, 14, 7);
@@ -176,8 +178,8 @@ export const HOW_TO_PLAY: GuidePage[] = [
     },
   },
   {
-    title: '4. Tones and costs',
-    body: 'The wheel groups your moves by tone: Listen, Show respect, Open up, Romance, Lighten up, and Step out. Each move says what it might cost before you choose. Listening is almost always safe; jokes and romance are fun but risky in front of a strict family. Lean on a tone and the wheel starts calling you by it: the Listener, the Romantic…',
+    title: '4. Ways of speaking, and what they cost',
+    body: 'The wheel sorts your choices by the way you speak: Listen, Show respect, Open up, Romance, Lighten up, and Step out. Each one names its cost before you take it. To listen is almost always welcome; a joke, or a touch of romance, may delight or may wound. Lean on one way long enough, and the wheel will name you for it.',
     draw: (s, _g, cx, cy) => [
       text(s, cx, cy - 50, 'Safe:  Listen · Show respect · a Compliment', 19, '#1f6f78', { fontStyle: '700' }).setOrigin(0.5),
       text(s, cx, cy + 10, 'Risky:  Lighten up · Romance in public', 19, '#b8322d', { fontStyle: '700' }).setOrigin(0.5),
@@ -186,7 +188,7 @@ export const HOW_TO_PLAY: GuidePage[] = [
   },
   {
     title: '5. The year ahead',
-    body: 'Over 52 weeks you’ll meet the family, ask the elders for permission to marry, have a big fight (your last action in it decides how it ends), celebrate holidays, get married, and live as newlyweds. Somewhere along the way, you may start to wonder if your partner is hiding something.',
+    body: 'Fifty-two weeks carry you on: you meet the family, you ask the elders, you weather one great fight, you keep the holidays, and you marry. Your last turn in the fight decides how it ends. Somewhere in the year, you may wonder what your partner keeps from you.',
     draw: (s, g, cx, cy) => {
       const steps = ['Arrive', 'Family', 'Elders', 'Fight', 'Wedding', 'Married', 'Tell-All'];
       g.lineStyle(4, 0xc9b994, 1).lineBetween(cx - 330, cy, cx + 330, cy);
@@ -199,7 +201,7 @@ export const HOW_TO_PLAY: GuidePage[] = [
   },
   {
     title: '6. The Tell-All',
-    body: 'At the end of the year you sit on the couch for the Tell-All, where the whole story comes out: true love, a narrow escape, or something in between. There’s no single right way to play, and mistakes make the best stories. The game saves by itself; “Continue” picks up where you left off.',
+    body: 'At the year’s end you sit on a couch, and the Tell-All lays the whole story out. It may be true love, or a narrow escape, or a thing that lies between. There is no single right road, and your stumbles make the finer tale. The game keeps your place: Load game brings you back to it.',
     draw: (s, g, cx, cy) => {
       g.fillStyle(0x6a2506, 1).fillRoundedRect(cx - 170, cy + 10, 340, 50, 20);
       person(s, g, cx - 60, cy - 40, 0xb8322d);
@@ -211,14 +213,27 @@ export const HOW_TO_PLAY: GuidePage[] = [
 
 /** The first time on the map: where things are. */
 export const MAP_TIPS: GuidePage[] = [
-  { title: 'Your map', body: 'This is your new neighborhood. Click any open spot to walk there. Each dark label is something you can do; walk onto it to start.', spot: { x: 300, y: 150, w: 980, h: 470 } },
-  { title: 'How you’re doing', body: '“Their love” is your partner’s love for you. “Your spirit” is your own wellbeing. Keep both up.', spot: { x: 12, y: 12, w: 410, h: 118 } },
-  { title: 'Moving time along', body: '“Quiet week” rests and skips to next week. “Phrasebook” holds words you’ve learned. “By the numbers” shows real survey facts about this country.', spot: { x: 12, y: H - 220, w: 1260, h: 210 } },
+  { title: 'Your map', body: 'This is your new neighborhood, and it will hold you. Click the open ground, and you walk. Each dark label is a thing you may do; step onto it when you are ready.', spot: { x: 300, y: 150, w: 980, h: 470 } },
+  { title: 'How you’re doing', body: 'Their love is your partner’s heart for you. Your spirit is the strength you carry. Tend them both, and the year will tend you.', spot: { x: 12, y: 12, w: 410, h: 118 } },
+  { title: 'Moving time along', body: 'Quiet week lets you rest, and the week goes by. Phrasebook keeps the words you have learned. By the numbers tells what the surveys say of this country, so you need not guess.', spot: { x: 12, y: H - 220, w: 1260, h: 210 } },
 ];
 
-/** The first time in a scene: how a turn works. */
-export const SCENE_TIPS: GuidePage[] = [
-  { title: 'The people here', body: 'Everyone in this scene is at the top. The bar under each person shows how much they like you.', spot: { x: 160, y: 30, w: 960, h: 300 } },
-  { title: 'Your actions', body: 'These dots are how many actions you have left here. When they run out, the scene ends.', spot: { x: 12, y: 40, w: 330, h: 34 } },
-  { title: 'Taking a turn', body: 'Your moves sit on this wheel, grouped by tone. Click a tone (like Listen), then a move, then the person you mean. Each move says what it might cost you. The middle takes you back. If your partner cuts in, the line under the story is them. Your next move answers them, and hovering a move says what that tone does right now.', spot: { x: 180, y: 500, w: 920, h: 216 } },
-];
+/** Settings where the people are gathered around a table. Ryan's line names the table, so it stays there. */
+const AT_A_TABLE = new Set(['dinner', 'coffee', 'feast', 'tea']);
+
+/** Ryan's wording, unchanged, including the grammar. */
+export const TABLE_PEOPLE_TIP = 'The ones who matter right now, is everyone at this table. The status bar under each character represents how they are currently feeling about you.';
+
+/** The first time in a scene: how a turn works. Table scenes use Ryan's line. Other settings do not pretend there is a table. */
+export const SCENE_TIPS: GuidePage[] = sceneTips('dinner');
+export function sceneTips(setting: string): GuidePage[] {
+  const people = AT_A_TABLE.has(setting)
+    ? TABLE_PEOPLE_TIP
+    : 'The ones who matter right now are the people gathered here with you. The status bar under each character represents how they are currently feeling about you.';
+  return [
+    // The gold frame sits above the hair, not across a face.
+    { title: 'The people here', body: people, spot: { x: 70, y: 150, w: 1140, h: 300 } },
+    { title: 'Your turns', body: 'This line counts the turns still left to you. When it says the scene is over, you have done what this hour asked.', spot: { x: 12, y: 36, w: 420, h: 36 } },
+    { title: 'Taking a turn', body: 'Your choices rest on the wheel, sorted by the way you mean to speak. Click a way of speaking, then a choice, then the person you mean. Each choice tells its cost before you spend it, and the heart of the wheel brings you back. If your partner cuts in, that line is theirs, and your next choice answers them.', spot: { x: 300, y: 500, w: 680, h: 210 } },
+  ];
+}

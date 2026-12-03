@@ -1,14 +1,20 @@
 import Phaser from 'phaser';
-import { W, H, COLORS, text, button, DISPLAY } from '../ui/kit';
+import { W, H, COLORS, text, button, DISPLAY, INK, paperPanel } from '../ui/kit';
 import { PASTEL } from '../ui/theme';
 import { showGuide, HOW_TO_PLAY } from '../ui/tutorial';
-import { load } from '../core/save';
+import { load, saveBlurb } from '../core/save';
 import { session } from '../game';
+import { packOf } from '../data/packs';
+import { CREDITS_CONTINUE, CREDITS_TITLE, OPENING_CREDITS } from '../data/credits';
 import { ABOUT_WVS } from '../core/credits';
 import { voice } from '../core/voice/player';
 import { mountVoiceToggle } from '../core/voice/toggle';
 import { debugQuery, debugSceneFor, jumpDebugRun } from '../core/debug';
 import { mountDebugPanel } from '../ui/debugPanel';
+
+const CREDITS_SEEN = 'tow-credits-seen';
+const seenCredits = () => { try { return localStorage.getItem(CREDITS_SEEN) === '1'; } catch { return false; } };
+const markCreditsSeen = () => { try { localStorage.setItem(CREDITS_SEEN, '1'); } catch { /* private mode */ } };
 
 export class Title extends Phaser.Scene {
   constructor() { super('Title'); }
@@ -34,48 +40,91 @@ export class Title extends Phaser.Scene {
     g.fillStyle(0x4f7f6a, 1).fillEllipse(W * 0.6, H * 1.06, 1300, 220);
 
     text(this, W / 2, 120, 'The Other Way', 84, COLORS.cream, { fontFamily: DISPLAY, shadow: { offsetY: 3, color: '#1f2c56', blur: 8, fill: true } }).setOrigin(0.5);
-    text(this, W / 2, 200, 'A love story. Allegedly.', 28, COLORS.sand, { fontStyle: 'italic' }).setOrigin(0.5);
-
-    const prompt = text(this, W / 2, H - 90, 'Click to begin', 34, COLORS.cream, { fontStyle: '700' }).setOrigin(0.5);
-    this.tweens.add({ targets: prompt, alpha: 0.35, duration: 900, yoyo: true, repeat: -1 });
-
-    this.input.keyboard?.once('keydown', () => this.input.emit('pointerup'));
-    this.input.once('pointerup', () => {
-      // Browsers only allow sound after a click or key press, so unlock it here.
+    // The first click or key is what browsers require before sound can play.
+    const unlock = () => {
       const ctx = (this.sound as Phaser.Sound.WebAudioSoundManager).context;
       ctx?.resume?.();
       voice.unlock();
-      prompt.destroy();
-      this.showMenu();
-    });
-  }
+    };
+    this.input.keyboard?.on('keydown', unlock);
+    this.input.on('pointerdown', unlock);
 
-  private showMenu() {
     const saved = load();
-    if (saved) {
-      button(this, W / 2 - 170, H - 90, 300, 72, `Continue (week ${saved.week})`, () => {
-        session.debug = false;
-        session.state = saved;
-        this.scene.start('Explore');
-      });
-      button(this, W / 2 + 170, H - 90, 300, 72, 'New run', () => this.scene.start('CharacterSelect'), COLORS.teal);
-    } else {
-      button(this, W / 2, H - 90, 340, 72, 'Start a new life', () => this.scene.start('CharacterSelect'));
-    }
-    button(this, W - 130, 40, 220, 50, '📊 About the data', () => this.aboutPanel(), COLORS.plum);
-    button(this, 130, 40, 220, 50, '❓ How to play', () => showGuide(this, HOW_TO_PLAY), COLORS.teal);
+    this.loadDetail = saved
+      ? saveBlurb({ week: saved.week, partner: saved.partner, countryName: packOf(saved).name })
+      : 'No saved game yet';
+    button(this, 430, 600, 340, 76, 'New game', () => { unlock(); this.newGame(!!saved); }, COLORS.teal);
+    const loadBtn = button(this, 850, 600, 340, 76, 'Load game', () => {
+      unlock();
+      if (!saved) return;
+      session.state = saved;
+      this.scene.start('Explore');
+    });
+    loadBtn.setEnabled(!!saved);
+    text(this, 850, 656, this.loadDetail, 18, '#fff6dc', { align: 'center', wordWrap: { width: 400 }, fontStyle: '600' }).setOrigin(0.5, 0);
+
+    text(this, W / 2, 200, 'A love story. Allegedly.', 28, '#fff8ec').setOrigin(0.5);
+    button(this, W - 130, 40, 220, 50, '📊 About the data', () => { unlock(); this.aboutPanel(); }, COLORS.plum);
+    button(this, 130, 40, 220, 50, '❓ How to play', () => { unlock(); showGuide(this, HOW_TO_PLAY); }, COLORS.teal);
+    button(this, 130, 108, 220, 50, 'Credits', () => { unlock(); this.showCredits(false); }, COLORS.plum);
     mountVoiceToggle(this, W / 2, 40);
     mountDebugPanel(this);
+    if (!seenCredits()) this.showCredits(true);
+  }
+
+  /** Shown once at the start, and again from the Credits button. Ink on a cream plate. */
+  private showCredits(markSeen: boolean) {
+    const layer = this.add.container(0, 0).setDepth(3000);
+    const shade = this.add.rectangle(0, 0, W, H, 0x071018, 1).setOrigin(0).setInteractive();
+    const panel = this.add.graphics();
+    paperPanel(panel, 36, 12, W - 72, H - 24, 18);
+    layer.add([shade, panel]);
+    let y = 26;
+    const title = text(this, W / 2, y, CREDITS_TITLE, 36, INK, { fontFamily: DISPLAY }).setOrigin(0.5, 0);
+    layer.add(title);
+    y += title.height + 8;
+    const wrap = W - 140;
+    for (const section of OPENING_CREDITS) {
+      const head = text(this, W / 2, y, section.heading, 20, INK, { fontStyle: '700' }).setOrigin(0.5, 0);
+      layer.add(head);
+      y += head.height + 2;
+      const body = text(this, W / 2, y, section.lines.join('\n'), 16, INK, {
+        align: 'center', wordWrap: { width: wrap }, lineSpacing: 3,
+      }).setOrigin(0.5, 0);
+      layer.add(body);
+      y += body.height + 10;
+    }
+    layer.add(button(this, W / 2, H - 48, 280, 56, CREDITS_CONTINUE, () => {
+      if (markSeen) markCreditsSeen();
+      layer.destroy();
+    }, COLORS.teal));
+  }
+
+  /** The line under Load game. Tests read it. */
+  loadDetail = '';
+
+  private newGame(hasSave: boolean) {
+    if (!hasSave) return this.scene.start('CharacterSelect');
+    const layer = this.add.container(0, 0).setDepth(80);
+    const shade = this.add.rectangle(0, 0, W, H, 0x071018, 0.94).setOrigin(0).setInteractive();
+    const panel = this.add.graphics();
+    paperPanel(panel, W / 2 - 360, 160, 720, 360, 20);
+    const title = text(this, W / 2, 190, 'Start a new game?', 36, INK, { fontFamily: DISPLAY }).setOrigin(0.5, 0);
+    const body = text(this, W / 2, 260, `This replaces the game you saved.\n${this.loadDetail}`, 22, INK, { align: 'center', wordWrap: { width: 620 } }).setOrigin(0.5, 0);
+    layer.add([shade, panel, title, body]);
+    layer.add(button(this, W / 2 - 170, 440, 300, 70, 'Keep this save', () => layer.destroy(), COLORS.teal));
+    layer.add(button(this, W / 2 + 170, 440, 300, 70, 'Replace it', () => this.scene.start('CharacterSelect'), COLORS.plum));
   }
 
   /** Credits for the World Values Survey: what it is, what it shaped, and the citation. */
   private aboutPanel() {
     const layer = this.add.container(0, 0).setDepth(50);
     const shade = this.add.rectangle(0, 0, W, H, 0x000000, 0.85).setOrigin(0).setInteractive();
-    const panel = this.add.graphics().fillStyle(COLORS.panel, 1).fillRoundedRect(80, 30, W - 160, H - 60, 22);
-    const title = text(this, W / 2, 54, ABOUT_WVS.title, 30, COLORS.cream, { fontStyle: '800' }).setOrigin(0.5, 0);
-    const body = text(this, 120, 110, ABOUT_WVS.body.join('\n\n'), 19, COLORS.sand, { wordWrap: { width: W - 240 }, lineSpacing: 4 });
-    const cite = text(this, 120, H - 170, `Source: ${ABOUT_WVS.citation}`, 14, '#c9b79c', { wordWrap: { width: W - 240 }, fontStyle: 'italic' });
+    const panel = this.add.graphics();
+    paperPanel(panel, 80, 30, W - 160, H - 60, 22);
+    const title = text(this, W / 2, 48, ABOUT_WVS.title, 28, INK, { fontStyle: '800' }).setOrigin(0.5, 0);
+    const body = text(this, 120, 92, ABOUT_WVS.body.join('\n\n'), 17, INK, { wordWrap: { width: W - 240 }, lineSpacing: 3 });
+    const cite = text(this, 120, H - 168, ABOUT_WVS.citation, 13, INK, { wordWrap: { width: W - 240 } });
     layer.add([shade, panel, title, body, cite]);
     layer.add(button(this, W / 2, H - 70, 200, 56, 'Close', () => layer.destroy(), COLORS.plum));
   }

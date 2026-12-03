@@ -34,14 +34,14 @@ const ROAST: Record<string, string> = {
   Charming: 'could charm a parking ticket into an apology. Annoying',
 };
 
-export function confessionalOptions(st: GameState, m: LogEntry): { kind: ConfessionKind; label: string; line: string }[] {
+export function confessionalOptions(st: GameState, m: LogEntry): { kind: ConfessionKind; label: string; blurb: string; line: string }[] {
   const p = st.partner.name;
   const roastTrait = st.partner.traits.find((t) => ROAST[t]);
   const bad = /offend|fumbled|blunder|did not|failed|caught|wasn't|false/i.test(`${m.kind} ${m.text}`);
   return [
-    { kind: 'honest', label: 'Tell the truth', line: bad ? 'Honestly? I blew it. I wanted them to like me so much that I forgot to just be me.' : 'Honestly? That meant more to me than I let them see.' },
-    { kind: 'spin', label: 'Spin it', line: bad ? 'That was a strategy. I knew exactly what I was doing. Next question.' : 'Did it go well? Obviously. I\'m very good at this.' },
-    { kind: 'roast', label: `Roast ${p}`, line: roastTrait ? `Look, I love ${p}. But ${p} ${ROAST[roastTrait]}.` : `Look, I love ${p}. But ${p} thinks "on time" is a suggestion.` },
+    { kind: 'honest', label: 'Tell the truth', blurb: 'Say what really happened. Your partner hears this later. Honesty usually helps.', line: bad ? 'Honestly? I blew it. I wanted them to like me so much that I forgot to just be me.' : 'Honestly? That meant more to me than I let them see.' },
+    { kind: 'spin', label: 'Spin it', blurb: 'Make it sound like you meant to do that. They may not believe you.', line: bad ? 'That was a strategy. I knew exactly what I was doing. Next question.' : 'Did it go well? Obviously. I\'m very good at this.' },
+    { kind: 'roast', label: `Roast ${p}`, blurb: `Joke about ${p}. They will see it when this airs.`, line: roastTrait ? `Look, I love ${p}. But ${p} ${ROAST[roastTrait]}.` : `Look, I love ${p}. But ${p} thinks "on time" is a suggestion.` },
   ];
 }
 

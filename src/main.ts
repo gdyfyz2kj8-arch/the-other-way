@@ -32,6 +32,16 @@ window.addEventListener('keydown', (e) => {
   if (e.key === 'f' || e.key === 'F') game.scale.isFullscreen ? game.scale.stopFullscreen() : game.scale.startFullscreen();
 });
 
+// A reload in the middle of a scene would otherwise throw the evening away with no warning.
+window.addEventListener('beforeunload', (e) => {
+  const social = game.scene.getScene('Social') as { scene: { isActive(): boolean }; stash?: () => void } | null;
+  if (social?.scene.isActive()) {
+    social.stash?.();
+    e.preventDefault();
+    e.returnValue = '';
+  }
+});
+
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').catch(() => {});
 }

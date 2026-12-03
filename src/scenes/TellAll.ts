@@ -39,7 +39,7 @@ export class TellAll extends Phaser.Scene {
     for (let i = 0; i < 9; i++) g.fillStyle(0xe8b14a, 0.08).fillTriangle(W / 2, -40, i * 160 - 40, H, i * 160 + 40, H); // stage lights
     g.fillStyle(COLORS.rust, 1).fillRoundedRect(W / 2 - 360, 250, 720, 80, 30); // the couch
     text(this, W / 2, 30, 'The Tell-All', 48, '#e8b14a', { fontFamily: DISPLAY }).setOrigin(0.5, 0);
-    text(this, W / 2, 84, ENDINGS[ending].title, 22, COLORS.sand, { fontStyle: 'italic' }).setOrigin(0.5, 0);
+    text(this, W / 2, 84, ENDINGS[ending].title, 22, '#fff8ec', { fontStyle: '600' }).setOrigin(0.5, 0);
 
     for (const [who, x] of [[st.player, W / 2 - 180], [st.partner, W / 2 + 180]] as const) {
       const key = await loadFace(this, who);
@@ -97,7 +97,7 @@ export class TellAll extends Phaser.Scene {
         this.scene.start('CharacterSelect');
       });
     } else {
-      text(this, W - 30, H - 30, 'click or space ▸', 18, COLORS.sand).setOrigin(1, 1).setData('hint', true);
+      text(this, W - 30, H - 30, 'click or space ▸', 18, '#fff8ec').setOrigin(1, 1).setData('hint', true);
     }
   }
 

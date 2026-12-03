@@ -8,15 +8,16 @@ import { isoToScreen, screenToIso, TILE_W, TILE_H } from '../core/iso';
 import { findPath, type Tile } from '../core/path';
 import { session, saveNow } from '../game';
 import { SECRETS } from '../core/secrets';
-import { reveal } from '../core/week';
+import { reveal, endWeek, weekNote } from '../core/week';
 import { availability } from '../core/calendar';
-import { endWeek } from '../core/week';
 import { nextScheme, applySchemeChoice } from '../core/scheme';
 import { packOf } from '../data/packs';
 import { holidayThisWeek, nextHoliday, isFasting, sceneDef, type CountryPack, type Hotspot } from '../data/pack';
 import { voice } from '../core/voice/player';
 import { mountVoiceToggle } from '../core/voice/toggle';
 import { mountDebugPanel } from '../ui/debugPanel';
+import { exploreLine, hiddenFor, separateLabels, takeGloss } from '../ui/layout';
+import { mountSaveButton } from '../ui/saveButton';
 
 const BASE_TOP: Record<number, number> = { 0: 0xc9a27a, 2: COLORS.rust, 3: 0x7fa65a, 4: 0x6f9a4a, 5: 0xb5835a };
 // walls are hedges and garden walls in soft painted greens
@@ -38,8 +39,10 @@ const ORIGIN = { x: W / 2, y: 70 };
 export class Explore extends Phaser.Scene {
   private player!: Phaser.GameObjects.Container;
   private tile: Tile = [5, 9];
-  private walking = false;
+  private walkGen = 0;
   private toast?: Phaser.GameObjects.Text;
+  /** The line currently shown at the bottom of the map (tests read this). */
+  mapLine = '';
   private pack!: CountryPack;
 
   constructor() { super('Explore'); }
@@ -73,30 +76,67 @@ export class Explore extends Phaser.Scene {
     this.events.on('update', sortWorld);
     this.events.once('shutdown', () => this.events.off('update', sortWorld));
 
-    this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
-    this.cameras.main.setDeadzone(260, 140);
+    // Fit the compound by scaling the map, not the camera. A zoomed camera
+    // drags the buttons out from under the cursor.
+    this.fitMap(world);
 
+    // A click that began on a button (for example Close) must not also walk the map
+    // after that button removes itself.
+    let pressedUi = false;
+    this.input.on('pointerdown', (_p: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]) => { pressedUi = over.length > 0; });
     this.input.on('pointerup', (p: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]) => {
+      const fromUi = pressedUi;
+      pressedUi = false;
       if (p.getDistance() > 12) return; // ignore drags
-      if (over.length) return; // the tap was on a button or a panel, not the map
-      const wx = p.worldX - ORIGIN.x, wy = p.worldY - ORIGIN.y;
-      const { tx, ty } = screenToIso(wx, wy);
+      if (fromUi || over.length) return; // the tap was on a button or a panel, not the map
+      const localX = (p.x - world.x) / world.scaleX;
+      const localY = (p.y - world.y) / world.scaleY;
+      const { tx, ty } = screenToIso(localX - ORIGIN.x, localY - ORIGIN.y);
       this.walkTo([tx, ty]);
     });
 
     voice.stop();
+    const progress = st.sceneProgress;
+    if (progress && progress.sceneId && progress.week === st.week) {
+      this.scene.start('Social', { sceneId: progress.sceneId });
+      return;
+    }
     this.hud();
     if (!seenTips('map')) showGuide(this, MAP_TIPS, undefined, 'map');
     const ev = st.week % 2 === 0 && st.flags.schemeWeek !== st.week ? nextScheme(st) : null;
     if (ev) return this.schemePanel(ev);
     if (isFasting(this.pack, st.week) && st.flags.fasting === undefined) return this.fastPanel();
-    if (data?.arriving) {
-      this.say(this.pack.arrival(st.partner.name));
-    } else if (data?.note) {
-      this.say(`Week ${st.week}. ${data.note}`);
-    } else {
-      this.say(`Week ${st.week}. A quiet morning in ${this.pack.city}. Somewhere, someone is cooking for twelve.`);
+    const line = exploreLine({
+      week: st.week,
+      city: this.pack.city,
+      arrival: this.pack.arrival(st.partner.name),
+      note: weekNote(this.pack, st.week),
+      arriving: !!data?.arriving,
+      carried: data?.note ?? null,
+    });
+    const gloss = takeGloss(`${line} etiquettes`);
+    this.say(gloss ? `${line}\n${gloss}` : line);
+  }
+
+  /** Scale the map once so the whole compound, including the right edge, is on screen. */
+  private fitMap(world: Phaser.GameObjects.Container) {
+    const grid = this.pack.map.grid;
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    for (let y = 0; y < grid.length; y++) {
+      for (let x = 0; x < grid[0].length; x++) {
+        const { x: sx, y: sy } = isoToScreen(x, y);
+        const px = ORIGIN.x + sx, py = ORIGIN.y + sy;
+        minX = Math.min(minX, px - TILE_W / 2);
+        maxX = Math.max(maxX, px + TILE_W / 2);
+        minY = Math.min(minY, py - 8);
+        maxY = Math.max(maxY, py + TILE_H + 36);
+      }
     }
+    const pad = 24;
+    const zoom = Math.min((W - pad * 2) / (maxX - minX), (H - pad * 2) / (maxY - minY));
+    const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+    world.setScale(zoom);
+    world.setPosition(W / 2 - cx * zoom, H / 2 - cy * zoom);
   }
 
   private drawMap(world: Phaser.GameObjects.Container) {
@@ -126,6 +166,7 @@ export class Explore extends Phaser.Scene {
     }
     // Only what you can actually do this week gets a label and a glowing spot.
     const st = session.state!;
+    const placed: { label: Phaser.GameObjects.Text; x: number; y: number; w: number; h: number }[] = [];
     for (const h of this.pack.map.hotspots) {
       const { x, y } = isoToScreen(h.tile[0], h.tile[1]);
       const hol = holidayThisWeek(this.pack, st.week, st.flags);
@@ -137,9 +178,19 @@ export class Explore extends Phaser.Scene {
       glow.fillStyle(PASTEL.gold, 0.45).fillPoints(this.diamond(ORIGIN.x + x, ORIGIN.y + y), true);
       world.add(glow);
       this.tweens.add({ targets: glow, alpha: 0.35, duration: 900, yoyo: true, repeat: -1 });
-      const label = text(this, ORIGIN.x + x, ORIGIN.y + y - 30, name, 18, COLORS.cream, { backgroundColor: '#10303add', padding: { x: 8, y: 4 } }).setOrigin(0.5);
-      world.add(label.setDepth(100000));
+      // Above the head of anyone standing on the tile, so the name and the place do not stack.
+      const label = text(this, ORIGIN.x + x, ORIGIN.y + y - 78, name, 18, COLORS.cream, { backgroundColor: '#10303add', padding: { x: 8, y: 4 } }).setOrigin(0.5, 1);
+      label.setDepth(100000);
+      label.setInteractive({ useHandCursor: true });
+      label.on('pointerup', (p: Phaser.Input.Pointer) => {
+        p.event?.stopPropagation?.();
+        this.walkTo(h.tile);
+      });
+      world.add(label);
+      placed.push({ label, x: ORIGIN.x + x, y: ORIGIN.y + y - 78, w: Math.max(120, label.width + 8), h: label.height + 6 });
     }
+    const shifted = separateLabels(placed.map((p) => ({ x: p.x, y: p.y, w: p.w, h: p.h })));
+    placed.forEach((p, i) => p.label.setPosition(shifted[i].x, shifted[i].y));
   }
 
   private diamond(px: number, py: number) {
@@ -172,21 +223,22 @@ export class Explore extends Phaser.Scene {
   }
 
   private walkTo(target: Tile) {
-    if (this.walking || !this.player?.active) return;
+    if (!this.player?.active) return;
+    const gen = ++this.walkGen;
+    this.tweens.killTweensOf(this.player);
     const path = findPath(this.pack.map.grid, this.tile, target).slice(1);
     if (!path.length) return;
-    this.walking = true;
     const step = () => {
+      if (gen !== this.walkGen) return;
       const next = path.shift();
       if (!next) {
-        this.walking = false;
         this.arrive();
         return;
       }
       const { x, y } = this.tilePos(next[0], next[1]);
       this.tweens.add({
         targets: this.player, x, y, duration: 170, ease: 'Sine.inOut',
-        onComplete: () => { this.tile = next; step(); },
+        onComplete: () => { if (gen !== this.walkGen) return; this.tile = next; step(); },
       });
     };
     step();
@@ -235,7 +287,7 @@ export class Explore extends Phaser.Scene {
     const love = meterBar(this, 28, 78, 170, '❤ Their love', COLORS.clay);
     const spirit = meterBar(this, 230, 78, 170, '✦ Your spirit', COLORS.gold);
     [...love.parts, ...spirit.parts].forEach(add); // the HUD stays put while the map camera moves
-    add(text(this, 28, 116, this.comingUp(), 15, COLORS.sand, { fontStyle: 'italic' }));
+    add(text(this, 28, 116, this.comingUp(), 16, '#fff6dc', { fontStyle: '600' }));
     if (st.coldWars.length) {
       const who = st.coldWars.map((c) => (c.with === 'partner' ? st.partner.name : st.relatives.find((r) => r.id === c.with)?.name ?? c.with));
       add(text(this, 28, 152, `❄ Cold war with ${who.join(', ')}. Someone has to go first.`, 16, '#a8d0ff', { backgroundColor: '#10303acc', padding: { x: 8, y: 4 } }));
@@ -247,8 +299,12 @@ export class Explore extends Phaser.Scene {
       add(text(this, W - 20, 20, 'Saves are off on this device.', 16, '#e8b14a').setOrigin(1, 0));
     }
     add(button(this, W - 110, H - 46, 190, 60, 'Title', () => this.scene.start('Title'), COLORS.teal));
-    add(button(this, W - 60, 40, 80, 50, '❓', () => showGuide(this, [...MAP_TIPS, ...HOW_TO_PLAY.slice(1)]), COLORS.plum));
+    const help = button(this, W - 56, 36, 72, 52, '?', () => showGuide(this, [...MAP_TIPS, ...HOW_TO_PLAY.slice(1)]), 0xe8b14a);
+    help.setInk('#1a120c');
+    help.list[1] && (help.list[1] as Phaser.GameObjects.Text).setFontSize(32);
+    add(help);
     add(mountVoiceToggle(this, W - 90, 110).setScrollFactor(0));
+    add(mountSaveButton(this, W - 90, 172, () => saveNow()).setScrollFactor(0));
     add(button(this, 120, H - 46, 210, 60, '🤫 Your secret', () => this.secretPanel(), COLORS.rust));
     add(button(this, 120, H - 116, 210, 60, `📖 Phrasebook (${st.phrasebook.length})`, () => this.phrasebookPanel(), COLORS.teal));
     add(button(this, 120, H - 186, 210, 60, '📊 By the numbers', () => this.numbersPanel(), 0x4a6b3a));
@@ -357,7 +413,7 @@ export class Explore extends Phaser.Scene {
     const title = text(this, W / 2, 90, `🤫 ${def.label}`, 30, COLORS.cream, { fontStyle: '800' }).setOrigin(0.5, 0);
     const body = st.secret.revealed
       ? `It's out in the open now. ${st.partner.name} knows.`
-      : `${def.description}\n\n+$${def.weeklyIncome} a week · Hidden for ${st.secret.weeksHidden} weeks\nChance it slips out: ${Math.round(st.secret.risk / 2)}% a week${st.secret.active ? '' : ' (you\'ve gone quiet)'}\n${st.partner.name} doesn't know.`;
+      : `This is yours alone: something you have not told ${st.partner.name}.\n\n${def.description}\n\n+$${def.weeklyIncome} a week · ${hiddenFor(st.secret.weeksHidden)}\nChance it slips out: ${Math.round(st.secret.risk / 2)}% a week${st.secret.active ? '' : ' (you\'ve gone quiet)'}\n${st.partner.name} doesn't know.`;
     const t = text(this, W / 2, 150, body, 21, COLORS.sand, { align: 'center', wordWrap: { width: 640 } }).setOrigin(0.5, 0);
     layer.add([shade, panel, title, t]);
     const close = () => layer.destroy();
@@ -380,6 +436,7 @@ export class Explore extends Phaser.Scene {
   }
 
   private say(s: string) {
+    this.mapLine = s;
     this.toast?.destroy();
     this.toast = text(this, W / 2, H - 40, s, 21, COLORS.cream, {
       backgroundColor: '#10303ae6', padding: { x: 18, y: 12 }, wordWrap: { width: W - 420 }, align: 'center',

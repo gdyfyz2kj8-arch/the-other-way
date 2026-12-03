@@ -39,7 +39,7 @@ export function styleName(counts: Record<string, number>): string | null {
   return best[1] >= 3 ? best[0].style : null;
 }
 
-const RX = 190, RY = 80, PW = 168, PH = 46; // the ring and the size of each choice
+const RX = 200, RY = 76, PW = 172, PH = 44, TAG_H = 56; // room for a cost line, still clear of the screen edge
 
 export interface WheelOpts {
   x: number; y: number;
@@ -59,6 +59,7 @@ export function makeWheel(scene: Phaser.Scene, o: WheelOpts) {
   const themes = THEMES.map((t) => ({ ...t, moves: t.moves.filter((m) => o.available.includes(m)) }));
   let open: (typeof themes)[number] | null = null;
   let choices: ReturnType<typeof button>[] = [];
+  let enabled = true;
   const spots = new Map<Move, { x: number; y: number }>();
 
   // the hub in the middle: what to do now, or the way back
@@ -92,7 +93,7 @@ export function makeWheel(scene: Phaser.Scene, o: WheelOpts) {
     const items: Item[] = t
       ? t.moves.map((m) => {
           const off = o.locked(m);
-          return { label: o.label(m), color: t.color, act: () => { show(null); o.onPick(m); }, hint: off ? `Locked: ${off}` : o.hint(m), move: m, tag: off ? 'Locked' : COST[m], off };
+          return { label: o.label(m), color: t.color, act: () => { o.onPick(m); }, hint: off ? `Locked: ${off}` : o.hint(m), move: m, tag: off ? 'Locked' : COST[m], off };
         })
       : themes.map((th) => ({
           label: th.label, color: th.color, hint: th.moves.length ? th.blurb : 'Nothing for this here.',
@@ -104,10 +105,11 @@ export function makeWheel(scene: Phaser.Scene, o: WheelOpts) {
     const n = items.length;
     items.forEach((it, k) => {
       const p = n === 2 ? { x: (k ? 1 : -1) * RX, y: 0 } : ring(n, k);
-      const b = button(scene, 0, 0, PW, it.tag ? PH + 10 : PH, `${k + 1}  ${it.label}`, it.act, it.color);
+      const b = button(scene, 0, 0, PW, it.tag ? TAG_H : PH, `${k + 1}  ${it.label}`, it.act, it.color);
       if (it.tag) {
-        (b.list[1] as Phaser.GameObjects.Text).setY(-8);
-        b.add(text(scene, 0, 14, it.tag, 13, '#f3ead4cc', { fontStyle: 'italic' }).setOrigin(0.5));
+        const label = b.list[1] as Phaser.GameObjects.Text;
+        label.setY(-12).setFontSize(15).setWordWrapWidth(PW - 18);
+        b.add(text(scene, 0, 14, it.tag, 15, '#fff6dc', { fontStyle: '700' }).setOrigin(0.5));
       }
       if (it.off) b.setEnabled(false);
       b.on('pointerover', () => o.onHint(it.hint));
@@ -121,6 +123,17 @@ export function makeWheel(scene: Phaser.Scene, o: WheelOpts) {
       if (it.off) { b.setInteractive(); b.off('pointerup'); } // still hoverable, so it can say why
       scene.tweens.add({ targets: b, x: p.x, y: p.y, alpha, scale: 1, duration: 200, ease: 'Cubic.easeOut', delay: k * 25 });
     });
+    applyEnabled();
+  };
+  const touch = (obj: Phaser.GameObjects.GameObject, on: boolean) => {
+    const go = obj as Phaser.GameObjects.Container;
+    if (on) go.setInteractive({ useHandCursor: true });
+    else go.disableInteractive();
+  };
+  const applyEnabled = () => {
+    root.setAlpha(enabled ? 1 : 0.4);
+    touch(hub, enabled);
+    choices.forEach((c) => touch(c, enabled));
   };
   show(null);
 
@@ -136,6 +149,7 @@ export function makeWheel(scene: Phaser.Scene, o: WheelOpts) {
     isOpen: () => !!open,
     close: () => show(null),
     refresh: () => { if (!open) drawHub(false); },
+    setEnabled(on: boolean) { enabled = on; applyEnabled(); },
     setVisible(v: boolean) { root.setVisible(v); if (!v) show(null); },
     /** Open the theme holding this move and say where its button lands (for tests and tips). */
     reveal(m: Move) {
