@@ -19,7 +19,7 @@ import { clipFor } from '../core/voice/clips';
 import { parseVoiceId, variantFor } from '../core/voice/id';
 import { mountVoiceToggle } from '../core/voice/toggle';
 import { mountDebugPanel } from '../ui/debugPanel';
-import { heardBy, placeBubble, roomLine, seatSpots, standingPhrase, takeGloss, type Rect } from '../ui/layout';
+import { heardBy, placeBubble, seatSpots, standingPhrase, takeGloss, type Rect } from '../ui/layout';
 import { mountSaveButton } from '../ui/saveButton';
 import type { CounterResult } from '../core/sceneRun';
 import { isScreen, placementsIn } from '../data/gallery';
@@ -136,10 +136,9 @@ export class Social extends Phaser.Scene {
       style: () => styleName(styleCounts(session.state!)),
       label: (m) => this.label(m),
       hint: (m) => {
-        const names = this.ctx.actors.map((a) => a.name).join(', ');
         const risk = COST[m] ? `${COST[m]}. ` : '';
-        const heard = names ? `${names} can hear it. ` : '';
-        return `${risk}${heard}${this.run.cutIn?.hint(m) ?? MOVE_HINTS[m] ?? ''}`.trim();
+        const heard = heardBy(this.ctx.actors.map((a) => a.name));
+        return `${risk}${heard ? `${heard} ` : ''}${this.run.cutIn?.hint(m) ?? MOVE_HINTS[m] ?? ''}`.trim();
       },
       onPick: (m) => this.pick(m),
       onHint: (h) => { hint.setText(h); hint.setVisible(!!h); },
@@ -163,8 +162,6 @@ export class Social extends Phaser.Scene {
       intro += `\nFamily politics: ${rivalryReason(st)}`;
     }
     if (this.run.coldOpen.length) intro += `\nCold war: ${this.run.coldOpen.join(' and ')} won't speak to you. You start an action down. Someone has to go first.`;
-    const absent = roomLine(st.partner.name, this.ctx.actors);
-    if (absent) intro += `\n${absent}`;
     this.refreshAp();
     const unlock = () => voice.unlock();
     this.input.on('pointerdown', unlock);

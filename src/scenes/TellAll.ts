@@ -106,7 +106,7 @@ export class TellAll extends Phaser.Scene {
       ai.setData('choice', true); lib.setData('choice', true);
     } else {
       const lines = libraryTellAll(st, ending, st.seed);
-      lines.unshift({ speaker: 'HOST', text: "The AI can't run on this computer, so the show's writers take over." });
+      lines.unshift({ speaker: 'HOST', text: 'The show’s writers are telling this one tonight.' });
       start(lines);
     }
   }
