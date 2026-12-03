@@ -114,6 +114,7 @@ export class Social extends Phaser.Scene {
       case 'dinner':
         g.fillStyle(0x9c6b4e, 1).fillEllipse(W / 2, 240, 600, 150);
         g.fillStyle(PASTEL.cream, 1).fillEllipse(W / 2, 250, 280, 60);
+        g.lineStyle(3, 0x1d1712, 1).strokeEllipse(W / 2, 240, 600, 150).strokeEllipse(W / 2, 250, 280, 60); // ink lines, to match the people
         tag(250, '#4a2e1f');
         break;
       case 'coffee': // low on the floor, in front of whoever sits at the back
@@ -201,6 +202,7 @@ export class Social extends Phaser.Scene {
         g.fillStyle(DS.plum, 1).fillRect(0, 230, W, 360);
         g.fillStyle(0x9c6b4e, 1).fillEllipse(W / 2, 240, 700, 160);
         g.fillStyle(PASTEL.cream, 1).fillEllipse(W / 2, 250, 360, 70);
+        g.lineStyle(3, 0x1d1712, 1).strokeEllipse(W / 2, 240, 700, 160).strokeEllipse(W / 2, 250, 360, 70); // ink lines, to match the people
         tag(250, '#4a2e1f');
         break;
       case 'fight':

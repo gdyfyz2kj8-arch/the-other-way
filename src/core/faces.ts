@@ -96,6 +96,20 @@ function palette(seed: number, opts: FaceOpts) {
   return { r, skin, hair, darkSkin, iris, shirt, accent, bg };
 }
 
+/**
+ * Cel shading: flat colour, one hard-edged shadow tone, heavy ink outlines and a few
+ * hatch strokes in the shadow. The ink look of comic-book shooters meets the soft
+ * colour of painted animation; it costs nothing because it's all SVG.
+ */
+const INK = '#1d1712';
+const shadeOf = (hex: string, k = 0.22) => {
+  const n = parseInt(hex.slice(1, 7), 16);
+  const ch = (v: number) => Math.round(v * (1 - k) + 0x2a * k); // toward a warm dark, not grey
+  return '#' + [n >> 16, (n >> 8) & 255, n & 255].map((v) => ch(v).toString(16).padStart(2, '0')).join('');
+};
+const hatch = (x: number, y: number, n: number, len: number, w = 1.6) =>
+  Array.from({ length: n }, (_, i) => `<path d="M${x + i * 4} ${y + i * 2} l${len * 0.55} ${-len}" stroke="${INK}" stroke-width="${w}" stroke-linecap="round" opacity="0.7"/>`).join('');
+
 const PANTS = ['#2d3e50', '#3b3b3b', '#5a4632', '#24364a', '#6b5a45', '#40324a'];
 const SHOES = ['#2b1d14', '#1f1f1f', '#5a3a22', '#7a2f2a', '#e8e2d6'];
 
@@ -113,22 +127,24 @@ export function bodySvg(seed: number, opts: FaceOpts): string {
   const skirt = opts.gender === 'f' && r.next() < 0.5;
   const sleeve = r.next() < 0.4 ? skin : shirt; // short sleeves now and then
   const wave = r.next() < 0.3; // one hand up, waving
-  const p: string[] = [];
-  const shade = '#00000022';
+  const p: string[] = [`<g stroke="${INK}" stroke-width="3" stroke-linejoin="round">`];
+  const shade = shadeOf(pants, 0.3);
   // legs
   if (skirt) {
     p.push(`<rect x="45" y="96" width="11" height="34" rx="5" fill="${skin}"/><rect x="64" y="96" width="11" height="34" rx="5" fill="${skin}"/>`);
   } else {
     p.push(`<rect x="42" y="74" width="16" height="58" rx="7" fill="${pants}"/><rect x="62" y="74" width="16" height="58" rx="7" fill="${pants}"/>`);
-    p.push(`<path d="M60 78 L60 120" stroke="${shade}" stroke-width="2"/>`);
+    p.push(`<rect x="66" y="78" width="10" height="52" rx="4" fill="${shade}" stroke="none"/>`); // shadow down the far leg
   }
   // feet: two beans pointing a little outward
   p.push(`<ellipse cx="45" cy="134" rx="12" ry="6.5" fill="${shoes}" transform="rotate(-8 45 134)"/>`);
   p.push(`<ellipse cx="75" cy="134" rx="12" ry="6.5" fill="${shoes}" transform="rotate(8 75 134)"/>`);
   // torso (and the skirt or dress below it)
   p.push(`<path d="M30 20 Q60 8 90 20 L84 80 Q60 86 36 80 Z" fill="${shirt}"/>`);
+  p.push(`<path d="M70 16 Q82 14 89 21 L83 79 Q76 82 68 82 Q74 50 70 16 Z" fill="${shadeOf(shirt)}" stroke="none"/>`); // torso shadow side
+  p.push(`<g stroke="none">${hatch(72, 66, 3, 10, 2)}</g>`);
   if (skirt) p.push(`<path d="M37 72 L83 72 L94 104 Q60 112 26 104 Z" fill="${accent}"/>`);
-  else p.push(`<rect x="37" y="72" width="46" height="6" rx="3" fill="${shade}"/>`);
+  else p.push(`<rect x="37" y="72" width="46" height="6" rx="3" fill="${INK}" stroke="none" opacity="0.5"/>`);
   // neck
   p.push(`<rect x="52" y="0" width="16" height="16" rx="5" fill="${skin}"/>`);
   // arms: a shirt sleeve, then the forearm, then a mitten hand with a thumb
@@ -136,12 +152,14 @@ export function bodySvg(seed: number, opts: FaceOpts): string {
     const sx = 60 + side * 28, sy = 22;
     const ex = 60 + side * (up ? 44 : 36), ey = up ? 2 : 52;
     const hx = 60 + side * (up ? 46 : 38), hy = up ? -8 : 66;
-    return `<path d="M${sx} ${sy} L${ex} ${ey}" stroke="${shirt}" stroke-width="14" stroke-linecap="round"/>` +
+    return `<path d="M${sx} ${sy} L${ex} ${ey}" stroke="${INK}" stroke-width="20" stroke-linecap="round"/>` + // ink under the sleeve
+      `<path d="M${sx} ${sy} L${ex} ${ey}" stroke="${shirt}" stroke-width="14" stroke-linecap="round"/>` +
       `<path d="M${(sx + ex) / 2} ${(sy + ey) / 2} L${ex} ${ey}" stroke="${sleeve}" stroke-width="12" stroke-linecap="round"/>` +
       `<circle cx="${hx}" cy="${hy}" r="8" fill="${skin}"/>` +
       `<circle cx="${hx - side * 6}" cy="${hy - (up ? -3 : 3)}" r="3.5" fill="${skin}"/>`;
   };
   p.push(arm(-1, false), arm(1, wave));
+  p.push('</g>');
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -14 120 164" width="120" height="164">${p.join('')}</svg>`;
 }
 
@@ -165,10 +183,13 @@ export function faceSvg(seed: number, opts: FaceOpts): string {
 
   const parts: string[] = [];
   parts.push(`<rect width="200" height="240" rx="18" fill="${bg}"/>`);
+  parts.push(`<g stroke="${INK}" stroke-width="3.2" stroke-linejoin="round">`); // everything filled gets an ink line
   parts.push(hairBack(style, hair));
   // neck + shoulders
   parts.push(`<path d="M86 150 L86 182 Q100 190 114 182 L114 150 Z" fill="${skin}"/>`);
   parts.push(`<path d="M30 240 Q34 192 86 180 Q100 192 114 180 Q166 192 170 240 Z" fill="${shirt}"/>`);
+  parts.push(`<path d="M128 186 Q160 196 166 240 L132 240 Q134 212 128 186 Z" fill="${shadeOf(shirt)}" stroke="none"/>`); // the shirt's shadow side
+  parts.push(`<path d="M92 162 Q100 176 108 162 L114 172 Q100 184 86 172 Z" fill="${shadeOf(skin, 0.3)}" stroke="none"/>`); // the chin's shadow on the neck
   // ears
   parts.push(`<ellipse cx="${100 - faceW}" cy="114" rx="8" ry="12" fill="${skin}"/>`);
   parts.push(`<ellipse cx="${100 + faceW}" cy="114" rx="8" ry="12" fill="${skin}"/>`);
@@ -178,29 +199,34 @@ export function faceSvg(seed: number, opts: FaceOpts): string {
   }
   // head
   parts.push(`<ellipse cx="100" cy="108" rx="${faceW}" ry="${faceH}" fill="${skin}"/>`);
+  // one hard shadow down the far side of the face, then a few hatch strokes in it
+  parts.push(`<clipPath id="head${seed}"><ellipse cx="100" cy="108" rx="${faceW}" ry="${faceH}"/></clipPath>`);
+  parts.push(`<path d="M${100 + faceW * 0.42} ${108 - faceH} Q${100 + faceW * 0.2} 108 ${100 + faceW * 0.5} ${108 + faceH} L${100 + faceW + 2} ${108 + faceH} L${100 + faceW + 2} ${108 - faceH} Z" fill="${shadeOf(skin)}" stroke="none" clip-path="url(#head${seed})"/>`);
+  parts.push(`<g stroke="none">${hatch(100 + faceW * 0.55, 128, 3, 9)}</g>`);
   if (beard) {
     parts.push(`<path d="M${100 - faceW + 4} 118 Q100 ${108 + faceH + 14} ${100 + faceW - 4} 118 Q${100 + faceW - 8} 150 100 ${108 + faceH + 2} Q${100 - faceW + 8} 150 ${100 - faceW + 4} 118 Z" fill="${hair}" opacity="0.9"/>`);
   }
   // eyes
   for (const s of [-1, 1]) {
     const x = 100 + s * eyeGap;
-    parts.push(`<ellipse cx="${x}" cy="${eyeY}" rx="8" ry="5.5" fill="#fff"/>`);
-    parts.push(`<circle cx="${x}" cy="${eyeY}" r="4" fill="${iris}"/>`);
-    parts.push(`<circle cx="${x + 1.5}" cy="${eyeY - 1.5}" r="1.3" fill="#fff"/>`);
+    parts.push(`<ellipse cx="${x}" cy="${eyeY}" rx="8" ry="5.5" fill="#fff" stroke-width="2.2"/>`);
+    parts.push(`<circle cx="${x}" cy="${eyeY}" r="4" fill="${iris}" stroke="none"/>`);
+    parts.push(`<circle cx="${x + 1.5}" cy="${eyeY - 1.5}" r="1.3" fill="#fff" stroke="none"/>`);
     parts.push(`<path d="M${x - 10} ${eyeY - 12 - s * browTilt * 0.5} Q${x} ${eyeY - 16} ${x + 10} ${eyeY - 12 + s * browTilt * 0.5}" stroke="${hair}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`);
   }
   if (glasses) {
     parts.push(`<g stroke="#2b2b2b" stroke-width="2.5" fill="#ffffff18"><circle cx="${100 - eyeGap}" cy="${eyeY}" r="11"/><circle cx="${100 + eyeGap}" cy="${eyeY}" r="11"/><path d="M${100 - eyeGap + 11} ${eyeY} L${100 + eyeGap - 11} ${eyeY}"/></g>`);
   }
   // nose, mouth, cheeks
-  parts.push(`<path d="M100 ${eyeY + 6} Q${100 + noseW * 0.4} ${eyeY + 20} ${100 + noseW} ${eyeY + 24} Q100 ${eyeY + 27} ${100 - noseW} ${eyeY + 24}" stroke="#00000033" stroke-width="2.5" fill="none" stroke-linecap="round"/>`);
+  parts.push(`<path d="M100 ${eyeY + 6} Q${100 + noseW * 0.4} ${eyeY + 20} ${100 + noseW} ${eyeY + 24} Q100 ${eyeY + 27} ${100 - noseW} ${eyeY + 24}" stroke="${INK}" stroke-width="2.4" fill="none" stroke-linecap="round" opacity="0.75"/>`);
   const my = eyeY + 38;
   parts.push(`<path d="M${100 - mouthW} ${my} Q100 ${my + smile} ${100 + mouthW} ${my}" stroke="${lip}" stroke-width="4" fill="none" stroke-linecap="round"/>`);
-  parts.push(`<circle cx="${100 - eyeGap - 6}" cy="${eyeY + 22}" r="7" fill="#e0707033"/><circle cx="${100 + eyeGap + 6}" cy="${eyeY + 22}" r="7" fill="#e0707033"/>`);
+  parts.push(`<g stroke="none"><circle cx="${100 - eyeGap - 6}" cy="${eyeY + 22}" r="7" fill="#e0707040"/><circle cx="${100 + eyeGap + 6}" cy="${eyeY + 22}" r="7" fill="#e0707040"/></g>`);
   if (freckles) {
-    for (let i = 0; i < 8; i++) parts.push(`<circle cx="${84 + r.int(0, 32)}" cy="${eyeY + 12 + r.int(0, 8)}" r="1.1" fill="#7a4a2a66"/>`);
+    for (let i = 0; i < 8; i++) parts.push(`<circle cx="${84 + r.int(0, 32)}" cy="${eyeY + 12 + r.int(0, 8)}" r="1.1" fill="#7a4a2a66" stroke="none"/>`);
   }
   parts.push(hairFront(style, hair, accent));
+  parts.push('</g>');
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 240" width="200" height="240">${parts.join('')}</svg>`;
 }
