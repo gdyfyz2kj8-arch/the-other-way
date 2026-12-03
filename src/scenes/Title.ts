@@ -82,6 +82,7 @@ export class Title extends Phaser.Scene {
     plateText(this, 850, 656, this.loadDetail, 18, { align: 'center', wordWrap: { width: 400 }, fontStyle: '600' }, 0.5, 0);
     plateText(this, W / 2, 220, 'A love story. Allegedly.', 28);
     button(this, W - 130, 40, 220, 50, '📊 About the data', () => { unlock(); this.aboutPanel(); }, COLORS.plum);
+    button(this, W - 130, 108, 240, 50, 'Mushroom Park', () => { unlock(); this.scene.start('Finale', { visit: true }); }, COLORS.plum);
     button(this, 130, 40, 220, 50, '❓ How to play', () => { unlock(); showGuide(this, HOW_TO_PLAY); }, COLORS.teal);
     button(this, 130, 108, 220, 50, 'Credits', () => { unlock(); this.showCredits(false); }, COLORS.plum);
     mountVoiceToggle(this, W / 2, 40);
