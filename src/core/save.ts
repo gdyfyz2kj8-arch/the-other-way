@@ -1,6 +1,6 @@
 import { rivalsFor } from './family';
 import type { GameState } from './state';
-import { newSecret } from './secrets';
+import { migrateSecret } from './secrets';
 
 export const SAVE_KEY = 'otw.save.v1';
 export type SaveResult = { ok: true } | { ok: false; reason: 'storage' };
@@ -42,7 +42,7 @@ export function load(storage: Storage | undefined = defaultStorage()): GameState
     data.insidePhrases ??= [];
     data.lingering ??= [];
     data.friends ??= [];
-    data.secret ??= newSecret(data.player.seed);
+    data.secret = migrateSecret(data.secret, data.player.seed ?? 1);
     data.suspicionOfYou ??= 0;
     data.flags ??= {};
     data.rivals ??= rivalsFor(data.seed);

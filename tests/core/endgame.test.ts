@@ -89,13 +89,13 @@ describe('Tell-All from the line library', () => {
     const g = game('money');
     g.week = 52;
     g.log.push({ week: 3, kind: 'hidden-blunder', text: 'Thought "Joke" with Saba went great. It did not.', weight: 8 });
-    g.log.push({ week: 20, kind: 'secret-caught', text: 'The Feet Account: got caught (shaken)', weight: 10 });
+    g.log.push({ week: 20, kind: 'secret-caught', text: 'The Dollar Sonnets: got caught (shaken)', weight: 10 });
     const lines = libraryTellAll(g, 'technically-married', 1);
     expect(lines.length).toBeGreaterThanOrEqual(8);
     expect(lines[0].speaker).toBe('HOST');
     const all = lines.map((l) => l.text).join(' ');
     expect(all).toMatch(/week 20/i);
-    expect(all).toMatch(/Feet Account/);
+    expect(all).toMatch(/Dollar Sonnets/);
     expect(lines[lines.length - 1].speaker).toBe('VERDICT');
   });
   it('two runs with different seeds read differently', () => {
