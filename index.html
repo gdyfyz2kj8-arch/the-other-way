@@ -2,6 +2,30 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <script>
+      // Stale shells point at a deleted hashed bundle and paint a blank page.
+      // Reload once with a cache-busting query. sessionStorage stops the loop.
+      (function () {
+        var KEY = 'otw-shell-bust';
+        function isMain(src) {
+          return /\/assets\/[^?#]+\.js(?:$|\?)/.test(src) || /\/src\/main\.ts(?:$|\?)/.test(src);
+        }
+        window.addEventListener('error', function (e) {
+          var el = e.target;
+          if (!el || el.tagName !== 'SCRIPT' || !isMain(el.src || '')) return;
+          var next;
+          try {
+            if (sessionStorage.getItem(KEY)) return;
+            sessionStorage.setItem(KEY, '1');
+            next = new URL(location.href);
+          } catch (err) {
+            return;
+          }
+          next.searchParams.set('v', String(Date.now()));
+          location.replace(next.toString());
+        }, true);
+      })();
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#10303a" />
     <link rel="manifest" href="./manifest.webmanifest" />

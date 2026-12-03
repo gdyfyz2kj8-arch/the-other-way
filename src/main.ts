@@ -45,7 +45,10 @@ window.addEventListener('beforeunload', (e) => {
 });
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./sw.js').catch(() => {});
+  // BASE_URL is /the-other-way/ on GitHub Pages and / in any root deploy.
+  // updateViaCache: 'none' so the browser revalidates sw.js itself on every visit.
+  const base = import.meta.env.BASE_URL;
+  navigator.serviceWorker.register(`${base}sw.js`, { scope: base, updateViaCache: 'none' }).catch(() => {});
 }
 
 (window as unknown as { __game: Phaser.Game }).__game = game;
