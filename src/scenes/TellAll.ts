@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { W, H, COLORS, text, button, loadFace, DISPLAY } from '../ui/kit';
-import { session, saveNow } from '../game';
+import { clearSavedRun, session, saveNow } from '../game';
 import { computeEnding, ENDINGS } from '../core/endings';
 import { curtainCall } from '../core/week';
 import { ABOUT_WVS } from '../core/credits';
@@ -11,6 +11,7 @@ import { voice } from '../core/voice/player';
 import { clipFor } from '../core/voice/clips';
 import { parseVoiceId, variantFor } from '../core/voice/id';
 import { mountVoiceToggle } from '../core/voice/toggle';
+import { mountDebugPanel } from '../ui/debugPanel';
 
 const COLOR: Record<TellAllLine['speaker'], string> = {
   HOST: '#e8b14a', YOU: '#f3ead4', PARTNER: '#e8a0a0', FAMILY: '#a8d0c8', AUDIENCE: '#9a9a9a', VERDICT: '#ffffff',
@@ -50,6 +51,7 @@ export class TellAll extends Phaser.Scene {
     this.speakerText = text(this, W / 2, 352, '', 22, '#e8b14a', { fontStyle: '800' }).setOrigin(0.5, 0);
     this.lineText = text(this, W / 2, 388, '', 24, COLORS.cream, { align: 'center', wordWrap: { width: W - 200 } }).setOrigin(0.5, 0);
     mountVoiceToggle(this, W - 100, 36);
+    mountDebugPanel(this);
     this.events.once('shutdown', () => voice.stop());
 
     const engine = chooseTellAllEngine(detectEnv());
@@ -89,7 +91,8 @@ export class TellAll extends Phaser.Scene {
     if (this.i === this.lines.length - 1) {
       text(this, W / 2, H - 112, ABOUT_WVS.short, 13, '#c9b79c', { fontStyle: 'italic', align: 'center', wordWrap: { width: W - 200 } }).setOrigin(0.5);
       button(this, W / 2, H - 60, 320, 64, 'Start a new life', () => {
-        try { localStorage.removeItem('otw.save.v1'); } catch { /* saves are off */ }
+        clearSavedRun();
+        session.debug = false;
         session.state = null;
         this.scene.start('CharacterSelect');
       });

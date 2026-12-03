@@ -16,6 +16,7 @@ import { packOf } from '../data/packs';
 import { holidayThisWeek, nextHoliday, isFasting, sceneDef, type CountryPack, type Hotspot } from '../data/pack';
 import { voice } from '../core/voice/player';
 import { mountVoiceToggle } from '../core/voice/toggle';
+import { mountDebugPanel } from '../ui/debugPanel';
 
 const BASE_TOP: Record<number, number> = { 0: 0xc9a27a, 2: COLORS.rust, 3: 0x7fa65a, 4: 0x6f9a4a, 5: 0xb5835a };
 // walls are hedges and garden walls in soft painted greens
@@ -251,6 +252,7 @@ export class Explore extends Phaser.Scene {
     add(button(this, 120, H - 46, 210, 60, '🤫 Your secret', () => this.secretPanel(), COLORS.rust));
     add(button(this, 120, H - 116, 210, 60, `📖 Phrasebook (${st.phrasebook.length})`, () => this.phrasebookPanel(), COLORS.teal));
     add(button(this, 120, H - 186, 210, 60, '📊 By the numbers', () => this.numbersPanel(), 0x4a6b3a));
+    mountDebugPanel(this);
     add(button(this, W - 110, H - 116, 190, 60, 'Quiet week ▸', () => {
       const lines = endWeek(st);
       saveNow();

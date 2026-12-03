@@ -23,6 +23,15 @@ export function save(state: GameState, storage: Storage | undefined = defaultSto
   }
 }
 
+/** Drop the real save. A debug run must not call this. */
+export function clearSave(storage: Storage | undefined = defaultStorage()): void {
+  try {
+    storage?.removeItem(SAVE_KEY);
+  } catch {
+    /* private mode */
+  }
+}
+
 export function load(storage: Storage | undefined = defaultStorage()): GameState | null {
   try {
     const raw = storage?.getItem(SAVE_KEY);
