@@ -79,10 +79,10 @@ export function standingPhrase(id: string, value: number): string {
   return `Approves of you: ${band}`;
 }
 
-/** Bottom of the scene log. The move wheel's buttons begin just below this. */
-export const LOG_BOTTOM = 500;
+/** Bottom of the scene log. The move wheel's top buttons begin just below this. */
+export const LOG_BOTTOM = 516;
 /** Top of the wheel buttons. The hub sits at y=616; the ring rises about 100px above it. */
-export const WHEEL_TOP = 512;
+export const WHEEL_TOP = 518;
 
 /**
  * A log plate of `lines` rows at 20px bold, grown upward from the floor

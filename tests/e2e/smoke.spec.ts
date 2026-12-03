@@ -48,6 +48,7 @@ async function advanceBeats(page: Page) {
 
 /** End of a scene: answer the confessional if the camera is rolling, then go back. */
 async function leaveScene(page: Page, shot?: string) {
+  await advanceBeats(page);
   const sc = () => page.evaluate(() => {
     const s = (window as any).__game.scene.getScene('Social');
     return { back: !!s.backButton?.active, booth: s.confessionalButtons?.some((b: any) => b.active) };

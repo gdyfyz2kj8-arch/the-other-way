@@ -35,7 +35,7 @@ test('the longest dinner intro stays above the wheel', async ({ browser }) => {
       bottom: log ? log.y : 0,
       headTop: head ? head.y - head.height : 0,
       wheelVisible: !!wheel?.visible,
-      wheelTop: wheel ? wheel.y - 104 : 9999,
+      wheelTop: wheel ? wheel.y - 98 : 9999,
     };
   });
   await expect.poll(async () => (await readPlate()).text, { timeout: 20000 }).toContain('You are already counted.');
@@ -47,7 +47,7 @@ test('the longest dinner intro stays above the wheel', async ({ browser }) => {
   expect(plate.wrap).toBe(700);
   expect(plate.headTop).toBeGreaterThanOrEqual(8);
   expect(plate.top).toBeGreaterThanOrEqual(8);
-  expect(plate.bottom).toBeLessThanOrEqual(512);
+  expect(plate.bottom).toBeLessThanOrEqual(518);
   expect(plate.wheelVisible).toBe(false);
   expect(plate.bottom).toBeLessThanOrEqual(plate.wheelTop);
   await page.locator('#game canvas').screenshot({ path: '/opt/cursor/artifacts/after/round4-egypt-intro.png' });

@@ -702,9 +702,12 @@ export class Social extends Phaser.Scene {
   private showLog(heading: string, body: string) {
     this.logHead.setText(heading).setVisible(!!heading);
     this.logText.setText(body).setVisible(!!body);
-    const floor = LOG_BOTTOM;
-    this.logText.setY(floor);
-    this.logHead.setY(floor - (this.logText.visible ? this.logText.height : 0) - 10);
+    const h = this.logText.visible ? this.logText.height : 0;
+    // Sit just under the names when the plate is short. A long opening grows
+    // upward, and its bottom stays above the wheel.
+    const bottom = Math.min(LOG_BOTTOM, 458 + h);
+    this.logText.setY(bottom);
+    this.logHead.setY(bottom - h - 10);
   }
 
   private noteStyle() {
