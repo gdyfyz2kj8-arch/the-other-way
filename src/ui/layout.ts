@@ -52,9 +52,14 @@ export function placeBubble(headX: number, headTop: number, w: number, h: number
   // Stay with the speaker. A bubble that has slid across the room is pointing at the wrong person.
   if (Math.abs(x + w / 2 - headX) > 240) x = clampX(headX - w / 2);
   y = clampY(Math.min(y, headTop - 14 - h));
-  // The Voice control sits top-right. Clear it even if the bubble then sits a little left of that head.
-  const voice = obstacles.find((o) => o.x > screenW * 0.7 && o.y < 160 && overlaps(box(), o));
-  if (voice) x = clampX(Math.min(x, voice.x - w - 6));
+  // Title, stage note, and Voice sit along the top. Clear them even if that leaves the bubble a little left of the head.
+  for (let n = 0; n < 6; n++) {
+    const hit = obstacles.find((o) => o.y < 160 && overlaps(box(), o));
+    if (!hit) break;
+    const left = hit.x - w - 6;
+    if (left >= margin) x = left;
+    else y = clampY(hit.y - h - 6);
+  }
   return box();
 }
 

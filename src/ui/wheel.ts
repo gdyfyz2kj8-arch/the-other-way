@@ -124,9 +124,9 @@ export function makeWheel(scene: Phaser.Scene, o: WheelOpts) {
       if (it.move) spots.set(it.move, p);
       // bloom out from the hub: gentle, short, no bounce
       const alpha = 1;
-      b.setAlpha(0).setScale(0.6);
+      b.setPosition(p.x, p.y).setAlpha(0);
       if (it.off) { b.setInteractive(); b.off('pointerup'); } // still hoverable, so it can say why
-      scene.tweens.add({ targets: b, x: p.x, y: p.y, alpha, scale: 1, duration: 200, ease: 'Cubic.easeOut', delay: k * 25 });
+      scene.tweens.add({ targets: b, alpha, duration: 160, delay: k * 20 });
     });
     applyEnabled();
   };

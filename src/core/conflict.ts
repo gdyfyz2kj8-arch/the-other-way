@@ -13,6 +13,13 @@ export const CONFLICT_STYLES: Record<ConflictStyle, { label: string; blurb: stri
   consensus: { label: 'Work it out', blurb: 'Keep both cultures and find a real yes. Takes time and honesty.' },
 };
 
+/** Honest moments with your partner before Work it out can hold. */
+export const HONEST_TO_WORK_IT_OUT = 2;
+
+export function workItOutNeed(have: number): string {
+  return `Needs ${HONEST_TO_WORK_IT_OUT} honest moments. You have ${have}.`;
+}
+
 export interface ConflictResult {
   style: ConflictStyle; // the style the player picked
   /** Work it out was chosen and the talks fell apart. The style stays theirs. */
@@ -45,7 +52,7 @@ export function resolveConflict(style: ConflictStyle, o: { roll: number; vulnera
         deltas: { loveThem: 5, loveYou: 5 }, familyStanding: -8,
       };
     case 'consensus': {
-      if (o.roll + 0.15 * o.vulnerability > 0.6) {
+      if (o.vulnerability >= HONEST_TO_WORK_IT_OUT) {
         return {
           style, weeksCost: 2, text: 'Two long weeks of talking. Then a yes that belongs to both of you.',
           deltas: { loveThem: 8, loveYou: 8 }, familyStanding: 2,
