@@ -24,7 +24,7 @@ const memory = () => {
 
 describe('plain words', () => {
   it('names what a bar measures, in bands', () => {
-    expect(standingPhrase('partner', 52)).toBe('Loves you: a little');
+    expect(standingPhrase('partner', 52)).toBe('Loves you: a fair amount');
     expect(standingPhrase('mother', 30)).toBe('Approves of you: not yet');
     expect(standingPhrase('elder', 80)).toBe('Approves of you: a lot');
     expect(standingPhrase('stranger', 10)).toBe('Warming to you: not at all');

@@ -103,10 +103,10 @@ export const ETHIOPIA_CORE: Record<CoreSceneId, SceneDef> = {
       challenges: [
         {
           by: 'brother', id: 'telosh',
-          text: 'The brother lists what the family expects as telosh: gold for the bride\'s side, a sheep, traditional clothes. He looks straight at you.',
+          text: 'The brother says the telosh comes later, at the bride’s home, before the wedding. The groom’s side brings jewelry, clothes, and often the gown. He looks straight at you.',
           expects: ['defer', 'share-true'], bonus: { standing: { brother: 8, mother: 4 } }, penalty: { standing: { brother: -8 }, suspicion: 2 },
-          goodText: 'You nod and let your elder answer with numbers. The brother seems satisfied. For now.',
-          badText: 'Your face says "a SHEEP?" before your mouth can stop it. The brother notes it.',
+          goodText: 'You nod and let your elder answer. The brother seems satisfied. For now.',
+          badText: 'Your face says “the gown too?” before your mouth can stop it. The brother notes it.',
         },
         {
           by: 'elder', id: 'lineage',

@@ -588,7 +588,7 @@ export class Social extends Phaser.Scene {
     let closing = [
       this.run.fightOutcome,
       this.def.endLine,
-      `Their love: ${loveWords} (${love}) · Your spirit: ${Math.round(st.meters.spirit)} · $${st.player.money.toLocaleString()}`,
+      `They love you ${loveWords} (${love} of 100) · Your spirit: ${Math.round(st.meters.spirit)} · $${st.player.money.toLocaleString()}`,
       missed,
     ].filter(Boolean).join('\n');
     const gloss = takeGloss(closing);

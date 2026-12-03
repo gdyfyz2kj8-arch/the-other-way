@@ -73,7 +73,7 @@ export function placeBubble(headX: number, headTop: number, w: number, h: number
 
 /** Plain words for the bar under a person. Bands match the 0–100 meter. */
 export function standingPhrase(id: string, value: number): string {
-  const band = value < 20 ? 'not at all' : value < 40 ? 'not yet' : value < 60 ? 'a little' : value < 80 ? 'quite a bit' : 'a lot';
+  const band = value < 20 ? 'not at all' : value < 40 ? 'not yet' : value < 60 ? 'a fair amount' : value < 80 ? 'quite a bit' : 'a lot';
   if (id === 'partner') return `Loves you: ${band}`;
   if (id === 'vendor' || id === 'stranger') return `Warming to you: ${band}`;
   return `Approves of you: ${band}`;
@@ -134,10 +134,10 @@ const GLOSS: { id: string; test: RegExp; plain: string }[] = [
   { id: 'charmer', test: /the Charmer/, plain: 'The Charmer means you mostly choose Lighten up: jokes and showing off. Fun, and easy to misread.' },
   { id: 'escape', test: /the Escape Artist/, plain: 'The Escape Artist means you often step out of the room instead of staying with the moment.' },
   { id: 'gursha', test: /gursha/i, plain: 'Gursha is a bite of food someone feeds you by hand. It is a sign of affection.' },
-  { id: 'injera', test: /injera/i, plain: 'Injera is the sour flatbread meals are served on. You tear it and use it to pick up the stew.' },
+  { id: 'injera', test: /injera/i, plain: 'Injera is a usually fermented teff flatbread. Meals are served on it, and you tear a piece to scoop up the stew.' },
   { id: 'doro', test: /doro wat/i, plain: 'Doro wat is a spiced chicken stew, often the dish of a celebration.' },
   { id: 'shimagle', test: /shimagle/i, plain: 'A shimagle is an elder who speaks for the family when a marriage is being discussed.' },
-  { id: 'telosh', test: /telosh/i, plain: 'Telosh is the gift the groom\'s side brings when asking the family for the marriage.' },
+  { id: 'telosh', test: /telosh/i, plain: 'Telosh is a pre-wedding gift ceremony at the bride’s home. The groom’s side brings jewelry, clothes, and often the gown.' },
   { id: 'demera', test: /demera/i, plain: 'The demera is the Meskel bonfire. Where it falls is said to tell the year ahead.' },
   { id: 'elder-respect', test: /elder respect/i, plain: 'Elder Respect is a manner you have learned: greet an elder first, and let them lead.' },
   { id: 'coffee-etiquette', test: /coffee ceremony/i, plain: 'The coffee ceremony is a manner of the house: three rounds, and you stay through the blessing.' },
