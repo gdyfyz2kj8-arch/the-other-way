@@ -298,8 +298,7 @@ export const ETHIOPIA_HOLIDAYS: Record<HolidayId, SceneDef> = {
     intro: 'Genna, Ethiopian Christmas, on January 7. The family has fasted for 43 days and went to church at dawn. Now: the feast. After that, the men play genna in the yard with curved sticks.',
     pool: {
       challenges: [
-        // REVIEW(culture): hockey is the player's misread. The player is the puck.
-        { by: 'brother', id: 'genna-game', text: 'The brother hands you a curved stick. "Genna. You play. Everyone plays." It looks like hockey. You would be the puck.', expects: ['joke', 'defer', 'ask-theirs'], bonus: { standing: { brother: 7, elder: 3 }, playerPride: -2 }, penalty: { standing: { brother: -4 } }, goodText: 'You are terrible and enthusiastic. You score once, possibly for the other side. Cheering.', badText: 'You watch from the steps. The brother tells everyone that Americans are scared of sticks.' },
+        { by: 'brother', id: 'genna-game', text: 'The brother hands you a curved stick. “Genna. You play. Everyone plays.” It looks like hockey. You would be the puck.', expects: ['joke', 'defer', 'ask-theirs'], bonus: { standing: { brother: 7, elder: 3 }, playerPride: -2 }, penalty: { standing: { brother: -4 } }, goodText: 'You are terrible and enthusiastic. You score once, possibly for the other side. Cheering.', badText: 'You watch from the steps. The brother tells everyone you were scared of the stick.' },
         { by: 'mother', id: 'christmas-twice', text: '"In America you already had Christmas, two weeks ago? So this is your second one. Which is better?" Everyone waits.', expects: ['compliment', 'share-true', 'speak'], bonus: { standing: { mother: 7 }, loveThem: 2 }, penalty: { standing: { mother: -6 } }, goodText: 'You say this one, because you fasted for it and they didn\'t let you skip anything. She is delighted.', badText: 'You say both are nice. A diplomatic answer. She hears it as "ours".' },
       ],
     },

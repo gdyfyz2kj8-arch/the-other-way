@@ -37,12 +37,12 @@ export const SECRETS: Record<SecretId, SecretDef> = {
   },
   advice: {
     id: 'advice', label: 'The Romance Column', weeklyIncome: 400, taboo: 3, riskPerWeek: 7,
-    description: 'Strangers write to you about their love lives. You answer as a wise aunt. You are not an aunt, and you are not that wise.',
-    exposure: ['Your partner finds the column. This week\'s letter is about a couple that sounds exactly like you.', 'A reader sends a thank-you to the house, addressed to "Auntie."'],
+    description: 'Strangers write to you about their love lives. You answer under a pen name, as if you had it all figured out. You do not.',
+    exposure: ['Your partner finds the column. This week\'s letter is about a couple that sounds exactly like you.', 'A reader sends a thank-you to the house, addressed to your pen name.'],
   },
   dance: {
     id: 'dance', label: 'The Waltz Class', weeklyIncome: 250, taboo: 2, riskPerWeek: 6, physical: true,
-    description: 'You teach a beginners\' waltz on Thursday nights. Everyone is fully clothed. You lead with the wrong foot, and you have a waiting list.',
+    description: 'You teach a beginners’ waltz on Thursday nights. You lead with the wrong foot, and you have a waiting list.',
     exposure: ['The community board lists you as the waltz teacher. Your partner reads it out loud, slowly.', 'A student bows at the market and asks if next week is still the box step.'],
   },
   hair: {
