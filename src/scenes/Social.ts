@@ -13,6 +13,10 @@ import { stageFor, canPreview, STAGES } from '../core/competence';
 import { SceneRun, ALL_MOVES, NO_TARGET } from '../core/sceneRun';
 import { rivalryReason } from '../core/family';
 import type { ConfessionKind } from '../core/confessional';
+import { voice } from '../core/voice/player';
+import { clipFor } from '../core/voice/clips';
+import { parseVoiceId, variantFor } from '../core/voice/id';
+import { mountVoiceToggle } from '../core/voice/toggle';
 
 /** Keyboard shortcuts for the move buttons, in order. */
 
@@ -24,6 +28,7 @@ export class Social extends Phaser.Scene {
   private pending: Move | null = null;
   private logText!: Phaser.GameObjects.Text;
   private counterText!: Phaser.GameObjects.Text;
+  private captionText!: Phaser.GameObjects.Text;
   private apText!: Phaser.GameObjects.Text;
   private seatBars = new Map<string, Phaser.GameObjects.Graphics>();
   private seatBelow = new Map<string, number>();
@@ -69,6 +74,14 @@ export class Social extends Phaser.Scene {
       align: 'center', wordWrap: { width: W - 160 }, backgroundColor: '#10303acc', padding: { x: 14, y: 8 },
     }).setOrigin(0.5, 0.5);
     this.counterText = text(this, W / 2, 470, '', 18, '#f2d7a0', { align: 'center', wordWrap: { width: W - 160 }, fontStyle: 'italic' }).setOrigin(0.5, 0.5);
+    // Subtitle for a recorded line, above the log and clear of the wheel (hub y=612, top choice ~509).
+    this.captionText = text(this, W / 2, 336, '', 16, '#1d211c', {
+      align: 'center', wordWrap: { width: W - 200 },
+      fontFamily: '"Alegreya Sans", "Hiragino Sans", "Noto Sans JP", sans-serif',
+      backgroundColor: '#f3ead4ee', padding: { x: 10, y: 4 },
+    }).setOrigin(0.5).setVisible(false);
+    mountVoiceToggle(this, W - 90, 96);
+    this.events.once('shutdown', () => voice.stop());
 
     // The moves, grouped by theme on a wheel; what each does shows beside it.
     const hint = text(this, W / 2 + 330, 612, '', 18, COLORS.sand, { fontStyle: 'italic', wordWrap: { width: 300 } }).setOrigin(0, 0.5);
@@ -276,6 +289,8 @@ export class Social extends Phaser.Scene {
     if (!r.ok) return;
     this.drawBars();
     this.counterText.setText('');
+    this.captionText.setText('').setVisible(false);
+    voice.stop();
     this.refreshAp();
     saveNow();
 
@@ -285,6 +300,7 @@ export class Social extends Phaser.Scene {
       const c = this.run.counter();
       this.drawBars();
       this.counterText.setText(c.challenge ? `${c.say}\n▶ ${c.challenge.text}  Your next move is your answer.` : c.say);
+      this.playVoice(c.voiceId);
       saveNow();
       this.busy = false;
       if (this.def.finale === 'conflict' && this.run.finaleDue) this.time.delayedCall(1200, () => this.showConflictFinale());
@@ -386,6 +402,26 @@ export class Social extends Phaser.Scene {
     this.wheel?.refresh();
     const used = this.ctx.apPerRound - this.ctx.ap;
     this.apText.setText(`Action ${Math.min(used + 1, this.ctx.apPerRound)} of ${this.ctx.apPerRound} · ${'●'.repeat(this.ctx.ap)}${'○'.repeat(used)}`);
+  }
+
+  private playVoice(id: string | null) {
+    const clip = id ? clipFor(id) : undefined;
+    this.captionText?.setText(clip?.spokenText ?? '').setVisible(!!clip?.spokenText);
+    if (!id) { voice.stop(); return; }
+    const parsed = parseVoiceId(id);
+    const st = session.state;
+    if (!parsed || !st) { voice.stop(); return; }
+    const who: Parameters<typeof variantFor>[1] = { partner: st.partner.gender, player: st.player.gender };
+    for (const [role, person] of this.run.people) {
+      if (person.gender === 'm' || person.gender === 'f') {
+        if (role === 'partner' || role === 'stranger' || role === 'vendor' || role === 'mother' || role === 'brother' || role === 'elder' || role === 'advocate') {
+          who[role] = person.gender;
+        }
+      }
+    }
+    const variant = variantFor(parsed.speaker, who);
+    if (!variant) { voice.stop(); return; }
+    void voice.play({ country: parsed.country, id, variant });
   }
 
   private log(s: string) { this.logText.setText(s); }

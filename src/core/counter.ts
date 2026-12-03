@@ -1,5 +1,7 @@
 import type { Rng } from './rng';
 import type { Deltas, Move, Outcome, SceneCtx } from './social';
+import type { VoiceSlot } from './voice/id';
+import { pad2 } from './voice/id';
 
 /**
  * After every player action, someone at the table answers. Some counters are
@@ -13,6 +15,8 @@ export interface Challenge {
   penalty: Deltas;
   goodText: string;
   badText: string;
+  /** Index of a pride sting in that speaker's pool (`01`…). */
+  voiceKey?: string;
 }
 
 export interface CounterResult {
@@ -20,6 +24,8 @@ export interface CounterResult {
   text: string; // "{name} …"
   deltas: Deltas;
   challenge?: Challenge;
+  /** The authored line this beat voices. `@scene` is resolved by the scene. */
+  line?: VoiceSlot;
 }
 
 /** Scene-specific counters: who can say what in this setting. */
@@ -68,15 +74,22 @@ export function counterMove(ctx: SceneCtx, last: LastAction, rng: Rng, scene: Co
     return { actorId: 'elder', text: `${name(ctx, 'elder')} asks, mildly, whether America has any old stories of its own.`, deltas: { standing: { elder: -2 } } };
   }
 
+  const ambientCount = new Map<string, number>();
+  const ambient = scene.ambient ?? [];
   const local: (() => CounterResult | null)[] = [
-    ...(scene.challenges ?? []).map((ch) => () => (present(ctx, ch.by) ? { actorId: ch.by, text: `${name(ctx, ch.by)} turns to you.`, deltas: {}, challenge: ch } : null)),
-    ...(scene.ambient ?? []).map((a) => () => (present(ctx, a.by) ? { actorId: a.by, text: `${name(ctx, a.by)} ${a.text}`, deltas: a.deltas } : null)),
+    ...(scene.challenges ?? []).map((ch) => () => (present(ctx, ch.by) ? { actorId: ch.by, text: `${name(ctx, ch.by)} turns to you.`, deltas: {}, challenge: ch, line: { slot: '@scene', speaker: ch.by, key: ch.id } } : null)),
+    ...ambient.map((a) => {
+      const n = (ambientCount.get(a.by) ?? 0) + 1;
+      ambientCount.set(a.by, n);
+      const key = `a${pad2(n)}`;
+      return () => (present(ctx, a.by) ? { actorId: a.by, text: `${name(ctx, a.by)} ${a.text}`, deltas: a.deltas, line: { slot: '@scene', speaker: a.by, key } } : null);
+    }),
   ];
   const family: (() => CounterResult | null)[] = scene.family === false || !fam ? [] : [
-    () => (present(ctx, 'brother') ? { actorId: 'brother', text: `${name(ctx, 'brother')} leans back.`, deltas: {}, challenge: fam.moneyQ } : null),
-    () => (present(ctx, 'elder') ? { actorId: 'elder', text: `${name(ctx, 'elder')} clears his throat.`, deltas: {}, challenge: fam.story } : null),
+    () => (present(ctx, 'brother') ? { actorId: 'brother', text: `${name(ctx, 'brother')} leans back.`, deltas: {}, challenge: fam.moneyQ, line: { slot: 'family', speaker: 'brother', key: fam.moneyQ.id } } : null),
+    () => (present(ctx, 'elder') ? { actorId: 'elder', text: `${name(ctx, 'elder')} clears his throat.`, deltas: {}, challenge: fam.story, line: { slot: 'family', speaker: 'elder', key: fam.story.id } } : null),
     () => (present(ctx, 'mother') ? { actorId: 'mother', text: `${name(ctx, 'mother')} puts another helping on your plate. Refusing is not an option.`, deltas: { spirit: -1 } } : null),
-    () => (present(ctx, 'mother') ? { actorId: 'mother', text: `${name(ctx, 'mother')} ${fam.translate}`, deltas: { suspicion: 1 } } : null),
+    () => (present(ctx, 'mother') ? { actorId: 'mother', text: `${name(ctx, 'mother')} ${fam.translate}`, deltas: { suspicion: 1 }, line: { slot: 'family', speaker: 'partner', key: 'translate' } } : null),
     () => ({ actorId: 'partner', text: `${name(ctx, 'partner')} refills your coffee without being asked.`, deltas: { loveYou: 1 } }),
   ];
   // Scene-specific beats come first more often than not.

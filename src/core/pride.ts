@@ -15,7 +15,7 @@ export const BREAK_ICE: Move[] = ['share-true', 'defer', 'compliment'];
 export const COLD_WAR_WEEKS = 3;
 export const PROUD = 55;
 
-const STINGS: Record<string, string[]> = {
+export const STINGS: Record<string, string[]> = {
   partner: ['"You always make it about you. Always."', '"My cousin\'s husband learned {lang} in three months. Just saying."', '"You embarrassed me tonight, and you don\'t even know how."'],
   mother: ['"In my day, a guest brought something when they came to dinner."', '"You eat like a bird. Are you sick, or just American?"', '"My son could have married a doctor."'],
   brother: ['"Your {lang} sounds like a goat that went to college."', '"In America, do they teach you to sit like that?"', '"Nice shoes. Very… expensive."'],
@@ -30,11 +30,19 @@ export function stingChance(theirPride: number, yourPride: number): number {
   return Math.min(0.3, 0.06 + Math.max(0, theirPride + yourPride - 90) / 400);
 }
 
+/** Shared sting lines first, then this country's own, so an added local line does not renumber the shared ones. */
+export function stingPool(actorId: string, local: Record<string, string[]> = {}): string[] {
+  return [...(STINGS[actorId] ?? STINGS.stranger), ...(local[actorId] ?? [])];
+}
+
 export function stingChallenge(actor: { id: string; name: string }, rng: Rng, local: Record<string, string[]> = {}): Challenge {
-  const line = rng.pick([...(STINGS[actor.id] ?? STINGS.stranger), ...(local[actor.id] ?? [])]);
+  const lines = stingPool(actor.id, local);
+  const index = Math.floor(rng.next() * lines.length);
+  const line = lines[index] ?? lines[0];
   const warm: Deltas = actor.id === 'partner' ? { loveThem: 5 } : { standing: { [actor.id]: 5 } };
   return {
     id: `sting:${actor.id}`,
+    voiceKey: String(index + 1).padStart(2, '0'),
     text: `${actor.name}: ${line}  Swallow your pride, or double down?`,
     expects: SWALLOW,
     bonus: { ...warm, playerPride: -4 },

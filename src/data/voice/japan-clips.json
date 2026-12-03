@@ -1,0 +1,1078 @@
+{
+  "country": "japan",
+  "note": "spokenText is the recording (English plus a short Japanese phrase) and is shown as the subtitle. Filenames use the game ids. ttsText is the manifest line the id is tied to.",
+  "lines": [
+    {
+      "id": "japan.coffee.elder.a01",
+      "provisionalId": "japan.coffee.ambient.elder",
+      "speaker": "elder",
+      "ttsText": "Wind in the pines.",
+      "spokenText": "Wind in the pines. 松風.",
+      "gameText": "Wind in the pines.",
+      "genders": [
+        "m"
+      ],
+      "voices": {
+        "m": "Hideo - Japanese Asian Accent"
+      }
+    },
+    {
+      "id": "japan.confrontation.partner.deflect",
+      "provisionalId": "shared.fight.challenge.confrontation",
+      "speaker": "partner",
+      "ttsText": "Why are you looking at me like that? Who have you been talking to?",
+      "spokenText": "Why are you looking at me like that? Who have you been talking to? 誰と話してたの？",
+      "gameText": "Why are you looking at me like that? Who have you been talking to?",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "Sho - Gentle Explainer",
+        "f": "RIE - Soft & Sweet Japanese Voice"
+      }
+    },
+    {
+      "id": "japan.family.brother.money-question",
+      "provisionalId": "japan.family.money-question",
+      "speaker": "brother",
+      "ttsText": "In America, people talk about money openly? How much do you make?",
+      "spokenText": "So, in America, people talk about money openly? How much do you make? 年収はどれくらい？",
+      "gameText": "In America, people talk about money openly? How much do you make?",
+      "genders": [
+        "m"
+      ],
+      "voices": {
+        "m": "Manato - Japanese Male Student"
+      }
+    },
+    {
+      "id": "japan.family.partner.translate",
+      "provisionalId": "japan.family.translate",
+      "speaker": "partner",
+      "ttsText": "She says welcome.",
+      "spokenText": "She says welcome. ようこそ.",
+      "gameText": "She says welcome.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "Sho - Gentle Explainer",
+        "f": "RIE - Soft & Sweet Japanese Voice"
+      }
+    },
+    {
+      "id": "japan.fight.partner.a04",
+      "provisionalId": "japan.fight.ambient.partner",
+      "speaker": "partner",
+      "ttsText": "Mō ii.",
+      "spokenText": "もういい. Never mind.",
+      "gameText": "Mō ii.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "Sho - Gentle Explainer",
+        "f": "RIE - Soft & Sweet Japanese Voice"
+      }
+    },
+    {
+      "id": "japan.fight.partner.family-first",
+      "provisionalId": "shared.fight.challenge.family-first",
+      "speaker": "partner",
+      "ttsText": "In my family, we help each other. That is what family IS. Why is that so hard for you?",
+      "spokenText": "In my family, we help each other. That is what family is. 家族だから. Why is that so hard for you?",
+      "gameText": "In my family, we help each other. That is what family IS. Why is that so hard for you?",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "Sho - Gentle Explainer",
+        "f": "RIE - Soft & Sweet Japanese Voice"
+      }
+    },
+    {
+      "id": "japan.fight.partner.never-asked",
+      "provisionalId": "shared.fight.challenge.never-asked",
+      "speaker": "partner",
+      "ttsText": "You never even asked what I want. You just decided.",
+      "spokenText": "You never even asked what I want. You just decided. 私の気持ちは？",
+      "gameText": "You never even asked what I want. You just decided.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "Sho - Gentle Explainer",
+        "f": "RIE - Soft & Sweet Japanese Voice"
+      }
+    },
+    {
+      "id": "japan.market.stranger.exchange",
+      "provisionalId": "japan.market.challenge.exchange",
+      "speaker": "stranger",
+      "ttsText": "I am studying English. Maybe… language exchange? Every Saturday? If it is not trouble.",
+      "spokenText": "I am studying English. Maybe… language exchange? Every Saturday? If it is not trouble. よろしくお願いします.",
+      "gameText": "I am studying English. Maybe… language exchange? Every Saturday? If it is not trouble.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "Fujin - Japanese Podcast Host",
+        "f": "Kei - warm Japanese narrator"
+      }
+    },
+    {
+      "id": "japan.market.vendor.a01",
+      "provisionalId": "japan.market.ambient.vendor",
+      "speaker": "vendor",
+      "ttsText": "Irasshaimase!",
+      "spokenText": "Irasshaimase!",
+      "gameText": "Irasshaimase!",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "Fujin - Japanese Podcast Host",
+        "f": "Kei - warm Japanese narrator"
+      }
+    },
+    {
+      "id": "japan.mistranslation.partner.01",
+      "provisionalId": "japan.mistranslation.told",
+      "speaker": "partner",
+      "ttsText": "She says the weather is very nice today.",
+      "spokenText": "She says the weather is very nice today. いい天気ですね.",
+      "gameText": "She says the weather is very nice today.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "Sho - Gentle Explainer",
+        "f": "RIE - Soft & Sweet Japanese Voice"
+      }
+    },
+    {
+      "id": "japan.mistranslation.partner.02",
+      "provisionalId": "japan.mistranslation.told.2",
+      "speaker": "partner",
+      "ttsText": "He asks if you like sushi.",
+      "spokenText": "He asks if you like sushi. お寿司、好き？",
+      "gameText": "He asks if you like sushi.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "Sho - Gentle Explainer",
+        "f": "RIE - Soft & Sweet Japanese Voice"
+      }
+    },
+    {
+      "id": "japan.mistranslation.partner.03",
+      "provisionalId": "japan.mistranslation.told.3",
+      "speaker": "partner",
+      "ttsText": "She says please, eat more.",
+      "spokenText": "She says please, eat more. もっと食べて.",
+      "gameText": "She says please, eat more.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "Sho - Gentle Explainer",
+        "f": "RIE - Soft & Sweet Japanese Voice"
+      }
+    },
+    {
+      "id": "japan.shimagle.advocate.brief",
+      "provisionalId": "japan.shimagle.challenge.brief",
+      "speaker": "advocate",
+      "ttsText": "Tell me one true thing about why you love this family’s child. I will say it properly.",
+      "spokenText": "Tell me one true thing about why you love this family’s child. I will say it properly. ちゃんと伝えます.",
+      "gameText": "Tell me one true thing about why you love this family’s child. I will say it properly.",
+      "genders": [
+        "m"
+      ],
+      "voices": {
+        "m": "Makoto　-Japanese male"
+      }
+    },
+    {
+      "id": "japan.softening.partner.01",
+      "provisionalId": "japan.softening.partner",
+      "speaker": "partner",
+      "ttsText": "She says your Japanese is… very brave.",
+      "spokenText": "She says your Japanese is… very brave. 頑張りましたね.",
+      "gameText": "She says your Japanese is… very brave.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "Sho - Gentle Explainer",
+        "f": "RIE - Soft & Sweet Japanese Voice"
+      }
+    },
+    {
+      "id": "japan.softening.partner.02",
+      "provisionalId": "japan.softening.partner.2",
+      "speaker": "partner",
+      "ttsText": "He says it is fine. Interesting.",
+      "spokenText": "He says it is fine. 大丈夫. Interesting.",
+      "gameText": "He says it is fine. Interesting.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "Sho - Gentle Explainer",
+        "f": "RIE - Soft & Sweet Japanese Voice"
+      }
+    },
+    {
+      "id": "japan.sting.brother.04",
+      "provisionalId": "japan.sting.brother",
+      "speaker": "brother",
+      "ttsText": "You use ‘sumimasen’ like a tourist.",
+      "spokenText": "You use ‘sumimasen’ like a tourist. 観光客みたい.",
+      "gameText": "You use ‘sumimasen’ like a tourist.",
+      "genders": [
+        "m"
+      ],
+      "voices": {
+        "m": "Manato - Japanese Male Student"
+      }
+    },
+    {
+      "id": "japan.sting.elder.03",
+      "provisionalId": "japan.sting.elder",
+      "speaker": "elder",
+      "ttsText": "In my day, a guest brought a gift. In both hands.",
+      "spokenText": "In my day, a guest brought a gift. In both hands. 両手で。",
+      "gameText": "In my day, a guest brought a gift. In both hands.",
+      "genders": [
+        "m"
+      ],
+      "voices": {
+        "m": "Hideo - Japanese Asian Accent"
+      }
+    },
+    {
+      "id": "japan.sting.mother.04",
+      "provisionalId": "japan.sting.mother",
+      "speaker": "mother",
+      "ttsText": "Your chopsticks are… very creative.",
+      "spokenText": "Your chopsticks are… very creative. ユニークね.",
+      "gameText": "Your chopsticks are… very creative.",
+      "genders": [
+        "f"
+      ],
+      "voices": {
+        "f": "Bilingual Sakura"
+      }
+    },
+    {
+      "id": "japan.tellall.family.approved-family",
+      "provisionalId": "shared.tellall.big-fight.family",
+      "speaker": "family",
+      "ttsText": "cried. pretended he didn't.",
+      "spokenText": "The mother cried. The brother pretended he didn't. 兄は平気な顔をしてたわ.",
+      "gameText": "cried. pretended he didn't.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "Fujin - Japanese Podcast Host",
+        "f": "Lia - Japanese Accented English Voice"
+      }
+    },
+    {
+      "id": "japan.tellall.family.brother-knew-01",
+      "provisionalId": "shared.tellall.flight-home.family",
+      "speaker": "family",
+      "ttsText": "I always know.",
+      "spokenText": "I always know. いつも分かるの.",
+      "gameText": "I always know.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "Fujin - Japanese Podcast Host",
+        "f": "Lia - Japanese Accented English Voice"
+      }
+    },
+    {
+      "id": "japan.tellall.family.brother-knew-02",
+      "provisionalId": "shared.tellall.flight-home.family.2",
+      "speaker": "family",
+      "ttsText": "I tried to tell you at the very first dinner.",
+      "spokenText": "I tried to tell you at the very first dinner. 最初の夕食で言おうとしたの.",
+      "gameText": "I tried to tell you at the very first dinner.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "Fujin - Japanese Podcast Host",
+        "f": "Lia - Japanese Accented English Voice"
+      }
+    },
+    {
+      "id": "japan.tellall.family.brother-knew-03",
+      "provisionalId": "shared.tellall.flight-home.family.3",
+      "speaker": "family",
+      "ttsText": "Why do you think I kept asking about house prices?",
+      "spokenText": "Why do you think I kept asking about house prices? なんで住居の値段ばかり聞いてたと思う？",
+      "gameText": "Why do you think I kept asking about house prices?",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "Fujin - Japanese Podcast Host",
+        "f": "Lia - Japanese Accented English Voice"
+      }
+    },
+    {
+      "id": "japan.tellall.family.cold-war-family",
+      "provisionalId": "shared.tellall.cold-war.family",
+      "speaker": "family",
+      "ttsText": "We had to pass messages through the cousin. For weeks.",
+      "spokenText": "We had to pass messages through the cousin. For weeks. 何週間もよ.",
+      "gameText": "We had to pass messages through the cousin. For weeks.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "Fujin - Japanese Podcast Host",
+        "f": "Lia - Japanese Accented English Voice"
+      }
+    },
+    {
+      "id": "japan.tellall.family.confess-spin-family-01",
+      "provisionalId": "shared.tellall.value-broken.family",
+      "speaker": "family",
+      "ttsText": "A strategy. We still call you \"the strategist.\"",
+      "spokenText": "A strategy. We still call you \"the strategist.\" 今でも戦略家って呼んでるわ.",
+      "gameText": "A strategy. We still call you \"the strategist.\"",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "Fujin - Japanese Podcast Host",
+        "f": "Lia - Japanese Accented English Voice"
+      }
+    },
+    {
+      "id": "japan.tellall.family.confess-spin-family-02",
+      "provisionalId": "shared.tellall.value-broken.family.2",
+      "speaker": "family",
+      "ttsText": "Nobody believed that. Not even the camera guy.",
+      "spokenText": "Nobody believed that. Not even the camera guy.",
+      "gameText": "Nobody believed that. Not even the camera guy.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "Fujin - Japanese Podcast Host",
+        "f": "Lia - Japanese Accented English Voice"
+      }
+    },
+    {
+      "id": "japan.tellall.family.etiquette-family-01",
+      "provisionalId": "shared.tellall.big-fight.family.2",
+      "speaker": "family",
+      "ttsText": "We were impressed. A little.",
+      "spokenText": "We were impressed. A little. ちょっとね、感心したわ.",
+      "gameText": "We were impressed. A little.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "Fujin - Japanese Podcast Host",
+        "f": "Lia - Japanese Accented English Voice"
+      }
+    },
+    {
+      "id": "japan.tellall.family.etiquette-family-02",
+      "provisionalId": "shared.tellall.big-fight.family.3",
+      "speaker": "family",
+      "ttsText": "Grandfather noticed. He notices everything.",
+      "spokenText": "Grandfather noticed. He notices everything. おじいちゃんは何でも見抜くの.",
+      "gameText": "Grandfather noticed. He notices everything.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "Fujin - Japanese Podcast Host",
+        "f": "Lia - Japanese Accented English Voice"
+      }
+    },
+    {
+      "id": "japan.tellall.family.hidden-blunder-a-family",
+      "provisionalId": "shared.tellall.hidden-blunder.family",
+      "speaker": "family",
+      "ttsText": "We still talk about it at dinner.",
+      "spokenText": "We still talk about it at dinner. まだ話題になるのよ.",
+      "gameText": "We still talk about it at dinner.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "Fujin - Japanese Podcast Host",
+        "f": "Lia - Japanese Accented English Voice"
+      }
+    },
+    {
+      "id": "japan.tellall.family.holiday-family-01",
+      "provisionalId": "japan.tellall.holiday",
+      "speaker": "family",
+      "ttsText": "The first Setsubun with a gaijin demon. We will not forget it.",
+      "spokenText": "The first Setsubun with a gaijin demon. We will not forget it. 忘れられないわ.",
+      "gameText": "The first Setsubun with a gaijin demon. We will not forget it.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "Fujin - Japanese Podcast Host",
+        "f": "Lia - Japanese Accented English Voice"
+      }
+    },
+    {
+      "id": "japan.tellall.family.holiday-family-02",
+      "provisionalId": "shared.tellall.accusation-failed.family.3",
+      "speaker": "family",
+      "ttsText": "You were a mess. You were happy. We have photos.",
+      "spokenText": "You were a mess. You were happy. We have photos. 写真、残ってるわよ.",
+      "gameText": "You were a mess. You were happy. We have photos.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "Fujin - Japanese Podcast Host",
+        "f": "Lia - Japanese Accented English Voice"
+      }
+    },
+    {
+      "id": "japan.tellall.family.lecturing-family",
+      "provisionalId": "shared.tellall.accusation-failed.family",
+      "speaker": "family",
+      "ttsText": "We know about Thanksgiving now. All of it.",
+      "spokenText": "We know about Thanksgiving now. All of it. 全部知ってるわ.",
+      "gameText": "We know about Thanksgiving now. All of it.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "Fujin - Japanese Podcast Host",
+        "f": "Lia - Japanese Accented English Voice"
+      }
+    },
+    {
+      "id": "japan.tellall.family.reveal-pressured-family",
+      "provisionalId": "shared.tellall.line.family",
+      "speaker": "family",
+      "ttsText": "looks at the floor.",
+      "spokenText": "The mother looks at the floor.",
+      "gameText": "looks at the floor.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "Fujin - Japanese Podcast Host",
+        "f": "Lia - Japanese Accented English Voice"
+      }
+    },
+    {
+      "id": "japan.tellall.family.rivalry-family-01",
+      "provisionalId": "shared.tellall.cold-war-ended.family",
+      "speaker": "family",
+      "ttsText": "I keep a list. You are on it.",
+      "spokenText": "I keep a list. You are on it. リストに入れてるから.",
+      "gameText": "I keep a list. You are on it.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "Fujin - Japanese Podcast Host",
+        "f": "Lia - Japanese Accented English Voice"
+      }
+    },
+    {
+      "id": "japan.tellall.family.rivalry-family-02",
+      "provisionalId": "shared.tellall.cold-war-ended.family.2",
+      "speaker": "family",
+      "ttsText": "Some of us noticed who got the first cup.",
+      "spokenText": "Some of us noticed who got the first cup. 誰が最初のお茶をもらったか、見てた人はいるのよ.",
+      "gameText": "Some of us noticed who got the first cup.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "Fujin - Japanese Podcast Host",
+        "f": "Lia - Japanese Accented English Voice"
+      }
+    },
+    {
+      "id": "japan.tellall.family.sabotage-family",
+      "provisionalId": "shared.tellall.cold-war-ended.brother",
+      "speaker": "family",
+      "ttsText": "() Every time. It was the best entertainment of my year.",
+      "spokenText": "Every time. It was the best entertainment of my year. 最高の娯楽だったよ.",
+      "gameText": "() Every time. It was the best entertainment of my year.",
+      "genders": [
+        "m"
+      ],
+      "voices": {
+        "m": "Manato - Japanese Male Student"
+      }
+    },
+    {
+      "id": "japan.tellall.family.word-blunder-family-01",
+      "provisionalId": "shared.tellall.word-blunder.family",
+      "speaker": "family",
+      "ttsText": "We tell this story at every holiday now.",
+      "spokenText": "We tell this story at every holiday now. 毎年、この話になるの.",
+      "gameText": "We tell this story at every holiday now.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "Fujin - Japanese Podcast Host",
+        "f": "Lia - Japanese Accented English Voice"
+      }
+    },
+    {
+      "id": "japan.tellall.family.word-blunder-family-02",
+      "provisionalId": "shared.tellall.word-blunder.family.2",
+      "speaker": "family",
+      "ttsText": "Grandfather has asked us to play the tape at his funeral.",
+      "spokenText": "Grandfather has asked us to play the tape at his funeral. 葬式で流してくれって.",
+      "gameText": "Grandfather has asked us to play the tape at his funeral.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "Fujin - Japanese Podcast Host",
+        "f": "Lia - Japanese Accented English Voice"
+      }
+    },
+    {
+      "id": "japan.tellall.host.reveal-money-host",
+      "provisionalId": "japan.from-shared.shared.tellall.line.host.5",
+      "speaker": "host",
+      "ttsText": ". The import-export company. The papers. Was any of it real?",
+      "spokenText": "The import-export company. The papers. Was any of it real?",
+      "gameText": ". The import-export company. The papers. Was any of it real?",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "Matthew George - Charismatic Commercial",
+        "f": "Sarah – Warm and Grounded"
+      }
+    },
+    {
+      "id": "japan.tellall.host.reveal-past-host",
+      "provisionalId": "japan.from-shared.shared.tellall.line.host.8",
+      "speaker": "host",
+      "ttsText": ". Osaka. Tell us about Osaka.",
+      "spokenText": "Osaka. Tell us about Osaka.",
+      "gameText": ". Osaka. Tell us about Osaka.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "Matthew George - Charismatic Commercial",
+        "f": "Sarah – Warm and Grounded"
+      }
+    },
+    {
+      "id": "japan.tellall.host.welcome-host-01",
+      "provisionalId": "japan.tellall.welcome.host.full",
+      "speaker": "host",
+      "ttsText": "Welcome back to the Tell-All. and, fifty-two weeks in Tokyo.",
+      "spokenText": "Welcome back to the Tell-All. Fifty-two weeks in Tokyo.",
+      "gameText": "Welcome back to the Tell-All. and, fifty-two weeks in Tokyo.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "Matthew George - Charismatic Commercial",
+        "f": "Sarah – Warm and Grounded"
+      }
+    },
+    {
+      "id": "japan.tellall.partner.big-fight-partner-01",
+      "provisionalId": "shared.tellall.big-fight.partner",
+      "speaker": "partner",
+      "ttsText": "I remember every word.",
+      "spokenText": "I remember every word. 一言一句、覚えてる.",
+      "gameText": "I remember every word.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "Sho - Gentle Explainer",
+        "f": "RIE - Soft & Sweet Japanese Voice"
+      }
+    },
+    {
+      "id": "japan.tellall.partner.big-fight-partner-02",
+      "provisionalId": "shared.tellall.big-fight.partner.2",
+      "speaker": "partner",
+      "ttsText": "We were up until four.",
+      "spokenText": "We were up until four. 朝の四時まで.",
+      "gameText": "We were up until four.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "Sho - Gentle Explainer",
+        "f": "RIE - Soft & Sweet Japanese Voice"
+      }
+    },
+    {
+      "id": "japan.tellall.partner.big-fight-partner-03",
+      "provisionalId": "shared.tellall.big-fight.partner.3",
+      "speaker": "partner",
+      "ttsText": "I was right, for the record.",
+      "spokenText": "I was right, for the record. 言っておくけど、私は正しかった.",
+      "gameText": "I was right, for the record.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "Sho - Gentle Explainer",
+        "f": "RIE - Soft & Sweet Japanese Voice"
+      }
+    },
+    {
+      "id": "japan.tellall.partner.bombshell-partner",
+      "provisionalId": "shared.tellall.tellall-bombshell.partner",
+      "speaker": "partner",
+      "ttsText": "WHAT?",
+      "spokenText": "WHAT? え？",
+      "gameText": "WHAT?",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "Sho - Gentle Explainer",
+        "f": "RIE - Soft & Sweet Japanese Voice"
+      }
+    },
+    {
+      "id": "japan.tellall.partner.confess-honest-partner-01",
+      "provisionalId": "shared.tellall.value-broken.partner",
+      "speaker": "partner",
+      "ttsText": "I didn't know you felt that way. Why didn't you just tell ME?",
+      "spokenText": "I didn't know you felt that way. Why didn't you just tell ME? どうして私に言ってくれなかったの？",
+      "gameText": "I didn't know you felt that way. Why didn't you just tell ME?",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "Sho - Gentle Explainer",
+        "f": "RIE - Soft & Sweet Japanese Voice"
+      }
+    },
+    {
+      "id": "japan.tellall.partner.confess-honest-partner-02",
+      "provisionalId": "shared.tellall.value-broken.partner.2",
+      "speaker": "partner",
+      "ttsText": "That's the one that made me cry, at home, watching it.",
+      "spokenText": "That's the one that made me cry, at home, watching it. 家で見て、泣いたの.",
+      "gameText": "That's the one that made me cry, at home, watching it.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "Sho - Gentle Explainer",
+        "f": "RIE - Soft & Sweet Japanese Voice"
+      }
+    },
+    {
+      "id": "japan.tellall.partner.confess-roast-partner-01",
+      "provisionalId": "shared.tellall.value-broken.partner.3",
+      "speaker": "partner",
+      "ttsText": "Wow. Okay. On NATIONAL television.",
+      "spokenText": "Wow. Okay. On NATIONAL television. 全国放送で？",
+      "gameText": "Wow. Okay. On NATIONAL television.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "Sho - Gentle Explainer",
+        "f": "RIE - Soft & Sweet Japanese Voice"
+      }
+    },
+    {
+      "id": "japan.tellall.partner.confess-roast-partner-02",
+      "provisionalId": "shared.tellall.value-broken.partner.4",
+      "speaker": "partner",
+      "ttsText": "My mother watched that. My MOTHER.",
+      "spokenText": "My mother watched that. My MOTHER. 母が見てたのよ.",
+      "gameText": "My mother watched that. My MOTHER.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "Sho - Gentle Explainer",
+        "f": "RIE - Soft & Sweet Japanese Voice"
+      }
+    },
+    {
+      "id": "japan.tellall.partner.friend-partner-01",
+      "provisionalId": "shared.tellall.big-fight.partner.7",
+      "speaker": "partner",
+      "ttsText": "I was a little jealous, honestly.",
+      "spokenText": "I was a little jealous, honestly. 正直、ちょっと嫉妬してた.",
+      "gameText": "I was a little jealous, honestly.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "Sho - Gentle Explainer",
+        "f": "RIE - Soft & Sweet Japanese Voice"
+      }
+    },
+    {
+      "id": "japan.tellall.partner.friend-partner-02",
+      "provisionalId": "shared.tellall.big-fight.partner.8",
+      "speaker": "partner",
+      "ttsText": "Good. You needed someone besides me.",
+      "spokenText": "Good. You needed someone besides me. 私以外の人が必要だったでしょ.",
+      "gameText": "Good. You needed someone besides me.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "Sho - Gentle Explainer",
+        "f": "RIE - Soft & Sweet Japanese Voice"
+      }
+    },
+    {
+      "id": "japan.tellall.partner.hidden-blunder-b-partner",
+      "provisionalId": "shared.tellall.hidden-blunder.partner",
+      "speaker": "partner",
+      "ttsText": "We were being polite.",
+      "spokenText": "We were being polite. 遠慮してただけ.",
+      "gameText": "We were being polite.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "Sho - Gentle Explainer",
+        "f": "RIE - Soft & Sweet Japanese Voice"
+      }
+    },
+    {
+      "id": "japan.tellall.partner.inside-partner",
+      "provisionalId": "shared.tellall.inside-phrase.partner",
+      "speaker": "partner",
+      "ttsText": "(laughs, covers face)",
+      "spokenText": "(laughs, covers face)",
+      "gameText": "(laughs, covers face)",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "Sho - Gentle Explainer",
+        "f": "RIE - Soft & Sweet Japanese Voice"
+      }
+    },
+    {
+      "id": "japan.tellall.partner.mistranslation-partner",
+      "provisionalId": "shared.tellall.mistranslation-caught.partner",
+      "speaker": "partner",
+      "ttsText": "I was… protecting you. From the details.",
+      "spokenText": "I was… protecting you. From the details. あなたを守ろうとしてた.",
+      "gameText": "I was… protecting you. From the details.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "Sho - Gentle Explainer",
+        "f": "RIE - Soft & Sweet Japanese Voice"
+      }
+    },
+    {
+      "id": "japan.tellall.partner.reveal-money-partner",
+      "provisionalId": "shared.tellall.line.partner.2",
+      "speaker": "partner",
+      "ttsText": "…Some of it. Parts. A little.",
+      "spokenText": "…Some of it. Parts. A little. 少しだけ.",
+      "gameText": "…Some of it. Parts. A little.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "Sho - Gentle Explainer",
+        "f": "RIE - Soft & Sweet Japanese Voice"
+      }
+    },
+    {
+      "id": "japan.tellall.partner.reveal-past-partner",
+      "provisionalId": "shared.tellall.line.partner.5",
+      "speaker": "partner",
+      "ttsText": "I should have told you on day one.",
+      "spokenText": "I should have told you on day one. 最初から言うべきだった.",
+      "gameText": "I should have told you on day one.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "Sho - Gentle Explainer",
+        "f": "RIE - Soft & Sweet Japanese Voice"
+      }
+    },
+    {
+      "id": "japan.tellall.partner.reveal-pressured-partner",
+      "provisionalId": "shared.tellall.line.partner.4",
+      "speaker": "partner",
+      "ttsText": "…My mother's. But I chose to stay.",
+      "spokenText": "…My mother's. But I chose to stay. でも、残るって決めた.",
+      "gameText": "…My mother's. But I chose to stay.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "Sho - Gentle Explainer",
+        "f": "RIE - Soft & Sweet Japanese Voice"
+      }
+    },
+    {
+      "id": "japan.tellall.partner.reveal-sincere-partner",
+      "provisionalId": "shared.tellall.line.partner",
+      "speaker": "partner",
+      "ttsText": "No. It was always just about you.",
+      "spokenText": "No. It was always just about you. あなたのことばかり.",
+      "gameText": "No. It was always just about you.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "Sho - Gentle Explainer",
+        "f": "RIE - Soft & Sweet Japanese Voice"
+      }
+    },
+    {
+      "id": "japan.tellall.partner.reveal-visa-partner",
+      "provisionalId": "shared.tellall.line.partner.3",
+      "speaker": "partner",
+      "ttsText": "I love America. And you! Both. Mostly.",
+      "spokenText": "I love America. And you! Both. Mostly. どっちも好き.",
+      "gameText": "I love America. And you! Both. Mostly.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "Sho - Gentle Explainer",
+        "f": "RIE - Soft & Sweet Japanese Voice"
+      }
+    },
+    {
+      "id": "japan.tellall.partner.scheme-partner-01",
+      "provisionalId": "shared.tellall.big-fight.partner.4",
+      "speaker": "partner",
+      "ttsText": "It was for the family.",
+      "spokenText": "It was for the family. 家族のためだったの.",
+      "gameText": "It was for the family.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "Sho - Gentle Explainer",
+        "f": "RIE - Soft & Sweet Japanese Voice"
+      }
+    },
+    {
+      "id": "japan.tellall.partner.scheme-partner-02",
+      "provisionalId": "shared.tellall.big-fight.partner.5",
+      "speaker": "partner",
+      "ttsText": "It was a business opportunity!",
+      "spokenText": "It was a business opportunity! ビジネスチャンスだったのよ！",
+      "gameText": "It was a business opportunity!",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "Sho - Gentle Explainer",
+        "f": "RIE - Soft & Sweet Japanese Voice"
+      }
+    },
+    {
+      "id": "japan.tellall.partner.scheme-partner-03",
+      "provisionalId": "shared.tellall.big-fight.partner.6",
+      "speaker": "partner",
+      "ttsText": "Everyone does this.",
+      "spokenText": "Everyone does this. みんなやってること.",
+      "gameText": "Everyone does this.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "Sho - Gentle Explainer",
+        "f": "RIE - Soft & Sweet Japanese Voice"
+      }
+    },
+    {
+      "id": "japan.tellall.partner.secret-caught-partner",
+      "provisionalId": "shared.tellall.secret-caught.partner",
+      "speaker": "partner",
+      "ttsText": "I found out from a phone notification. A PHONE NOTIFICATION.",
+      "spokenText": "I found out from a phone notification. A PHONE NOTIFICATION. 着信で知ったの.",
+      "gameText": "I found out from a phone notification. A PHONE NOTIFICATION.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "Sho - Gentle Explainer",
+        "f": "RIE - Soft & Sweet Japanese Voice"
+      }
+    },
+    {
+      "id": "japan.tellall.partner.secret-confessed-partner",
+      "provisionalId": "shared.tellall.secret-confessed.partner",
+      "speaker": "partner",
+      "ttsText": "At least I heard it from you.",
+      "spokenText": "At least I heard it from you. それでも、あなたから聞けてよかった.",
+      "gameText": "At least I heard it from you.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "Sho - Gentle Explainer",
+        "f": "RIE - Soft & Sweet Japanese Voice"
+      }
+    },
+    {
+      "id": "japan.tellall.verdict.verdict-flight-home-02",
+      "provisionalId": "japan.tellall.flighthome",
+      "speaker": "verdict",
+      "ttsText": "Some love stories end at Narita. This one did.",
+      "spokenText": "Some love stories end at Narita. This one did.",
+      "gameText": "Some love stories end at Narita. This one did.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "George - Warm, Captivating Storyteller",
+        "f": "Sarah Eve | Warm Storytelling & Narration Voice"
+      }
+    },
+    {
+      "id": "japan.tellall.verdict.verdict-wise-as-sheba-01",
+      "provisionalId": "japan.tellall.wise.verdict",
+      "speaker": "verdict",
+      "ttsText": "You read the whole story before it finished. Murasaki Shikibu would approve.",
+      "spokenText": "You read the whole story before it finished. Murasaki Shikibu would approve.",
+      "gameText": "You read the whole story before it finished. Murasaki Shikibu would approve.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "George - Warm, Captivating Storyteller",
+        "f": "Sarah Eve | Warm Storytelling & Narration Voice"
+      }
+    },
+    {
+      "id": "japan.tellall.verdict.verdict-wise-as-sheba-02",
+      "provisionalId": "japan.tellall.wise.verdict.2",
+      "speaker": "verdict",
+      "ttsText": "Not the love story you came for. The one you needed.",
+      "spokenText": "Not the love story you came for. The one you needed.",
+      "gameText": "Not the love story you came for. The one you needed.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "George - Warm, Captivating Storyteller",
+        "f": "Sarah Eve | Warm Storytelling & Narration Voice"
+      }
+    },
+    {
+      "id": "japan.tsukimi.elder.rabbit",
+      "provisionalId": "japan.tsukimi.challenge.rabbit",
+      "speaker": "elder",
+      "ttsText": "Do you see the rabbit? Pounding rice cakes, on the moon.",
+      "spokenText": "Do you see the rabbit? Pounding rice cakes, on the moon. うさぎが見える？",
+      "gameText": "Do you see the rabbit? Pounding rice cakes, on the moon.",
+      "genders": [
+        "m"
+      ],
+      "voices": {
+        "m": "Hideo - Japanese Asian Accent"
+      }
+    },
+    {
+      "id": "japan.wedding.partner.a01",
+      "provisionalId": "japan.wedding.ambient.partner",
+      "speaker": "partner",
+      "ttsText": "We did it.",
+      "spokenText": "We did it. やったね.",
+      "gameText": "We did it.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "Sho - Gentle Explainer",
+        "f": "RIE - Soft & Sweet Japanese Voice"
+      }
+    }
+  ]
+}
