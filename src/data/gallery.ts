@@ -130,12 +130,20 @@ export function frameSize(p: { id: string; w: number }, a: ArtPiece = artById(p.
   return { w: p.w, h: a.diamond ? p.w : p.w * (a.h / a.w) };
 }
 
-/** How big it reads on screen, after a diamond is turned 45°. */
+/**
+ * What hang() displays: the frame itself, not the bake's padding.
+ * A diamond uses the rotated square. Shear adds height and does not change width.
+ */
+export function displaySpan(frameW: number, frameH: number, diamond: boolean, slope = 0): { w: number; h: number } {
+  const w = diamond ? frameW * Math.SQRT2 : frameW;
+  const h = (diamond ? frameW * Math.SQRT2 : frameH) + Math.abs(slope) * w;
+  return { w, h };
+}
+
+/** How big a flat piece reads, after a diamond is turned 45°. */
 export function visualSize(p: { id: string; w: number }, a: ArtPiece = artById(p.id)): { w: number; h: number } {
   const box = frameSize(p, a);
-  if (!a.diamond) return box;
-  const d = p.w * Math.SQRT2;
-  return { w: d, h: d };
+  return displaySpan(box.w, box.h, a.diamond, 0);
 }
 
 /**

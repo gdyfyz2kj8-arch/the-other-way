@@ -23,7 +23,7 @@ import { placeBubble, seatSpots, standingPhrase, takeGloss, type Rect } from '..
 import { mountSaveButton } from '../ui/saveButton';
 import type { CounterResult } from '../core/sceneRun';
 import { isScreen, placementsIn } from '../data/gallery';
-import { hangRoom } from '../ui/wallArt';
+import { hangRoom, type HungPiece } from '../ui/wallArt';
 
 /** Keyboard shortcuts for the move buttons, in order. */
 
@@ -90,8 +90,9 @@ export class Social extends Phaser.Scene {
     if (resume && progress) this.run.restore(progress);
     else if (progress) st.sceneProgress = null;
     this.drawSetting();
+    this.hung = [];
     if (this.def.setting === 'dinner' || this.def.setting === 'tea') {
-      await hangRoom(this, this.def.setting, placementsIn(this.def.setting).filter(isScreen));
+      this.hung = (await hangRoom(this, this.def.setting, placementsIn(this.def.setting).filter(isScreen))).filter((h): h is HungPiece => !!h);
       if (!this.scene.isActive()) return;
     }
     const actors = this.ctx.actors;
@@ -195,7 +196,10 @@ export class Social extends Phaser.Scene {
         g.fillStyle(0x9c6b4e, 1).fillEllipse(W / 2, 240, 600, 150);
         g.fillStyle(PASTEL.cream, 1).fillEllipse(W / 2, 250, 280, 60);
         g.lineStyle(3, 0x1d1712, 1).strokeEllipse(W / 2, 240, 600, 150).strokeEllipse(W / 2, 250, 280, 60); // ink lines, to match the people
-        g.fillStyle(0x6a3a24, 1).fillRoundedRect(1090, 176, 150, 34, 4); // a sideboard, under the small painting
+        // umber slab so the cheese painting is on a wall, about 14px above the sideboard
+        g.fillStyle(0x4a3728, 1).fillRect(1075, 122, 180, 54);
+        g.lineStyle(2, 0x1d1712, 1).strokeRect(1075, 122, 180, 54);
+        g.fillStyle(0x6a3a24, 1).fillRoundedRect(1090, 176, 150, 34, 4);
         g.lineStyle(2, 0x1d1712, 1).strokeRoundedRect(1090, 176, 150, 34, 4);
         tag(250, '#4a2e1f');
         break;
@@ -558,6 +562,8 @@ export class Social extends Phaser.Scene {
 
   /** The talking head: alone with the camera, after a big night. */
   confessionalButtons: ReturnType<typeof button>[] = [];
+  /** Dinner's painting, hidden while the booth is up so only the couch piece shows. */
+  private hung: HungPiece[] = [];
   private async confessionalBooth(choices: ReturnType<SceneRun['confessionalChoices']>, back: () => void) {
     const st = session.state!;
     const layer = this.add.container(0, 0).setDepth(80);
@@ -567,6 +573,8 @@ export class Social extends Phaser.Scene {
     const about = plateText(this, W / 2, 64, `About tonight: ${this.run.moment!.text}`, 20, { align: 'center', wordWrap: { width: W - 200 } }, 0.5, 0, this.tone);
     const ask = plateText(this, W / 2, 130, 'The producer leans in. "So. How do you feel about what happened?"', 18, { align: 'center', wordWrap: { width: W - 200 } }, 0.5, 0, this.tone);
     layer.add([shade, rec, about, ask]);
+    if (this.def.setting === 'dinner') this.showHung(false);
+    layer.once('destroy', () => { if (this.def.setting === 'dinner') this.showHung(true); });
     await hangRoom(this, 'confessional', placementsIn('confessional').filter(isScreen), { into: layer, depth: 1 });
     if (!this.scene.isActive()) return;
     const bw = 380, gap = 18, left = (W - (bw * 3 + gap * 2)) / 2;
@@ -586,6 +594,15 @@ export class Social extends Phaser.Scene {
       layer.add([card, b, blurb, said]);
       return b;
     });
+  }
+
+  private showHung(on: boolean) {
+    for (const h of this.hung) {
+      h.sh.setVisible(on);
+      h.art.setVisible(on);
+      if (on) h.zone.setInteractive({ useHandCursor: true });
+      else h.zone.disableInteractive();
+    }
   }
 
   private refreshAp() {

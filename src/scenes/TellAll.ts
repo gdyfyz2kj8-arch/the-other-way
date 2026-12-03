@@ -35,6 +35,9 @@ export class TellAll extends Phaser.Scene {
     const g = this.add.graphics();
     g.fillGradientStyle(0x1f2c56, 0x1f2c56, 0x2b2d42, 0x2b2d42, 1).fillRect(0, 0, W, H);
     for (let i = 0; i < 9; i++) g.fillStyle(0xe8b14a, 0.08).fillTriangle(W / 2, -40, i * 160 - 40, H, i * 160 + 40, H); // stage lights
+    // a low navy band so the two frames sit on a wall, not in the lights
+    g.fillStyle(0x1f2c56, 1).fillRect(48, 96, W - 96, 88);
+    g.lineStyle(2, 0x1d1712, 1).strokeRect(48, 96, W - 96, 88);
     g.fillStyle(COLORS.rust, 1).fillRoundedRect(W / 2 - 360, 250, 720, 80, 30); // the couch
     plateText(this, W / 2, 28, 'The Tell-All', 40, { fontFamily: DISPLAY }, 0.5, 0);
     plateText(this, W / 2, 84, ENDINGS[ending].title, 22, { fontStyle: '600' }, 0.5, 0);

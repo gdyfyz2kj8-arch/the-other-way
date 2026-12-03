@@ -114,13 +114,13 @@
  {
   "id": "g08",
   "file": "g08-calico-cat.webp",
-  "w": 261,
+  "w": 253,
   "h": 512,
   "title": "Calico cat",
   "kind": "animal",
   "diamond": false,
   "banana": {
-   "u": 0.5,
+   "u": 0.516,
    "v": 0.93,
    "color": "lemon",
    "len": 9
@@ -131,12 +131,12 @@
   "id": "g09",
   "file": "g09-goose-rabbits.webp",
   "w": 512,
-  "h": 218,
+  "h": 221,
   "title": "Goose and rabbits",
   "kind": "animal",
   "diamond": false,
   "banana": {
-   "u": 0.05,
+   "u": 0.051,
    "v": 0.9,
    "color": "cobalt",
    "len": 8
@@ -147,13 +147,13 @@
   "id": "g10",
   "file": "g10-squiggle-diamond.webp",
   "w": 512,
-  "h": 473,
+  "h": 472,
   "title": "Squiggle diamond",
   "kind": "abstract",
   "diamond": true,
   "banana": {
-   "u": 0.5,
-   "v": 0.9,
+   "u": 0.508,
+   "v": 0.916,
    "color": "lemon",
    "len": 8
   },
@@ -162,14 +162,14 @@
  {
   "id": "g11",
   "file": "g11-black-squiggle.webp",
-  "w": 428,
+  "w": 427,
   "h": 512,
   "title": "Black squiggle (impasto)",
   "kind": "abstract",
   "diamond": false,
   "banana": {
-   "u": 0.5,
-   "v": 0.93,
+   "u": 0.51,
+   "v": 0.929,
    "color": "lemon",
    "len": 9
   },

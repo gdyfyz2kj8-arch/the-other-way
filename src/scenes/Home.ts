@@ -12,6 +12,66 @@ import { mountDebugPanel } from '../ui/debugPanel';
 const Z = 1.7;
 const COLS = 6;
 const ROWS = 5;
+const INK = 0x1d1712;
+
+type Pt = { x: number; y: number };
+
+function mulberry(seed: number) {
+  let s = seed >>> 0;
+  return () => {
+    s = (s + 0x6d2b79f5) >>> 0;
+    let t = s;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function inside(x: number, y: number, pts: Pt[]) {
+  let c = false;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const pi = pts[i], pj = pts[j];
+    if ((pi.y > y) !== (pj.y > y) && x < ((pj.x - pi.x) * (y - pi.y)) / (pj.y - pi.y + 0.0001) + pi.x) c = !c;
+  }
+  return c;
+}
+
+/** Seeded dots and short impasto dashes. Drawn once, when the room is built. */
+function grain(g: Phaser.GameObjects.Graphics, pts: Pt[], seed: number) {
+  const rand = mulberry(seed);
+  const xs = pts.map((p) => p.x), ys = pts.map((p) => p.y);
+  const minX = Math.min(...xs), maxX = Math.max(...xs);
+  const minY = Math.min(...ys), maxY = Math.max(...ys);
+  let n = 0;
+  for (let guard = 0; n < 7 && guard < 40; guard++) {
+    const x = minX + rand() * (maxX - minX);
+    const y = minY + rand() * (maxY - minY);
+    if (!inside(x, y, pts)) continue;
+    g.fillStyle(INK, 0.16).fillCircle(x, y, 1.3);
+    n++;
+  }
+  g.lineStyle(2.5, INK, 0.22);
+  for (let i = 0; i < 2; i++) {
+    let a: Pt | null = null;
+    let b: Pt | null = null;
+    for (let k = 0; k < 16 && !a; k++) {
+      const x = minX + rand() * (maxX - minX);
+      const y = minY + rand() * (maxY - minY);
+      if (inside(x, y, pts)) a = { x, y };
+    }
+    for (let k = 0; k < 16 && a && !b; k++) {
+      const x = a.x + (rand() - 0.5) * 16;
+      const y = a.y + (rand() - 0.4) * 8;
+      if (inside(x, y, pts)) b = { x, y };
+    }
+    if (!a || !b) continue;
+    g.beginPath();
+    g.moveTo(a.x, a.y);
+    g.lineTo((a.x + b.x) / 2, (a.y + b.y) / 2 - 3);
+    g.lineTo(b.x, b.y);
+    g.strokePath();
+  }
+}
 
 /**
  * A small home interior: two back walls, a rug, a door, and at most two paintings.
@@ -77,32 +137,56 @@ export class Home extends Phaser.Scene {
         ];
         if (tx === 0 || ty === 0) {
           const g = this.add.graphics().setDepth(py + th * 0.75);
-          g.fillStyle(sides.l).fillPoints([
+          const left: Pt[] = [
             { x: px - tw / 2, y: py + th / 2 - hgt },
             { x: px, y: py + th - hgt },
             { x: px, y: py + th },
             { x: px - tw / 2, y: py + th / 2 },
-          ], true);
-          g.fillStyle(sides.r).fillPoints([
+          ];
+          const right: Pt[] = [
             { x: px, y: py + th - hgt },
             { x: px + tw / 2, y: py + th / 2 - hgt },
             { x: px + tw / 2, y: py + th / 2 },
             { x: px, y: py + th },
-          ], true);
-          g.fillStyle(look.wall).fillPoints(diamond.map((p) => ({ x: p.x, y: p.y - hgt })), true);
+          ];
+          const top = diamond.map((p) => ({ x: p.x, y: p.y - hgt }));
+          g.fillStyle(sides.l).fillPoints(left, true);
+          g.fillStyle(sides.r).fillPoints(right, true);
+          g.fillStyle(look.wall).fillPoints(top, true);
+          const seed = tx * 17 + ty * 31;
+          grain(g, left, seed + 1);
+          grain(g, right, seed + 2);
+          grain(g, top, seed + 3);
+          g.lineStyle(2.5, INK, 1).strokePoints(top, true).strokePoints(left, true).strokePoints(right, true);
         } else {
-          floor.fillStyle(rug.has(`${tx},${ty}`) ? look.rug : look.floor).fillPoints(diamond, true);
-          floor.lineStyle(1, 0x000000, 0.08).strokePoints(diamond, true);
+          const tone = rug.has(`${tx},${ty}`) ? look.rug : look.floor;
+          floor.fillStyle(tone).fillPoints(diamond, true);
+          grain(floor, diamond, tx * 13 + ty * 29 + (tone & 255));
         }
       }
     }
+    // the floor's outer diamond: the room outline, not a line on every tile
+    const corner = (tx: number, ty: number) => ({
+      x: origin.x + (tx - ty) * (tw / 2),
+      y: origin.y + (tx + ty) * (th / 2),
+    });
+    const a = corner(1, 1), b = corner(5, 1), c = corner(5, 4), d = corner(1, 4);
+    const outline: Pt[] = [
+      { x: a.x, y: a.y },
+      { x: b.x + tw / 2, y: b.y + th / 2 },
+      { x: c.x, y: c.y + th },
+      { x: d.x - tw / 2, y: d.y + th / 2 },
+    ];
+    floor.lineStyle(2.5, INK, 1).strokePoints(outline, true);
     this.prop(origin, 5, 0, 'down', (at) => {
       const g = this.add.graphics().setDepth(at.wallDepth + 0.05);
-      const dw = 16 * Z;
-      const dh = 30 * Z;
-      g.fillStyle(look.trim).fillRect(at.x - dw / 2, at.y - dh / 2, dw, dh);
-      g.lineStyle(2, 0x1d1712, 1).strokeRect(at.x - dw / 2, at.y - dh / 2, dw, dh);
-      g.fillStyle(0xe8b14a).fillCircle(at.x + dw / 2 - 4 * Z, at.y, 2 * Z);
+      const dw = 30, dh = 52, slope = 0.5;
+      const skew = (x: number, y: number) => ({ x: at.x + x, y: at.y + y + slope * x });
+      const door = [skew(-dw / 2, -dh / 2), skew(dw / 2, -dh / 2), skew(dw / 2, dh / 2), skew(-dw / 2, dh / 2)];
+      g.fillStyle(look.trim).fillPoints(door, true);
+      g.lineStyle(2, INK, 1).strokePoints(door, true);
+      const knob = skew(dw / 2 - 7, 2);
+      g.fillStyle(0xe8b14a).fillCircle(knob.x, knob.y, 2.2);
     });
     this.prop(origin, 3, 2, 'down', (at) => {
       const g = this.add.graphics().setDepth(at.y);

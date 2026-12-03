@@ -4,7 +4,7 @@ import { bananaFoundIds, collectArtBanana } from '../core/bananas';
 import { saveNow, session } from '../game';
 import { load } from '../core/save';
 import {
-  BORDER, EDGE, LIGHT, artById, artUrl, bananaOffset, frameSize, planeSlope, placedBananaIds,
+  BORDER, EDGE, LIGHT, artById, artUrl, bananaOffset, displaySpan, frameSize, planeSlope, placedBananaIds,
   type FrameStyle, type LightName, type Plane, type ScreenPlacement,
 } from '../data/gallery';
 import { W, text } from './kit';
@@ -287,8 +287,14 @@ function paintBanana(
   line(L * 0.18, BANANA_INK[bn.color]);
 }
 
+export interface HungPiece {
+  sh: Phaser.GameObjects.Image;
+  art: Phaser.GameObjects.Image;
+  zone: Phaser.GameObjects.Zone;
+}
+
 /** Bake the frame once per piece, plane, style and room, then hang it. The art is not clickable. */
-export function hang(scene: Phaser.Scene, h: Hang) {
+export function hang(scene: Phaser.Scene, h: Hang): HungPiece | null {
   const a = artById(h.id);
   const box = frameSize(h, a);
   const Wf = box.w;
@@ -346,14 +352,18 @@ export function hang(scene: Phaser.Scene, h: Hang) {
   const shadowTint = parseInt(shadeOf(wallHex, 0.4).slice(1), 16);
   const shOff = h.shadow ?? (h.plane === 'flat' ? { x: 2, y: 3 } : { x: 1.2, y: 1.6 });
   const artAlpha = light.alpha ?? 1;
-  const sh = scene.add.image(h.x + shOff.x, h.y + shOff.y, key).setTintFill(shadowTint).setAlpha(0.42 * artAlpha).setDepth(h.depth - 0.01);
-  const art = scene.add.image(h.x, h.y, key).setDepth(h.depth).setAlpha(artAlpha);
+  const span = displaySpan(Wf, Hf, a.diamond, slope);
+  const src = scene.textures.get(key).getSourceImage() as { width: number; height: number };
+  const fitX = src.width ? span.w / src.width : 1;
+  const fitY = src.height ? span.h / src.height : 1;
+  const sh = scene.add.image(h.x + shOff.x, h.y + shOff.y, key).setDisplaySize(span.w, span.h).setTintFill(shadowTint).setAlpha(0.42 * artAlpha).setDepth(h.depth - 0.01);
+  const art = scene.add.image(h.x, h.y, key).setDisplaySize(span.w, span.h).setDepth(h.depth).setAlpha(artAlpha);
   const off = bananaOffset({
     u: a.banana.u, v: a.banana.v, frameW: Wf, frameH: Hf,
     border: BORDER[h.style], slope, rot,
   });
   const hit = h.hit ?? 18;
-  const zone = scene.add.zone(h.x + off.x, h.y + off.y, hit, hit)
+  const zone = scene.add.zone(h.x + off.x * fitX, h.y + off.y * fitY, hit, hit)
     .setInteractive({ useHandCursor: true })
     .setDepth(h.depth + 0.2);
   zone.setData('banana', h.id);

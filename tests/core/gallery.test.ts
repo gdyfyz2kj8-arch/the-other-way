@@ -7,7 +7,7 @@ import { generateCharacter } from '../../src/core/characters';
 import { load, save, SAVE_KEY } from '../../src/core/save';
 import { newGame, type GameState } from '../../src/core/state';
 import {
-  ART, MAP_FRAME, PLACEMENTS, SCREEN_FRAME, WALL_FACE, artById, bananaOffset, frameSize, placedBananaIds,
+  ART, MAP_FRAME, PLACEMENTS, SCREEN_FRAME, WALL_FACE, artById, bananaOffset, displaySpan, frameSize, placedBananaIds,
   placementsIn, visualSize, wallHangPoint, type IsoPlacement,
 } from '../../src/data/gallery';
 import { COUNTRIES } from '../../src/core/country';
@@ -80,6 +80,30 @@ describe('where the paintings hang', () => {
         expect(long).toBeLessThanOrEqual(SCREEN_FRAME.max);
         expect(long).toBeLessThanOrEqual(SCREEN_FRAME.screenW * SCREEN_FRAME.maxFrac);
       }
+    }
+  });
+
+  it('displays the frame, not the bake padding', () => {
+    const shown = (id: string, room: string) => {
+      const p = PLACEMENTS.find((x) => x.id === id && x.room === room && x.kind === 'screen')!;
+      const box = frameSize(p);
+      return displaySpan(box.w, box.h, artById(id).diamond, 0);
+    };
+    const dinner = shown('g04', 'dinner');
+    const tell = shown('g04', 'tellall');
+    const tea = shown('g07', 'tea');
+    expect(dinner.w).toBeCloseTo(56, 0);
+    expect(tell.w).toBeCloseTo(70, 0);
+    expect(tea.w).toBeCloseTo(40, 0);
+    expect(tea.h).toBeGreaterThan(70);
+    expect(tea.h).toBeLessThan(80);
+    for (const p of PLACEMENTS.filter((x) => x.kind === 'screen')) {
+      const box = frameSize(p);
+      const span = displaySpan(box.w, box.h, artById(p.id).diamond, 0);
+      const long = Math.max(span.w, span.h);
+      expect(long).toBeGreaterThanOrEqual(50);
+      expect(long).toBeLessThanOrEqual(80);
+      expect(span.w).toBeLessThanOrEqual(89.6);
     }
   });
 
