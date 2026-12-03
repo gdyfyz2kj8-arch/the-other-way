@@ -68,13 +68,12 @@ export class Title extends Phaser.Scene {
       unlock();
     });
 
-    await hangRoom(this, 'title', placementsIn('title').filter(isScreen), { onFound: () => count.setText(bananaLine()) });
-    if (!this.scene.isActive()) return;
-
     const saved = load();
     this.loadDetail = saved
       ? saveBlurb({ week: saved.week, partner: saved.partner, countryName: packOf(saved).name })
       : 'No saved game yet';
+    await hangRoom(this, 'title', placementsIn('title').filter(isScreen), { onFound: () => count.setText(bananaLine()) });
+    if (!this.scene.isActive()) return;
     tagSfx(button(this, 430, 600, 340, 76, 'New game', () => { unlock(); this.newGame(!!saved); }, COLORS.teal), 'ui_confirm');
     const loadBtn = tagSfx(button(this, 850, 600, 340, 76, 'Load game', () => {
       unlock();
