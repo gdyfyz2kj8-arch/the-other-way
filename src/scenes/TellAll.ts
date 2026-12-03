@@ -12,6 +12,8 @@ import { clipFor } from '../core/voice/clips';
 import { parseVoiceId, variantFor } from '../core/voice/id';
 import { mountVoiceToggle } from '../core/voice/toggle';
 import { mountDebugPanel } from '../ui/debugPanel';
+import { isScreen, placementsIn } from '../data/gallery';
+import { hangRoom, hitBanana } from '../ui/wallArt';
 
 /** The reunion special: the year, replayed on the couch. */
 export class TellAll extends Phaser.Scene {
@@ -39,9 +41,12 @@ export class TellAll extends Phaser.Scene {
     const dialogue = this.add.graphics();
     paperPanel(dialogue, 70, 330, W - 140, 230, 16);
 
+    await hangRoom(this, 'tellall', placementsIn('tellall').filter(isScreen));
+    if (!this.scene.isActive()) return;
+
     for (const [who, x] of [[st.player, W / 2 - 180], [st.partner, W / 2 + 180]] as const) {
       const key = await loadFace(this, who);
-      const img = this.add.image(x, 200, key).setDisplaySize(120, 144);
+      const img = this.add.image(x, 200, key).setDisplaySize(120, 144).setDepth(10);
       const mask = this.make.graphics({}).fillCircle(x, 200, 62);
       img.setMask(mask.createGeometryMask());
     }
@@ -58,7 +63,10 @@ export class TellAll extends Phaser.Scene {
       this.i = 0;
       this.children.list.filter((o) => o.getData?.('choice')).forEach((o) => o.destroy());
       this.show();
-      this.input.on('pointerup', () => this.advance());
+      this.input.on('pointerup', (_p: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]) => {
+        if (hitBanana(over)) return; // the hidden banana is the only thing a painting answers
+        this.advance();
+      });
       this.input.keyboard?.on('keydown', (e: KeyboardEvent) => { if ([' ', 'Enter', 'ArrowRight'].includes(e.key)) this.advance(); });
     };
     if (engine === 'webllm') {

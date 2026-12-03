@@ -216,7 +216,7 @@ export const HOW_TO_PLAY: GuidePage[] = [
 export const MAP_TIPS: GuidePage[] = [
   { title: 'Your map', body: 'This is your new neighborhood, and it will hold you. Click the open ground, and you walk. Each dark label is a thing you may do; step onto it when you are ready.', spot: { x: 300, y: 150, w: 980, h: 470 } },
   { title: 'How you’re doing', body: 'Their love is your partner’s heart for you. Your spirit is the strength you carry. Tend them both, and the year will tend you.', spot: { x: 12, y: 12, w: 410, h: 118 } },
-  { title: 'Moving time along', body: 'Quiet week lets you rest, and the week goes by. Phrasebook keeps the words you have learned. By the numbers tells what the surveys say of this country, so you need not guess.', spot: { x: 12, y: H - 220, w: 1260, h: 210 } },
+  { title: 'Moving time along', body: 'Quiet week lets you rest, and the week goes by. Step inside visits the house. Phrasebook keeps the words you have learned. By the numbers tells what the surveys say of this country, so you need not guess.', spot: { x: 12, y: H - 220, w: 1260, h: 210 } },
 ];
 
 /** Settings where the people are gathered around a table. Ryan's line names the table, so it stays there. */

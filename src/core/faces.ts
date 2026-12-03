@@ -101,8 +101,8 @@ function palette(seed: number, opts: FaceOpts) {
  * hatch strokes in the shadow. The ink look of comic-book shooters meets the soft
  * colour of painted animation; it costs nothing because it's all SVG.
  */
-const INK = '#1d1712';
-const shadeOf = (hex: string, k = 0.22) => {
+export const INK = '#1d1712';
+export const shadeOf = (hex: string, k = 0.22) => {
   const n = parseInt(hex.slice(1, 7), 16);
   const ch = (v: number) => Math.round(v * (1 - k) + 0x2a * k); // toward a warm dark, not grey
   return '#' + [n >> 16, (n >> 8) & 255, n & 255].map((v) => ch(v).toString(16).padStart(2, '0')).join('');

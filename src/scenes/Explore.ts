@@ -309,6 +309,7 @@ export class Explore extends Phaser.Scene {
     add(button(this, 120, H - 116, 210, 60, `📖 Phrasebook (${st.phrasebook.length})`, () => this.phrasebookPanel(), COLORS.teal));
     add(button(this, 120, H - 186, 210, 60, '📊 By the numbers', () => this.numbersPanel(), 0x4a6b3a));
     mountDebugPanel(this);
+    add(button(this, W - 110, H - 186, 190, 60, 'Step inside', () => this.scene.start('Home'), COLORS.clay));
     add(button(this, W - 110, H - 116, 190, 60, 'Quiet week ▸', () => {
       const lines = endWeek(st);
       saveNow();
