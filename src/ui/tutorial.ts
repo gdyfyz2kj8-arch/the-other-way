@@ -148,16 +148,18 @@ export const HOW_TO_PLAY: GuidePage[] = [
   },
   {
     title: '2. Talking to people',
-    body: 'When you arrive, the people there appear at the top of the screen. You get a few actions, shown as dots at the top left. For each one: click a button at the bottom (say, “Compliment”), then click the person you mean. Hold the mouse over a button to see what it does.',
+    body: 'When you arrive, the people there appear at the top of the screen. You get a few actions, shown as dots at the top left. For each one, use the wheel at the bottom: click a tone (say, “Open up”), then a move (“Compliment”), then the person you mean. Each move tells you what it might cost.',
     draw: (s, g, cx, cy) => {
       person(s, g, cx - 130, cy - 40, 0x7b5f6e);
       person(s, g, cx, cy - 40, 0x739660);
       person(s, g, cx + 130, cy - 40, 0xe8b14a);
-      g.fillStyle(0xb8322d, 1).fillRoundedRect(cx - 200, cy + 40, 150, 40, 10);
-      g.fillStyle(0x1f6f78, 1).fillRoundedRect(cx + 50, cy + 40, 150, 40, 10);
+      g.fillStyle(0x183c47, 1).fillEllipse(cx, cy + 62, 110, 44);
+      g.fillStyle(0x1f6f78, 1).fillRoundedRect(cx - 230, cy + 44, 110, 36, 10);
+      g.fillStyle(0x7b5f6e, 1).fillRoundedRect(cx + 120, cy + 44, 110, 36, 10);
       return [
-        text(s, cx - 125, cy + 60, 'Compliment', 17, '#fff8ec').setOrigin(0.5),
-        text(s, cx + 125, cy + 60, 'Ask About Theirs', 15, '#fff8ec').setOrigin(0.5),
+        text(s, cx, cy + 62, 'Your move', 14, '#f3ead4').setOrigin(0.5),
+        text(s, cx - 175, cy + 62, 'Listen', 16, '#fff8ec').setOrigin(0.5),
+        text(s, cx + 175, cy + 62, 'Open up', 16, '#fff8ec').setOrigin(0.5),
       ];
     },
   },
@@ -174,11 +176,11 @@ export const HOW_TO_PLAY: GuidePage[] = [
     },
   },
   {
-    title: '4. Good first moves',
-    body: '“Ask About Theirs” almost always goes well: people love being asked about their own lives. “Defer” lets elders lead. “Try the language” uses words from your phrasebook. Jokes, flirting and holding hands are fun but risky in front of a strict family. Watch, listen, and go with the flow of the room rather than against it.',
+    title: '4. Tones and costs',
+    body: 'The wheel groups your moves by tone: Listen, Show respect, Open up, Romance, Lighten up, and Step out. Each move says what it might cost before you choose. Listening is almost always safe; jokes and romance are fun but risky in front of a strict family. Lean on a tone and the wheel starts calling you by it: the Listener, the Romantic…',
     draw: (s, _g, cx, cy) => [
-      text(s, cx, cy - 50, 'Safe:  Ask About Theirs · Defer · Compliment · Be Honest', 19, '#1f6f78', { fontStyle: '700' }).setOrigin(0.5),
-      text(s, cx, cy + 10, 'Risky:  Joke · Flirt · Hold Hands · Show Off', 19, '#b8322d', { fontStyle: '700' }).setOrigin(0.5),
+      text(s, cx, cy - 50, 'Safe:  Listen · Show respect · a Compliment', 19, '#1f6f78', { fontStyle: '700' }).setOrigin(0.5),
+      text(s, cx, cy + 10, 'Risky:  Lighten up · Romance in public', 19, '#b8322d', { fontStyle: '700' }).setOrigin(0.5),
       text(s, cx, cy + 70, 'Every country is different: what’s rude in one place is lovely in another.', 16, '#5a5546', { fontStyle: 'italic' }).setOrigin(0.5),
     ],
   },
@@ -218,5 +220,5 @@ export const MAP_TIPS: GuidePage[] = [
 export const SCENE_TIPS: GuidePage[] = [
   { title: 'The people here', body: 'Everyone in this scene is at the top. The bar under each person shows how much they like you.', spot: { x: 160, y: 30, w: 960, h: 300 } },
   { title: 'Your actions', body: 'These dots are how many actions you have left here. When they run out, the scene ends.', spot: { x: 12, y: 40, w: 330, h: 34 } },
-  { title: 'Taking a turn', body: 'Click a button here, then click the person you mean. Hover over a button first to see what it does. Number keys work too, if you like.', spot: { x: 12, y: H - 170, w: 1256, h: 162 } },
+  { title: 'Taking a turn', body: 'Your moves sit on this wheel, grouped by tone. Click a tone (like Listen), then a move, then the person you mean. Each move says what it might cost you. The middle takes you back.', spot: { x: 180, y: 500, w: 920, h: 216 } },
 ];

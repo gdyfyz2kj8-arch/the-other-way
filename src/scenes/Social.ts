@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { W, H, COLORS, text, button, loadFace, loadBody, DISPLAY } from '../ui/kit';
 import { PASTEL, DS } from '../ui/theme';
 import { showGuide, seenTips, guideOpen, SCENE_TIPS, MOVE_HINTS } from '../ui/tutorial';
+import { makeWheel, styleName, THEMES } from '../ui/wheel';
 import { MOVE_LABELS, type Move, type Actor } from '../core/social';
 import { session, saveNow } from '../game';
 import type { SceneDef, SceneId } from '../data/scenes';
@@ -14,7 +15,6 @@ import { rivalryReason } from '../core/family';
 import type { ConfessionKind } from '../core/confessional';
 
 /** Keyboard shortcuts for the move buttons, in order. */
-const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', 'q', 'w', 'e'];
 
 
 /** One social scene (dinner, coffee ceremony, Merkato…): draws a SceneRun and takes taps. */
@@ -27,8 +27,9 @@ export class Social extends Phaser.Scene {
   private apText!: Phaser.GameObjects.Text;
   private seatBars = new Map<string, Phaser.GameObjects.Graphics>();
   private seatBelow = new Map<string, number>();
-  private moveButtons: ReturnType<typeof button>[] = [];
-  moveIds: Move[] = [];
+  wheel!: ReturnType<typeof makeWheel>;
+  /** Where a move's button is, opening its theme first (used by the tests). */
+  revealMove(m: Move) { return this.wheel.reveal(m); }
   backButton: ReturnType<typeof button> | null = null;
   private busy = false;
   private finaleButtons: Phaser.GameObjects.Container[] = [];
@@ -42,7 +43,7 @@ export class Social extends Phaser.Scene {
     if (!st) return this.scene.start('Title');
     this.def = sceneDef(packOf(st), data?.sceneId ?? 'dinner');
     this.cameras.main.fadeIn(300);
-    Object.assign(this, { pending: null, moveButtons: [], moveIds: [], busy: false, finaleButtons: [], backButton: null, confessionalButtons: [] });
+    Object.assign(this, { pending: null, busy: false, finaleButtons: [], backButton: null, confessionalButtons: [] });
     this.seatBars = new Map();
     this.seatBelow = new Map();
     this.run = new SceneRun(st, this.def);
@@ -69,25 +70,25 @@ export class Social extends Phaser.Scene {
     }).setOrigin(0.5, 0.5);
     this.counterText = text(this, W / 2, 470, '', 18, '#f2d7a0', { align: 'center', wordWrap: { width: W - 160 }, fontStyle: 'italic' }).setOrigin(0.5, 0.5);
 
-    const hint = text(this, W / 2, H - 2 * 72 - 30, '', 17, COLORS.sand, { fontStyle: 'italic', align: 'center' }).setOrigin(0.5); // what the hovered move does
-    const moves = ALL_MOVES.filter((m) => !this.def.hidden?.includes(m));
-    const perRow = 7, bw = 170, bh = 62, gap = 10, left = (W - (bw * perRow + gap * (perRow - 1))) / 2;
-    moves.forEach((m, i) => {
-      const bx = left + bw / 2 + (i % perRow) * (bw + gap);
-      const by = H - 2 * (bh + gap) + bh / 2 + Math.floor(i / perRow) * (bh + gap) - 4;
-      const b = button(this, bx, by, bw, bh, this.label(m), () => this.pick(m), i % 2 ? COLORS.teal : COLORS.clay);
-      b.add(text(this, -bw / 2 + 8, -bh / 2 + 4, KEYS[i].toUpperCase(), 13, '#f3e6cf99', { fontStyle: '700' }));
-      b.on('pointerover', () => hint.setText(MOVE_HINTS[m] ?? ''));
-      b.on('pointerout', () => hint.setText(''));
-      this.moveButtons.push(b);
-      this.moveIds.push(m);
+    // The moves, grouped by theme on a wheel; what each does shows beside it.
+    const hint = text(this, W / 2 + 330, 612, '', 18, COLORS.sand, { fontStyle: 'italic', wordWrap: { width: 300 } }).setOrigin(0, 0.5);
+    text(this, W / 2 - 330, 612, 'Pick a theme, then a move,\nthen the person you mean.', 17, COLORS.sand, { align: 'right' }).setOrigin(1, 0.5);
+    this.wheel = makeWheel(this, {
+      x: W / 2, y: 612,
+      available: ALL_MOVES.filter((m) => !this.def.hidden?.includes(m)),
+      locked: (m) => m === 'inside-joke' && !this.ctx.insidePhrases.length ? 'you two don’t have an inside joke yet. Share a laugh first.'
+        : m === 'speak' && !this.run.nextWord ? `you don’t know any ${this.run.pack.lang.name} yet. Ask about theirs, and listen.` : null,
+      style: () => styleName(styleCounts(session.state!)),
+      label: (m) => this.label(m),
+      hint: (m) => MOVE_HINTS[m] ?? '',
+      onPick: (m) => this.pick(m),
+      onHint: (h) => hint.setText(h),
     });
-    // Keyboard: a key per move; Escape cancels picking a target.
+    // Keyboard: numbers pick round the wheel; Escape steps back, or cancels choosing a person.
     this.input.keyboard?.on('keydown', (e: KeyboardEvent) => {
-      if (guideOpen(this)) return;
+      if (guideOpen(this) || !this.wheel.root.visible) return;
       if (e.key === 'Escape' && this.pending) { this.pending = null; return this.log('Never mind.'); }
-      const i = KEYS.indexOf(e.key.toLowerCase());
-      if (i >= 0 && i < this.moveIds.length && this.moveButtons[i]?.visible) this.pick(this.moveIds[i]);
+      this.wheel.key(e);
     });
     const topic = this.run.topic;
     const fight = topic ? this.run.pack.fights[topic] : null;
@@ -264,6 +265,10 @@ export class Social extends Phaser.Scene {
   }
 
   private apply(m: Move, target: string) {
+    // remember the tone, for the play style on the wheel's hub
+    const theme = THEMES.find((t) => t.moves.includes(m));
+    if (theme) { const st = session.state!; st.flags[`tone.${theme.id}`] = Number(st.flags[`tone.${theme.id}`] ?? 0) + 1; }
+
     const r = this.run.play(m, target);
     this.log(r.text);
     if (!r.ok) return;
@@ -288,7 +293,7 @@ export class Social extends Phaser.Scene {
 
   /** The last action of a big fight: choose how it ends (Romano's four styles). */
   private showConflictFinale() {
-    this.moveButtons.forEach((b) => b.setVisible(false));
+    this.wheel.setVisible(false);
     this.run.challenge = null;
     this.counterText.setText('');
     const v = this.run.vulnerability;
@@ -307,7 +312,7 @@ export class Social extends Phaser.Scene {
   /** The confrontation's last action: accuse them, or trust them. */
   private showVerdict() {
     const st = session.state!;
-    this.moveButtons.forEach((b) => b.setVisible(false));
+    this.wheel.setVisible(false);
     this.run.challenge = null;
     this.counterText.setText('');
     this.log(`Last action. Suspicion: ${Math.round(st.meters.suspicion)}. Do you believe ${st.partner.name}?`);
@@ -336,7 +341,7 @@ export class Social extends Phaser.Scene {
     const { news, week } = this.run.finish();
     saveNow();
     this.drawBars();
-    this.moveButtons.forEach((b) => b.setVisible(false));
+    this.wheel.setVisible(false);
     this.log(`${this.def.endLine}\nTheir love: ${Math.round(st.meters.loveThem)} · Your spirit: ${Math.round(st.meters.spirit)} · $${st.player.money.toLocaleString()}`);
     this.counterText.setText([this.run.fightOutcome, ...news, ...week].filter(Boolean).join('\n'));
     const back = () => (this.backButton = button(this, W / 2, 490, 320, 60, 'Back to the compound', () => {
@@ -376,6 +381,7 @@ export class Social extends Phaser.Scene {
   }
 
   private refreshAp() {
+    this.wheel?.refresh();
     const used = this.ctx.apPerRound - this.ctx.ap;
     this.apText.setText(`Action ${Math.min(used + 1, this.ctx.apPerRound)} of ${this.ctx.apPerRound} · ${'●'.repeat(this.ctx.ap)}${'○'.repeat(used)}`);
   }
@@ -384,4 +390,11 @@ export class Social extends Phaser.Scene {
 
   /** A move's button label, in this country's words ("Try Amharic", "Try Spanish"…). */
   private label(m: Move) { return m === 'speak' ? this.run.pack.lang.move : MOVE_LABELS[m]; }
+}
+
+/** How often the player has reached for each tone, kept in the save's flags. */
+export function styleCounts(st: { flags: Record<string, boolean | number | string> }): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const [k, v] of Object.entries(st.flags)) if (k.startsWith('tone.')) out[k.slice(5)] = Number(v);
+  return out;
 }

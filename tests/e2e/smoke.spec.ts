@@ -14,11 +14,9 @@ async function tapGame(page: Page, gx: number, gy: number) {
 async function tapMove(page: Page, move: string) {
   // Wait for the previous counter-action to finish (slow machines render slower).
   await expect.poll(() => page.evaluate(() => !(window as any).__game.scene.getScene('Social').busy), { timeout: 30000 }).toBe(true);
-  const pos = await page.evaluate((m) => {
-    const sc = (window as any).__game.scene.getScene('Social');
-    const b = sc.moveButtons[sc.moveIds.indexOf(m)];
-    return { x: b.x, y: b.y };
-  }, move);
+  // Moves live on a wheel: open the move's theme, wait for the bloom, then click the move.
+  const pos = await page.evaluate((m) => (window as any).__game.scene.getScene('Social').revealMove(m), move);
+  await page.waitForTimeout(350);
   await tapGame(page, pos.x, pos.y);
 }
 
