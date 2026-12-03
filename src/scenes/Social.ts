@@ -411,11 +411,15 @@ export class Social extends Phaser.Scene {
     const parsed = parseVoiceId(id);
     const st = session.state;
     if (!parsed || !st) { voice.stop(); return; }
-    const variant = variantFor(parsed.speaker, {
-      partner: st.partner.gender,
-      player: st.player.gender,
-      stranger: this.run.people.get('stranger')?.gender,
-    });
+    const who: Parameters<typeof variantFor>[1] = { partner: st.partner.gender, player: st.player.gender };
+    for (const [role, person] of this.run.people) {
+      if (person.gender === 'm' || person.gender === 'f') {
+        if (role === 'partner' || role === 'stranger' || role === 'vendor' || role === 'mother' || role === 'brother' || role === 'elder' || role === 'advocate') {
+          who[role] = person.gender;
+        }
+      }
+    }
+    const variant = variantFor(parsed.speaker, who);
     if (!variant) { voice.stop(); return; }
     void voice.play({ country: parsed.country, id, variant });
   }

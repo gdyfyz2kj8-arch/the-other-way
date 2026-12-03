@@ -1,5 +1,5 @@
 import availableFile from '../../data/voice/available.json';
-import { voiceFile, voiceUrl, type VoiceVariant } from './id';
+import { EITHER_GENDER, parseVoiceId, voiceFile, voiceUrl, type VoiceVariant } from './id';
 
 export const VOICE_KEY = 'otw.voice.v1';
 
@@ -142,6 +142,27 @@ export class Voice {
   }
 
   /**
+   * The file to play, chosen only from the available set. A path that is not
+   * listed is never requested. Host, verdict, and family fall back to the
+   * other gender only when that file is the one that was recorded.
+   */
+  resolveFile(cue: VoiceCue): { file: string; variant: VoiceVariant } | null {
+    const speaker = parseVoiceId(cue.id)?.speaker;
+    const order: VoiceVariant[] = [];
+    if (cue.variant === 'm' || cue.variant === 'f') order.push(cue.variant);
+    order.push('fixed');
+    if (speaker && EITHER_GENDER.has(speaker)) order.push(cue.variant === 'm' ? 'f' : 'm');
+    const seen = new Set<string>();
+    for (const variant of order) {
+      const file = `${cue.country}/${voiceFile(cue.id, variant)}`;
+      if (seen.has(file)) continue;
+      seen.add(file);
+      if (this.available.has(file)) return { file, variant };
+    }
+    return null;
+  }
+
+  /**
    * Start this line, stopping whatever was playing. Resolves to `played` only
    * when the file was found and playback began.
    */
@@ -149,9 +170,9 @@ export class Voice {
     const mine = ++this.token;
     this.halt();
     if (!this.unlocked || this.prefs.muted || this.prefs.volume <= 0) return 'skipped';
-    const file = this.fileOf(cue);
-    if (!this.available.has(file)) return 'skipped';
-    const url = voiceUrl(this.baseUrl, cue.country, cue.id, cue.variant);
+    const resolved = this.resolveFile(cue);
+    if (!resolved) return 'skipped';
+    const url = voiceUrl(this.baseUrl, cue.country, cue.id, resolved.variant);
     let res: VoiceResponse;
     try {
       res = await this.fetchImpl(url);

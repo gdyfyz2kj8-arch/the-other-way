@@ -98,8 +98,8 @@ export class TellAll extends Phaser.Scene {
     }
   }
 
-  private playVoice(l: { voiceId?: string; recordable?: boolean; text: string }) {
-    if (!l.recordable || !l.voiceId) { voice.stop(); return; }
+  private playVoice(l: { voiceId?: string; text: string }) {
+    if (!l.voiceId) { voice.stop(); return; }
     const parsed = parseVoiceId(l.voiceId);
     const st = session.state;
     if (!parsed || !st) { voice.stop(); return; }

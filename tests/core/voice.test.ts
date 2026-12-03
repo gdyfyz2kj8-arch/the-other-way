@@ -11,6 +11,7 @@ import { SAVE_KEY, load, save } from '../../src/core/save';
 import { newGame } from '../../src/core/state';
 import { generateCharacter } from '../../src/core/characters';
 import manifest from '../../src/data/voice/manifest.json';
+import todo from '../../docs/voice-todo-japan.json';
 import clips from '../../src/data/voice/japan-clips.json';
 import available from '../../src/data/voice/available.json';
 
@@ -84,11 +85,15 @@ describe('Japan partner pilot', () => {
       'japan.softening.partner.02': 'He says it is fine. 大丈夫. Interesting.',
       'japan.family.partner.translate': 'She says welcome. ようこそ.',
     };
-    expect(clips.lines.map((l) => l.id).sort()).toEqual(Object.keys(spoken).sort());
+    const byClip = Object.fromEntries(clips.lines.map((l) => [l.id, l]));
+    for (const [id, text] of Object.entries(spoken)) {
+      expect(byClip[id]?.spokenText, id).toBe(text);
+    }
     for (const clip of clips.lines) {
+      expect(byId[clip.id], clip.id).toBeTruthy();
       expect(normSpeech(clip.ttsText), clip.id).toBe(normSpeech(byId[clip.id].text));
-      expect(clip.spokenText, clip.id).toBe(spoken[clip.id]);
-      for (const gender of ['m', 'f'] as const) {
+      const genders = (clip.genders ?? ['m', 'f']) as ('m' | 'f')[];
+      for (const gender of genders) {
         const file = `japan/${voiceFile(clip.id, gender)}`;
         expect(available.files, file).toContain(file);
         expect(existsSync(join('public/voice', file)), file).toBe(true);
@@ -111,7 +116,25 @@ describe('voice manifest', () => {
     expect(japanManifest.partnerLines).toBe(partners.length);
     expect(japanManifest.partnerCharacters).toBe(partners.reduce((n, l) => n + l.text.length, 0));
   });
+
+  it('the Japan todo lists exactly the manifest lines that have no clip', () => {
+    const mapped = new Set(clips.lines.map((l) => l.id));
+    const missing = new Set(todo.unrecorded.map((l) => l.id));
+    expect(mapped.size + missing.size).toBe(japanManifestLineCount(manifest));
+    for (const id of mapped) expect(missing.has(id), id).toBe(false);
+    for (const line of todo.unrecorded) {
+      expect(line.tts_text.length).toBeGreaterThan(0);
+      expect(line.variants.length).toBeGreaterThan(0);
+    }
+    expect(todo.unrecordedCharacters).toBe(todo.unrecorded.reduce((n, l) => n + l.tts_text.length, 0));
+    expect(todo.unmatchedClips.length).toBe(todo.unmatchedClipCount);
+    expect(todo.unmatchedClips.some((c) => c.studioId.startsWith('sample_'))).toBe(false);
+  });
 });
+
+function japanManifestLineCount(doc: { countries: { japan: { lines: unknown[] } } }) {
+  return doc.countries.japan.lines.length;
+}
 
 function memory() {
   const store = new Map<string, string>();
@@ -208,8 +231,32 @@ describe('playback skips a missing file', () => {
       '/the-other-way/voice/japan/japan.softening.partner.01_f.mp3',
     );
     expect(variantFor('partner', { partner: 'f', player: 'm' })).toBe('f');
-    expect(variantFor('mother', { partner: 'f' })).toBe('fixed');
-    expect(voiceFile('japan.family.mother.serving', 'fixed')).toBe('japan.family.mother.serving.mp3');
+    expect(variantFor('mother', {})).toBe('f');
+    expect(variantFor('brother', {})).toBe('m');
+    expect(variantFor('host', {})).toBe('f');
+    expect(variantFor('vendor', { vendor: 'm' })).toBe('m');
+    expect(voiceFile('japan.sting.mother.04', 'f')).toBe('japan.sting.mother.04_f.mp3');
+  });
+
+  it('plays a fixed speaker from the gendered file, and does not request a gender that was not recorded', async () => {
+    const fetched: string[] = [];
+    const player = new Voice({
+      unlocked: true,
+      available: new Set([
+        'japan/japan.sting.mother.04_f.mp3',
+        'japan/japan.tellall.family.sabotage-family_m.mp3',
+      ]),
+      storage: null,
+      baseUrl: '/',
+      fetch: (url) => { fetched.push(url); return okBlob(); },
+      createAudio: (src) => new FakeAudio(src),
+    });
+    expect(await player.play({ country: 'japan', id: 'japan.sting.mother.04', variant: 'f' })).toBe('played');
+    expect(fetched).toEqual(['/voice/japan/japan.sting.mother.04_f.mp3']);
+    fetched.length = 0;
+    // Family prefers the female voice, but this line was recorded only by the brother.
+    expect(await player.play({ country: 'japan', id: 'japan.tellall.family.sabotage-family', variant: 'f' })).toBe('played');
+    expect(fetched).toEqual(['/voice/japan/japan.tellall.family.sabotage-family_m.mp3']);
   });
 
   it('stores mute on its own key and leaves an old save loadable', () => {

@@ -30,16 +30,29 @@ export function variantsFor(speaker: string): ['m', 'f'] | ['fixed'] {
   return ROLLED.has(speaker) ? ['m', 'f'] : ['fixed'];
 }
 
-/** Which file to play. Null when a rolled speaker's gender is not known yet. */
-export function variantFor(
-  speaker: string,
-  who: { partner?: Gender; player?: Gender; stranger?: Gender },
-): VoiceVariant | null {
+export type VoiceWho = Partial<Record<'partner' | 'player' | 'stranger' | 'vendor' | 'mother' | 'brother' | 'elder' | 'advocate', Gender>>;
+
+/**
+ * Which recording to ask for. Rolled speakers use the person in this run.
+ * Fixed roles use the gender that was recorded for them: mother, the Tell-All
+ * host, the verdict, and the family voice are female; brother, elder, the
+ * go-between, and the vendor are male unless this run's vendor is a woman.
+ * Null only when a rolled speaker's gender is not known yet.
+ */
+export function variantFor(speaker: string, who: VoiceWho = {}): VoiceVariant | null {
+  const direct = who[speaker as keyof VoiceWho];
+  if (direct === 'm' || direct === 'f') return direct;
   if (speaker === 'partner') return who.partner ?? null;
   if (speaker === 'you') return who.player ?? null;
   if (speaker === 'stranger') return who.stranger ?? null;
+  if (speaker === 'vendor') return who.vendor ?? 'm';
+  if (speaker === 'mother' || speaker === 'host' || speaker === 'verdict' || speaker === 'family') return 'f';
+  if (speaker === 'brother' || speaker === 'elder' || speaker === 'advocate') return 'm';
   return 'fixed';
 }
+
+/** Tell-All roles recorded in both genders. The other file is used only when it is the one on disk. */
+export const EITHER_GENDER = new Set(['host', 'verdict', 'family']);
 
 export function voiceFile(id: string, variant: VoiceVariant): string {
   return variant === 'fixed' ? `${id}.mp3` : `${id}_${variant}.mp3`;

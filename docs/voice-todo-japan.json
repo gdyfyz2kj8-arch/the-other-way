@@ -1,0 +1,1493 @@
+{
+  "country": "japan",
+  "mappedLines": 68,
+  "mappedFiles": 128,
+  "unrecordedCount": 141,
+  "unrecordedCharacters": 6852,
+  "unmatchedClipCount": 32,
+  "unrecorded": [
+    {
+      "id": "japan.coffee.mother.bowl",
+      "speaker": "mother",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "She sets the bowl in front of you, its front turned toward you. You are supposed to do something before you drink."
+    },
+    {
+      "id": "japan.coffee.elder.scroll",
+      "speaker": "elder",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "The grandfather glances at the hanging scroll in the alcove. Guests are meant to notice it."
+    },
+    {
+      "id": "japan.coffee.mother.sweet",
+      "speaker": "mother",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "A small sweet, shaped like an autumn leaf, before the tea. It is almost too pretty to eat."
+    },
+    {
+      "id": "japan.coffee.partner.a01",
+      "speaker": "partner",
+      "variants": [
+        "m",
+        "f"
+      ],
+      "tts_text": "Your partner quietly shows you how to sit: knees under, back straight, feet already going numb."
+    },
+    {
+      "id": "japan.coffee.mother.a01",
+      "speaker": "mother",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "The mother folds the silk cloth in a way you could never repeat."
+    },
+    {
+      "id": "japan.market.vendor.fish",
+      "speaker": "vendor",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "The fishmonger holds up something you cannot name and explains how to cook it, at length, very fast."
+    },
+    {
+      "id": "japan.market.stranger.directions",
+      "speaker": "stranger",
+      "variants": [
+        "m",
+        "f"
+      ],
+      "tts_text": "You are lost in the station. A stranger notices, hesitates, and asks in careful English if you need help."
+    },
+    {
+      "id": "japan.market.partner.a01",
+      "speaker": "partner",
+      "variants": [
+        "m",
+        "f"
+      ],
+      "tts_text": "Your partner buys two croquettes and hands you one without asking. Correctly."
+    },
+    {
+      "id": "japan.market.partner.a02",
+      "speaker": "partner",
+      "variants": [
+        "m",
+        "f"
+      ],
+      "tts_text": "Your partner reads you the signs, and makes up the ones they can’t be bothered to read."
+    },
+    {
+      "id": "japan.shimagle.elder.gifts",
+      "speaker": "elder",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "The nakōdo presents the gifts one by one: dried kelp for joy, a folded fan for a widening future. The grandfather waits for you to say something."
+    },
+    {
+      "id": "japan.shimagle.mother.koseki",
+      "speaker": "mother",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "The mother asks, very gently, about your family: what they do, whether they are healthy, whether they will come for the wedding."
+    },
+    {
+      "id": "japan.shimagle.brother.work",
+      "speaker": "brother",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "The brother asks where you work, how long you will stay in Japan, and what happens to his sister if you leave."
+    },
+    {
+      "id": "japan.shimagle.elder.a01",
+      "speaker": "elder",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "The grandfather pours sake for the nakōdo, then for you. A very good sign."
+    },
+    {
+      "id": "japan.shimagle.mother.a01",
+      "speaker": "mother",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "The mother serves tea in the good cups, the ones from her own wedding."
+    },
+    {
+      "id": "japan.shimagle.advocate.a01",
+      "speaker": "advocate",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "The go-between tells a story that makes the grandfather laugh behind his hand. You laugh too, a second late."
+    },
+    {
+      "id": "japan.fight.partner.silence",
+      "speaker": "partner",
+      "variants": [
+        "m",
+        "f"
+      ],
+      "tts_text": "They go quiet and look at the floor for a long time."
+    },
+    {
+      "id": "japan.fight.partner.a01",
+      "speaker": "partner",
+      "variants": [
+        "m",
+        "f"
+      ],
+      "tts_text": "Your partner paces to the window and back."
+    },
+    {
+      "id": "japan.fight.partner.a02",
+      "speaker": "partner",
+      "variants": [
+        "m",
+        "f"
+      ],
+      "tts_text": "Your partner switches to Japanese, mid-sentence, on the angriest part."
+    },
+    {
+      "id": "japan.fight.partner.a03",
+      "speaker": "partner",
+      "variants": [
+        "m",
+        "f"
+      ],
+      "tts_text": "Your partner goes very quiet and very polite, which is worse than shouting."
+    },
+    {
+      "id": "japan.wedding.elder.sansankudo",
+      "speaker": "elder",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "San-san-kudo: three sips each from three cups of sake, exchanged between you. The shrine is silent. You must not hurry."
+    },
+    {
+      "id": "japan.wedding.brother.speech",
+      "speaker": "brother",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "The brother gives a speech about your partner as a child. It is long. It is devastating. Everyone turns to see your reaction."
+    },
+    {
+      "id": "japan.wedding.partner.video-call",
+      "speaker": "partner",
+      "variants": [
+        "m",
+        "f"
+      ],
+      "tts_text": "Your family back home is on a video call, frozen mid-sentence, asking what is going on."
+    },
+    {
+      "id": "japan.wedding.mother.letter",
+      "speaker": "mother",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "The bride’s letter to her parents, read aloud at the reception, is a tradition. Your partner hands it to you: read your part."
+    },
+    {
+      "id": "japan.wedding.mother.a01",
+      "speaker": "mother",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "The mother changes outfits for the reception. Twice."
+    },
+    {
+      "id": "japan.wedding.elder.a01",
+      "speaker": "elder",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "The grandfather gives a speech about patience, endurance and rice. It is about marriage."
+    },
+    {
+      "id": "japan.wedding.brother.a01",
+      "speaker": "brother",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "The brother is now karaoke-ing a ballad, very seriously, at the after-party."
+    },
+    {
+      "id": "japan.confrontation.partner.turn-it",
+      "speaker": "partner",
+      "variants": [
+        "m",
+        "f"
+      ],
+      "tts_text": "And what about YOUR secrets? Hm?"
+    },
+    {
+      "id": "japan.confrontation.partner.tears",
+      "speaker": "partner",
+      "variants": [
+        "m",
+        "f"
+      ],
+      "tts_text": "They start to cry. Real or not, you can’t tell."
+    },
+    {
+      "id": "japan.confrontation.partner.a01",
+      "speaker": "partner",
+      "variants": [
+        "m",
+        "f"
+      ],
+      "tts_text": "Your partner checks their phone. Then turns it face down."
+    },
+    {
+      "id": "japan.tsukimi.mother.quiet",
+      "speaker": "mother",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "Long minutes of silence, looking at the moon. The mother glances at you. Can you just… be here?"
+    },
+    {
+      "id": "japan.tsukimi.partner.a01",
+      "speaker": "partner",
+      "variants": [
+        "m",
+        "f"
+      ],
+      "tts_text": "Your partner leans their shoulder on yours, just slightly, in the dark."
+    },
+    {
+      "id": "japan.shichigosan.brother.photo",
+      "speaker": "brother",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "The brother needs a family photo and his daughter will not stop crying. He looks at you, desperate."
+    },
+    {
+      "id": "japan.shichigosan.mother.shrine",
+      "speaker": "mother",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "At the offering box: bow twice, clap twice, bow once. The mother goes first, and steps aside for you."
+    },
+    {
+      "id": "japan.oshogatsu.mother.osechi",
+      "speaker": "mother",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "The mother points to each food in the osechi box and waits for you to try them all. Even the black beans. Even the herring roe."
+    },
+    {
+      "id": "japan.oshogatsu.elder.otoshidama",
+      "speaker": "elder",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "The grandfather hands out New Year money envelopes to the children, then looks at you, then holds one out."
+    },
+    {
+      "id": "japan.setsubun.brother.oni",
+      "speaker": "brother",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "The brother hands you the demon mask with enormous satisfaction."
+    },
+    {
+      "id": "japan.setsubun.mother.beans",
+      "speaker": "mother",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "Afterwards, tradition says you eat one soybean for each year of your age, plus one. The mother counts out yours."
+    },
+    {
+      "id": "japan.hanami.brother.tarp",
+      "speaker": "brother",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "The brother’s coworkers want to know about you. All of them. At once. With beers."
+    },
+    {
+      "id": "japan.hanami.stranger.petals",
+      "speaker": "stranger",
+      "variants": [
+        "m",
+        "f"
+      ],
+      "tts_text": "An old man on the next tarp offers you a cup and says the blossoms are beautiful because they don’t last."
+    },
+    {
+      "id": "japan.hanami.partner.a01",
+      "speaker": "partner",
+      "variants": [
+        "m",
+        "f"
+      ],
+      "tts_text": "Your partner catches a falling petal and puts it in your hand."
+    },
+    {
+      "id": "japan.family.mother.serving",
+      "speaker": "mother",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "The mother places the best piece from the hot pot in your bowl with her chopsticks. Everyone watches."
+    },
+    {
+      "id": "japan.family.elder.kintsugi",
+      "speaker": "elder",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "The grandfather shows you a bowl, cracked and mended with gold. Kintsugi. He watches to see if you understand."
+    },
+    {
+      "id": "japan.sting.advocate.01",
+      "speaker": "advocate",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "I can speak for you. Can you, for once, not speak?"
+    },
+    {
+      "id": "japan.sting.brother.01",
+      "speaker": "brother",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "Your Japanese sounds like a goat that went to college."
+    },
+    {
+      "id": "japan.sting.brother.02",
+      "speaker": "brother",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "In America, do they teach you to sit like that?"
+    },
+    {
+      "id": "japan.sting.brother.03",
+      "speaker": "brother",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "Nice shoes. Very… expensive."
+    },
+    {
+      "id": "japan.sting.elder.01",
+      "speaker": "elder",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "Americans. Always in a hurry to get nowhere."
+    },
+    {
+      "id": "japan.sting.elder.02",
+      "speaker": "elder",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "You speak a great deal for someone who has been here a month."
+    },
+    {
+      "id": "japan.sting.mother.01",
+      "speaker": "mother",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "In my day, a guest brought something when they came to dinner."
+    },
+    {
+      "id": "japan.sting.mother.02",
+      "speaker": "mother",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "You eat like a bird. Are you sick, or just American?"
+    },
+    {
+      "id": "japan.sting.mother.03",
+      "speaker": "mother",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "My son could have married a doctor."
+    },
+    {
+      "id": "japan.sting.partner.01",
+      "speaker": "partner",
+      "variants": [
+        "m",
+        "f"
+      ],
+      "tts_text": "You always make it about you. Always."
+    },
+    {
+      "id": "japan.sting.partner.02",
+      "speaker": "partner",
+      "variants": [
+        "m",
+        "f"
+      ],
+      "tts_text": "My cousin's husband learned Japanese in three months. Just saying."
+    },
+    {
+      "id": "japan.sting.partner.03",
+      "speaker": "partner",
+      "variants": [
+        "m",
+        "f"
+      ],
+      "tts_text": "You embarrassed me tonight, and you don't even know how."
+    },
+    {
+      "id": "japan.sting.stranger.01",
+      "speaker": "stranger",
+      "variants": [
+        "m",
+        "f"
+      ],
+      "tts_text": "You are the one who married into that family? Brave."
+    },
+    {
+      "id": "japan.sting.vendor.01",
+      "speaker": "vendor",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "For you, gaijin price. Double."
+    },
+    {
+      "id": "japan.sabotage.brother.sabotage-eskista",
+      "speaker": "brother",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "The brother announces that you will now dance eskista, the shoulder dance, for everyone. People start clapping. There is no way out."
+    },
+    {
+      "id": "japan.sabotage.brother.sabotage-kitfo",
+      "speaker": "brother",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "Real family eats it raw."
+    },
+    {
+      "id": "japan.sabotage.brother.sabotage-greeting",
+      "speaker": "brother",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "The brother \"helpfully\" teaches you a special way to greet the grandfather. He is smiling a little too much."
+    },
+    {
+      "id": "japan.tellall.host.welcome-host-02",
+      "speaker": "host",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "Tonight:,, and one very long year."
+    },
+    {
+      "id": "japan.tellall.audience.welcome-applause",
+      "speaker": "audience",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "(applause)"
+    },
+    {
+      "id": "japan.tellall.host.hidden-blunder-a-host",
+      "speaker": "host",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "., you thought this went great. Let's roll the tape."
+    },
+    {
+      "id": "japan.tellall.audience.hidden-blunder-a-groan",
+      "speaker": "audience",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "(groans)"
+    },
+    {
+      "id": "japan.tellall.host.hidden-blunder-b-host",
+      "speaker": "host",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": ": \"\" Did anyone tell you?"
+    },
+    {
+      "id": "japan.tellall.you.hidden-blunder-b-you",
+      "speaker": "you",
+      "variants": [
+        "m",
+        "f"
+      ],
+      "tts_text": "Nobody told me anything!"
+    },
+    {
+      "id": "japan.tellall.host.secret-caught-host",
+      "speaker": "host",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": ".., the audience wants to hear it from you."
+    },
+    {
+      "id": "japan.tellall.audience.secret-caught-gasp",
+      "speaker": "audience",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "(gasps)"
+    },
+    {
+      "id": "japan.tellall.host.secret-confessed-host",
+      "speaker": "host",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": ", you came clean:."
+    },
+    {
+      "id": "japan.tellall.audience.secret-confessed-applause",
+      "speaker": "audience",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "(applause, some confused)"
+    },
+    {
+      "id": "japan.tellall.host.big-fight-host",
+      "speaker": "host",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": ", the big fight.."
+    },
+    {
+      "id": "japan.tellall.you.big-fight-you-01",
+      "speaker": "you",
+      "variants": [
+        "m",
+        "f"
+      ],
+      "tts_text": "We were BOTH right."
+    },
+    {
+      "id": "japan.tellall.you.big-fight-you-02",
+      "speaker": "you",
+      "variants": [
+        "m",
+        "f"
+      ],
+      "tts_text": "I still think about that night."
+    },
+    {
+      "id": "japan.tellall.you.big-fight-you-03",
+      "speaker": "you",
+      "variants": [
+        "m",
+        "f"
+      ],
+      "tts_text": "No comment."
+    },
+    {
+      "id": "japan.tellall.host.scheme-host",
+      "speaker": "host",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": ". \".\", explain this one."
+    },
+    {
+      "id": "japan.tellall.audience.scheme-murmur",
+      "speaker": "audience",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "(murmuring)"
+    },
+    {
+      "id": "japan.tellall.host.approved-host",
+      "speaker": "host",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": ": the elders said yes."
+    },
+    {
+      "id": "japan.tellall.host.etiquette-host",
+      "speaker": "host",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": ":."
+    },
+    {
+      "id": "japan.tellall.host.friend-host",
+      "speaker": "host",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": ":. A life of your own in Tokyo."
+    },
+    {
+      "id": "japan.tellall.host.inside-host",
+      "speaker": "host",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": ":. Say it for us."
+    },
+    {
+      "id": "japan.tellall.you.inside-you",
+      "speaker": "you",
+      "variants": [
+        "m",
+        "f"
+      ],
+      "tts_text": "\"\"."
+    },
+    {
+      "id": "japan.tellall.audience.inside-aww",
+      "speaker": "audience",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "(awws)"
+    },
+    {
+      "id": "japan.tellall.host.value-broken-host",
+      "speaker": "host",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": ":. Was that really you?"
+    },
+    {
+      "id": "japan.tellall.you.value-broken-you",
+      "speaker": "you",
+      "variants": [
+        "m",
+        "f"
+      ],
+      "tts_text": "No. It wasn't."
+    },
+    {
+      "id": "japan.tellall.host.cold-war-host",
+      "speaker": "host",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": ":. How long did it last?"
+    },
+    {
+      "id": "japan.tellall.you.cold-war-you-01",
+      "speaker": "you",
+      "variants": [
+        "m",
+        "f"
+      ],
+      "tts_text": "Not long. Three weeks. Maybe four."
+    },
+    {
+      "id": "japan.tellall.you.cold-war-you-02",
+      "speaker": "you",
+      "variants": [
+        "m",
+        "f"
+      ],
+      "tts_text": "I don't want to talk about it."
+    },
+    {
+      "id": "japan.tellall.audience.cold-war-laugh",
+      "speaker": "audience",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "(laughter)"
+    },
+    {
+      "id": "japan.tellall.host.rivalry-host",
+      "speaker": "host",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": ".. Is that true,?"
+    },
+    {
+      "id": "japan.tellall.audience.rivalry-ooh",
+      "speaker": "audience",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "(oohs)"
+    },
+    {
+      "id": "japan.tellall.host.sabotage-host",
+      "speaker": "host",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "., you set up. On purpose?"
+    },
+    {
+      "id": "japan.tellall.you.sabotage-you",
+      "speaker": "you",
+      "variants": [
+        "m",
+        "f"
+      ],
+      "tts_text": "I KNEW it."
+    },
+    {
+      "id": "japan.tellall.host.mistranslation-host",
+      "speaker": "host",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": ". A friend translated something for you., you told the family said something else."
+    },
+    {
+      "id": "japan.tellall.host.mistranslation-log",
+      "speaker": "host",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "."
+    },
+    {
+      "id": "japan.tellall.audience.mistranslation-gasp",
+      "speaker": "audience",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "(gasps)"
+    },
+    {
+      "id": "japan.tellall.host.word-blunder-host",
+      "speaker": "host",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": ". Your Japanese. Let's hear it:"
+    },
+    {
+      "id": "japan.tellall.audience.word-howl",
+      "speaker": "audience",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "(howling)"
+    },
+    {
+      "id": "japan.tellall.host.bombshell-host",
+      "speaker": "host",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": ", before the verdict, our producers found something.."
+    },
+    {
+      "id": "japan.tellall.audience.bombshell-scream",
+      "speaker": "audience",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "(screaming)"
+    },
+    {
+      "id": "japan.tellall.host.accusation-host",
+      "speaker": "host",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": ":"
+    },
+    {
+      "id": "japan.tellall.you.accusation-you",
+      "speaker": "you",
+      "variants": [
+        "m",
+        "f"
+      ],
+      "tts_text": "I knew something was wrong. I just couldn't prove it."
+    },
+    {
+      "id": "japan.tellall.host.holiday-host",
+      "speaker": "host",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": ":."
+    },
+    {
+      "id": "japan.tellall.host.lecturing-host",
+      "speaker": "host",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "."
+    },
+    {
+      "id": "japan.tellall.audience.lecturing-laugh",
+      "speaker": "audience",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "(laughter)"
+    },
+    {
+      "id": "japan.tellall.host.confess-host",
+      "speaker": "host",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "Let's play your confessional from week, about \"\"."
+    },
+    {
+      "id": "japan.tellall.you.confess-tape",
+      "speaker": "you",
+      "variants": [
+        "m",
+        "f"
+      ],
+      "tts_text": "(on tape) \"\""
+    },
+    {
+      "id": "japan.tellall.audience.confess-honest-aww",
+      "speaker": "audience",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "(awws)"
+    },
+    {
+      "id": "japan.tellall.audience.confess-spin-laugh",
+      "speaker": "audience",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "(laughter)"
+    },
+    {
+      "id": "japan.tellall.audience.confess-roast-ooh",
+      "speaker": "audience",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "(oohs)"
+    },
+    {
+      "id": "japan.tellall.host.cold-war-ended-host",
+      "speaker": "host",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": ":."
+    },
+    {
+      "id": "japan.tellall.partner.cold-war-ended-first",
+      "speaker": "partner",
+      "variants": [
+        "m",
+        "f"
+      ],
+      "tts_text": "You went first. I noticed. I always notice."
+    },
+    {
+      "id": "japan.tellall.partner.cold-war-ended-thaw",
+      "speaker": "partner",
+      "variants": [
+        "m",
+        "f"
+      ],
+      "tts_text": "Nobody apologized. We just started talking again. That's a family tradition."
+    },
+    {
+      "id": "japan.tellall.host.default-host",
+      "speaker": "host",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": ":."
+    },
+    {
+      "id": "japan.tellall.partner.default-partner-01",
+      "speaker": "partner",
+      "variants": [
+        "m",
+        "f"
+      ],
+      "tts_text": "I remember that."
+    },
+    {
+      "id": "japan.tellall.partner.default-partner-02",
+      "speaker": "partner",
+      "variants": [
+        "m",
+        "f"
+      ],
+      "tts_text": "That was a whole thing."
+    },
+    {
+      "id": "japan.tellall.partner.default-partner-03",
+      "speaker": "partner",
+      "variants": [
+        "m",
+        "f"
+      ],
+      "tts_text": "We don't talk about that week."
+    },
+    {
+      "id": "japan.tellall.family.default-family-01",
+      "speaker": "family",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "I remember that."
+    },
+    {
+      "id": "japan.tellall.family.default-family-02",
+      "speaker": "family",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "That was a whole thing."
+    },
+    {
+      "id": "japan.tellall.family.default-family-03",
+      "speaker": "family",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "We don't talk about that week."
+    },
+    {
+      "id": "japan.tellall.host.reveal-sincere-host",
+      "speaker": "host",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": ", the question everyone asks. Was it ever about the money? The visa?"
+    },
+    {
+      "id": "japan.tellall.audience.reveal-sincere-aww",
+      "speaker": "audience",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "(awws)"
+    },
+    {
+      "id": "japan.tellall.audience.reveal-money-gasp",
+      "speaker": "audience",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "(gasps)"
+    },
+    {
+      "id": "japan.tellall.host.reveal-visa-host",
+      "speaker": "host",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": ", we have your embassy appointment history. Eleven appointments."
+    },
+    {
+      "id": "japan.tellall.audience.reveal-visa-boo",
+      "speaker": "audience",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "(booing)"
+    },
+    {
+      "id": "japan.tellall.host.reveal-pressured-host",
+      "speaker": "host",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": ", whose idea was this marriage?"
+    },
+    {
+      "id": "japan.tellall.audience.reveal-past-gasp",
+      "speaker": "audience",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "(gasps)"
+    },
+    {
+      "id": "japan.tellall.host.brother-ask",
+      "speaker": "host",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "And … did you know?"
+    },
+    {
+      "id": "japan.tellall.host.verdict-host-true-love",
+      "speaker": "host",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "The verdict: True Love."
+    },
+    {
+      "id": "japan.tellall.verdict.verdict-true-love-01",
+      "speaker": "verdict",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "Against every odd, every aunt and every holiday: it was real."
+    },
+    {
+      "id": "japan.tellall.verdict.verdict-true-love-02",
+      "speaker": "verdict",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "Two cultures, one ridiculous, wonderful marriage."
+    },
+    {
+      "id": "japan.tellall.host.verdict-host-good-on-paper",
+      "speaker": "host",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "The verdict: Good on Paper."
+    },
+    {
+      "id": "japan.tellall.verdict.verdict-good-on-paper-01",
+      "speaker": "verdict",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "A good person, a fair marriage, and a lot of polite dinners. Nobody did anything wrong. That was sort of the problem."
+    },
+    {
+      "id": "japan.tellall.verdict.verdict-good-on-paper-02",
+      "speaker": "verdict",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "You survived the year. You never quite let each other in."
+    },
+    {
+      "id": "japan.tellall.host.verdict-host-technically-married",
+      "speaker": "host",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "The verdict: Technically Married."
+    },
+    {
+      "id": "japan.tellall.verdict.verdict-technically-married-01",
+      "speaker": "verdict",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "Still married. Considerably poorer. Technically, a win."
+    },
+    {
+      "id": "japan.tellall.verdict.verdict-technically-married-02",
+      "speaker": "verdict",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "You made it to week 52. Your bank account did not."
+    },
+    {
+      "id": "japan.tellall.host.verdict-host-lost-myself",
+      "speaker": "host",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "The verdict: Lost Myself."
+    },
+    {
+      "id": "japan.tellall.verdict.verdict-lost-myself-01",
+      "speaker": "verdict",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "You kept the marriage and misplaced yourself somewhere around week 20."
+    },
+    {
+      "id": "japan.tellall.verdict.verdict-lost-myself-02",
+      "speaker": "verdict",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "Loved, married, and a stranger in the mirror."
+    },
+    {
+      "id": "japan.tellall.host.verdict-host-wise-as-sheba",
+      "speaker": "host",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "The verdict: Wise as Murasaki."
+    },
+    {
+      "id": "japan.tellall.host.verdict-host-flight-home",
+      "speaker": "host",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "The verdict: The Flight Home."
+    },
+    {
+      "id": "japan.tellall.verdict.verdict-flight-home-01",
+      "speaker": "verdict",
+      "variants": [
+        "fixed"
+      ],
+      "tts_text": "A window seat, a long flight, and a lot to think about."
+    }
+  ],
+  "unmatchedClips": [
+    {
+      "studioId": "japan.coffee.challenge.scroll.goodtext.quote",
+      "speaker": "player",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "spoken_text": "Ichi-go ichi-e: one time, one meeting.",
+      "reason": "no manifest line with this text"
+    },
+    {
+      "studioId": "japan.family.kintsugi.badtext.quote",
+      "speaker": "player",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "spoken_text": "Cool",
+      "reason": "no manifest line with this text"
+    },
+    {
+      "studioId": "japan.fight.setup.quote",
+      "speaker": "mother",
+      "genders": [
+        "f"
+      ],
+      "spoken_text": "Just in case. 念のため.",
+      "reason": "no manifest line with this text"
+    },
+    {
+      "studioId": "japan.from-shared.shared.tellall.flight-home.host",
+      "speaker": "host",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "spoken_text": "Welcome back to the Tell-All. Fifty-two weeks in Tokyo.",
+      "reason": "same recording as japan.tellall.welcome.host.full, which is mapped to japan.tellall.host.welcome-host-01"
+    },
+    {
+      "studioId": "japan.hanami.challenge.tarp.goodtext.quote",
+      "speaker": "brother",
+      "genders": [
+        "m"
+      ],
+      "spoken_text": "Not bad. 悪くない.",
+      "reason": "no manifest line with this text"
+    },
+    {
+      "studioId": "japan.market.challenge.exchange.badtext.quote",
+      "speaker": "player",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "spoken_text": "Maybe.",
+      "reason": "no manifest line with this text"
+    },
+    {
+      "studioId": "japan.mistranslation.said",
+      "speaker": "family",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "spoken_text": "She asked how much your parents are contributing to the new apartment. ご両親はいくら出されるの？",
+      "reason": "no manifest line with this text"
+    },
+    {
+      "studioId": "japan.mistranslation.said.2",
+      "speaker": "family",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "spoken_text": "He asked whether you plan to stay in Japan, or take his sister to America. 日本に残るの？",
+      "reason": "no manifest line with this text"
+    },
+    {
+      "studioId": "japan.mistranslation.said.3",
+      "speaker": "family",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "spoken_text": "She asked if you have signed the family register papers yet. 籍、入れたの？",
+      "reason": "no manifest line with this text"
+    },
+    {
+      "studioId": "japan.shimagle.challenge.gifts.goodtext.quote",
+      "speaker": "player",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "spoken_text": "Yoroshiku onegaishimasu.",
+      "reason": "no manifest line with this text"
+    },
+    {
+      "studioId": "japan.shimagle.challenge.work.badtext.quote",
+      "speaker": "player",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "spoken_text": "It will be fine. 大丈夫.",
+      "reason": "no manifest line with this text"
+    },
+    {
+      "studioId": "japan.tellall.welcome",
+      "speaker": "host",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "spoken_text": "Fifty-two weeks in Tokyo.",
+      "reason": "only the country welcome phrase, not a full manifest line"
+    },
+    {
+      "studioId": "japan.wedding.challenge.video-call.badtext.quote",
+      "speaker": "player",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "spoken_text": "To call back later.",
+      "reason": "no manifest line with this text"
+    },
+    {
+      "studioId": "japan.words.akeome.land",
+      "speaker": "player",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "spoken_text": "Akemashite omedetō gozaimasu.",
+      "reason": "no manifest line with this text"
+    },
+    {
+      "studioId": "japan.words.arigatou.blunder",
+      "speaker": "player",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "spoken_text": "Arigatō",
+      "reason": "no manifest line with this text"
+    },
+    {
+      "studioId": "japan.words.arigatou.land",
+      "speaker": "player",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "spoken_text": "Arigatō gozaimasu.",
+      "reason": "no manifest line with this text"
+    },
+    {
+      "studioId": "japan.words.daijoubu.blunder",
+      "speaker": "player",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "spoken_text": "Daijōbu!",
+      "reason": "no manifest line with this text"
+    },
+    {
+      "studioId": "japan.words.daijoubu.land",
+      "speaker": "player",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "spoken_text": "Daijōbu.",
+      "reason": "no manifest line with this text"
+    },
+    {
+      "studioId": "japan.words.gochisousama.blunder",
+      "speaker": "player",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "spoken_text": "Gochisōsama",
+      "reason": "no manifest line with this text"
+    },
+    {
+      "studioId": "japan.words.gochisousama.land",
+      "speaker": "player",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "spoken_text": "Gochisōsama deshita.",
+      "reason": "no manifest line with this text"
+    },
+    {
+      "studioId": "japan.words.itadakimasu.land",
+      "speaker": "player",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "spoken_text": "Itadakimasu",
+      "reason": "no manifest line with this text"
+    },
+    {
+      "studioId": "japan.words.kanpai.land",
+      "speaker": "player",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "spoken_text": "Kanpai!",
+      "reason": "no manifest line with this text"
+    },
+    {
+      "studioId": "japan.words.kawaii.land",
+      "speaker": "player",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "spoken_text": "Kawaii.",
+      "reason": "no manifest line with this text"
+    },
+    {
+      "studioId": "japan.words.konnichiwa.blunder",
+      "speaker": "player",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "spoken_text": "Konnichiwa",
+      "reason": "no manifest line with this text"
+    },
+    {
+      "studioId": "japan.words.konnichiwa.land",
+      "speaker": "player",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "spoken_text": "Konnichiwa.",
+      "reason": "no manifest line with this text"
+    },
+    {
+      "studioId": "japan.words.oishii.land",
+      "speaker": "player",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "spoken_text": "Oishii!",
+      "reason": "no manifest line with this text"
+    },
+    {
+      "studioId": "japan.words.otsukaresama.blunder",
+      "speaker": "player",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "spoken_text": "Otsukaresama",
+      "reason": "no manifest line with this text"
+    },
+    {
+      "studioId": "japan.words.otsukaresama.land",
+      "speaker": "player",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "spoken_text": "Otsukaresama.",
+      "reason": "no manifest line with this text"
+    },
+    {
+      "studioId": "japan.words.sumimasen.blunder",
+      "speaker": "player",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "spoken_text": "Sumimasen",
+      "reason": "no manifest line with this text"
+    },
+    {
+      "studioId": "japan.words.sumimasen.land",
+      "speaker": "player",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "spoken_text": "Sumimasen.",
+      "reason": "no manifest line with this text"
+    },
+    {
+      "studioId": "japan.words.yoroshiku.blunder",
+      "speaker": "player",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "spoken_text": "Yoroshiku",
+      "reason": "no manifest line with this text"
+    },
+    {
+      "studioId": "shared.social.hold-hands",
+      "speaker": "partner",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "spoken_text": "Not here! ここはダメ！",
+      "reason": "no manifest line with this text"
+    }
+  ]
+}

@@ -35,7 +35,7 @@ public/voice/<country>/<id>_f.mp3
 public/voice/<country>/<id>.mp3
 ```
 
-`_m` and `_f` are for a speaker whose gender is rolled: the partner, a stranger, and the player (`you`) on the Tell-All. Everyone else (mother, brother, elder, vendor, the go-between, the host) has one file and no suffix. The partner's gender is the partner's, which is the opposite of the player unless the run is same-sex.
+`_m` and `_f` are for a speaker whose gender is rolled: the partner, a stranger, and the player (`you`) on the Tell-All. A fixed role is one file, `<id>.mp3`, or `<id>_<gender>.mp3` when the recording was made in that role's voice: mother, the Tell-All host, the verdict, and the family voice are female; brother, elder, the go-between, and the vendor are male (the vendor uses this run's vendor if one is on screen). Host, verdict, and family use the other gender only when that is the only file recorded. The game never requests a path that is not in the available list.
 
 The game only requests files listed in `src/data/voice/available.json`. A line with no file is skipped. There is no console error and the scene continues. `npm run voice:manifest` rewrites that list by scanning `public/voice`, and rewrites `src/data/voice/manifest.json`.
 
@@ -62,7 +62,7 @@ Eight partner lines, female voice Rie and male voice Sho. The studio ids are in 
 | `japan.softening.partner.02` | `japan.softening.partner.2` | He says it is fine. Interesting. |
 | `japan.family.partner.translate` | `japan.family.translate` | She says welcome. |
 
-The mapping, including `spokenText` for the subtitle, is `src/data/voice/japan-clips.json` (copied to `public/voice/japan/index.json` beside the mp3s).
+The mapping, including `spokenText` for the subtitle, is `src/data/voice/japan-clips.json` (copied to `public/voice/japan/index.json` beside the mp3s). The same file now covers every Japan recording that matches a manifest line, not only the pilot. Lines that still have no file, and studio clips that matched nothing, are listed in `docs/voice-todo-japan.json`.
 
 ## Adding audio for a country
 

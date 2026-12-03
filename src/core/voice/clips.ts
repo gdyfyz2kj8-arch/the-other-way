@@ -5,11 +5,14 @@ export interface VoiceClip {
   id: string;
   provisionalId: string;
   speaker: string;
-  /** The English line sent to the studio. */
+  /** The manifest line, the words the id is tied to. */
   ttsText: string;
-  /** ttsText plus the short Japanese phrase. Shown as the caption. */
+  /** What was actually recorded, including the Japanese phrase. Shown as the caption. */
   spokenText: string;
   gameText: string;
+  genders?: ('m' | 'f')[];
+  /** Voice name used for each file, as the studio labeled it. */
+  voices?: Partial<Record<'m' | 'f', string>>;
 }
 
 const ALL: VoiceClip[] = japan.lines as VoiceClip[];
