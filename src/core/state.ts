@@ -31,6 +31,11 @@ export interface GameState {
   player: Character;
   partner: Partner;
   relatives: Relative[];
+  /**
+   * The go-between, once they have been introduced. Optional: old saves omit it
+   * and the next elders scene creates them from the same seed.
+   */
+  goBetween?: Character | null;
   meters: {
     loveYou: number; // your love for them, 0–100
     loveThem: number; // theirs for you, 0–100

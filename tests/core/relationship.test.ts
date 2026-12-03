@@ -47,6 +47,9 @@ describe('conflict styles (Romano)', () => {
     expect(lost.text).toMatch(/fails/);
     expect(lost.text.toLowerCase()).not.toMatch(/split/);
     expect(lost.deltas.loveThem).toBeLessThan(0);
+    const short = resolveConflict('consensus', { roll: 0.99, vulnerability: 1 });
+    expect(short.failed).toBe(true);
+    expect(short.style).toBe('consensus');
   });
 });
 

@@ -277,12 +277,22 @@ function verdictAlts(pack: CountryPack, ending: Ending): string[] {
   return ending === 'wise-as-sheba' ? pack.wise.verdicts : VERDICT[ending];
 }
 
+/** Strip leftover machine tags so a Tell-All line never says "(wants-in)". */
+export function publicLog(text: string): string {
+  return text
+    .replace(/\s*\((?:wants-in|family-crisis|embraced|shaken)\)/g, '')
+    .replace(/\bwants-in\b/g, 'they wanted in')
+    .replace(/\bfamily-crisis\b/g, 'the family found out')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}
+
 function momentCtx(base: Ctx, m: LogEntry): Ctx {
   const ctx: Ctx = {
     ...base,
     week: `Week ${m.week}`,
     n: String(m.week),
-    log: m.text,
+    log: publicLog(m.text),
     inside: m.text.match(/"(.+)"/)?.[1] ?? 'our thing',
     bombshell: m.text.replace('The host reveals ', 'We know about ').replace(' on live TV', ''),
   };

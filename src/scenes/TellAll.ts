@@ -27,6 +27,8 @@ export class TellAll extends Phaser.Scene {
   private speakerText!: Phaser.GameObjects.Text;
   private host?: Phaser.GameObjects.Container;
   private hostLeft = false;
+  private youRing!: Phaser.GameObjects.Arc;
+  private themRing!: Phaser.GameObjects.Arc;
 
   constructor() { super('TellAll'); }
 
@@ -69,6 +71,11 @@ export class TellAll extends Phaser.Scene {
 
     this.speakerText = text(this, W / 2, 348, '', 22, INK, { fontStyle: '800' }).setOrigin(0.5, 0);
     this.lineText = text(this, W / 2, 384, '', 22, INK, { align: 'center', wordWrap: { width: W - 220 } }).setOrigin(0.5, 0);
+    this.youRing = this.add.circle(W / 2 - 180, 200, 78, 0x000000, 0).setStrokeStyle(8, 0x1d1712, 0);
+    this.themRing = this.add.circle(W / 2 + 180, 200, 78, 0x000000, 0).setStrokeStyle(8, 0x1d1712, 0);
+    const unlock = () => voice.unlock();
+    this.input.on('pointerdown', unlock);
+    this.input.keyboard?.on('keydown', unlock);
     mountVoiceToggle(this, W - 100, 36);
     mountDebugPanel(this);
     this.events.once('shutdown', () => voice.stop());
@@ -98,7 +105,9 @@ export class TellAll extends Phaser.Scene {
       const lib = button(this, W / 2 + 220, H - 70, 400, 70, '📜 The show\'s writers (instant)', () => { ai.destroy(); lib.destroy(); start(libraryTellAll(st, ending, Date.now() % 100000)); }, COLORS.teal);
       ai.setData('choice', true); lib.setData('choice', true);
     } else {
-      start(libraryTellAll(st, ending, Date.now() % 100000));
+      const lines = libraryTellAll(st, ending, st.seed);
+      lines.unshift({ speaker: 'HOST', text: "The AI can't run on this computer, so the show's writers take over." });
+      start(lines);
     }
   }
 
@@ -109,6 +118,10 @@ export class TellAll extends Phaser.Scene {
     this.speakerText.setText(l.speaker === 'VERDICT' ? '— THE VERDICT —' : l.speaker === 'YOU' ? session.state!.player.name.toUpperCase() : l.speaker === 'PARTNER' ? session.state!.partner.name.toUpperCase() : l.speaker);
     this.speakerText.setColor(INK);
     this.lineText.setText(l.text).setColor(INK).setFontSize(l.speaker === 'VERDICT' ? 26 : 22);
+    const you = l.speaker === 'YOU';
+    const them = l.speaker === 'PARTNER';
+    this.youRing.setStrokeStyle(you ? 8 : 0, 0x1d1712, 1).setVisible(you);
+    this.themRing.setStrokeStyle(them ? 8 : 0, 0x1d1712, 1).setVisible(them);
     this.playVoice(l);
     if (this.i === this.lines.length - 1) {
       this.dismissHost();

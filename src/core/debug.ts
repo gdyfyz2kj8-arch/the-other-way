@@ -152,7 +152,7 @@ function applyProgress(st: GameState, week: number): void {
   }
 
   if (st.flags.approved) st.log.push({ week: 4, kind: 'approved', text: 'The elders agreed the match', weight: 9 });
-  if (fights > 0) st.log.push({ week: 6, kind: 'big-fight', text: 'The first big fight, and you worked it out', weight: 8 });
+  if (fights > 0) st.log.push({ week: 6, kind: 'big-fight', text: 'A big fight happened before this week. This jump did not play it, so the outcome is not yours.', weight: 8 });
   if (st.flags.married) st.log.push({ week: 12, kind: 'married', text: `Married ${st.partner.name}`, weight: 9 });
 }
 

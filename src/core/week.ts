@@ -148,7 +148,13 @@ export function reveal(st: GameState, how: 'confess' | 'caught', roll: number): 
   st.meters.suspicion = clamp(st.meters.suspicion + (d.suspicion ?? 0));
   st.suspicionOfYou = clamp(st.suspicionOfYou + (d.suspicionOfYou ?? 0));
   for (const id of Object.keys(st.standing)) st.standing[id] = clamp(st.standing[id] + (res.familyStanding ?? 0));
-  st.log.push({ week: st.week, kind: how === 'confess' ? 'secret-confessed' : 'secret-caught', text: `${def.label}: ${how === 'confess' ? 'confessed' : 'got caught'} (${res.outcome})`, weight: 10 });
+  const plain: Record<string, string> = {
+    embraced: how === 'confess' ? 'you told them, and they stayed' : 'they found out, and they stayed',
+    shaken: how === 'confess' ? 'you told them, and it shook them' : 'they found out, and it shook them',
+    'family-crisis': how === 'confess' ? 'you told them, and the family found out too' : 'they found out, and the family found out too',
+    'wants-in': how === 'confess' ? 'you told them, and they wanted in' : 'they found out, and they wanted in',
+  };
+  st.log.push({ week: st.week, kind: how === 'confess' ? 'secret-confessed' : 'secret-caught', text: `${def.label}: ${plain[res.outcome] ?? 'it came out'}`, weight: 10 });
   const lead = how === 'caught' ? r0(def.exposure, roll) : `You sit ${st.partner.name} down and tell them about ${def.label.toLowerCase()}.`;
   return [lead, res.text];
 }
