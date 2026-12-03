@@ -13,11 +13,35 @@ export const CONFLICT_STYLES: Record<ConflictStyle, { label: string; blurb: stri
   consensus: { label: 'Work it out', blurb: 'Keep both cultures and find a real yes. Takes time and honesty.' },
 };
 
-/** Honest moments with your partner before Work it out can hold. */
+/** Honest moments with your partner before Work it out can hold without a roll. */
 export const HONEST_TO_WORK_IT_OUT = 2;
+/** After the ending buttons appear, ignore a click for this long. */
+export const FINALE_GUARD_MS = 700;
 
+/**
+ * The line under Work it out. Zero honest moments fails on camera.
+ * One can still fail on the roll. Two or more can hold.
+ */
 export function workItOutNeed(have: number): string {
+  if (have <= 0) return 'No honest moments yet. This fails in front of everyone, and love will not rise. You can still pick it.';
+  if (have < HONEST_TO_WORK_IT_OUT) return `One honest moment. The roll can still fail it. You have ${have}.`;
   return `Needs ${HONEST_TO_WORK_IT_OUT} honest moments. You have ${have}.`;
+}
+
+/**
+ * A pointerup picks an ending only when the press started after the buttons
+ * appeared, and the guard has passed. A hold from "Click when you are ready"
+ * does not count.
+ */
+export function finalePressCounts(o: { downAt: number; buttonsAt: number; upAt: number }): boolean {
+  if (o.downAt < o.buttonsAt) return false;
+  return o.upAt >= o.buttonsAt + FINALE_GUARD_MS;
+}
+
+/** The fight's first sentence. A title that already ends in ? . or ! does not gain another period. */
+export function fightIntroLine(title: string, setup: string, actions: number): string {
+  const head = /[?.!]$/.test(title.trim()) ? title.trim() : `${title.trim()}.`;
+  return `${head} ${setup} The last of your ${actions} actions decides how it ends.`;
 }
 
 export interface ConflictResult {
@@ -52,7 +76,10 @@ export function resolveConflict(style: ConflictStyle, o: { roll: number; vulnera
         deltas: { loveThem: 5, loveYou: 5 }, familyStanding: -8,
       };
     case 'consensus': {
-      if (o.vulnerability >= HONEST_TO_WORK_IT_OUT) {
+      // Zero honest moments always fails, even on a lucky roll. One honest moment still rolls.
+      // Two or more holds, with no roll.
+      const rolled = o.vulnerability === 1 && o.roll + 0.15 * o.vulnerability > 0.6;
+      if (o.vulnerability >= HONEST_TO_WORK_IT_OUT || rolled) {
         return {
           style, weeksCost: 2, text: 'Two long weeks of talking. Then a yes that belongs to both of you.',
           deltas: { loveThem: 8, loveYou: 8 }, familyStanding: 2,

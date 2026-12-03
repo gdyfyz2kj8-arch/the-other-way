@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { LOG_BOTTOM, WHEEL_TOP, exploreLine, heardBy, hiddenFor, placeBubble, plateForLines, seatSpots, separateLabels, standingPhrase, takeGloss, overlaps } from '../../src/ui/layout';
 import { TABLE_PEOPLE_TIP, sceneTips } from '../../src/ui/tutorial';
-import { resolveConflict, workItOutNeed } from '../../src/core/conflict';
+import { fightIntroLine, finalePressCounts, FINALE_GUARD_MS, resolveConflict, workItOutNeed } from '../../src/core/conflict';
 import { publicLog } from '../../src/core/tellall/beats';
 import { OPENING_CREDITS } from '../../src/data/credits';
 import { PAINTING_CAPTIONS } from '../../src/data/captions';
@@ -169,6 +169,38 @@ describe('honest moments', () => {
     expect(won.failed).toBeUndefined();
     expect(won.deltas.loveThem).toBeGreaterThan(0);
   });
+  it('fails Work it out with 0 honest moments even on a lucky roll of 0.01', () => {
+    const lucky = resolveConflict('consensus', { roll: 0.01, vulnerability: 0 });
+    expect(lucky.failed).toBe(true);
+    expect(lucky.text).toContain('fails in front of everyone');
+    expect(lucky.deltas.loveThem ?? 0).toBeLessThanOrEqual(0);
+    expect(lucky.deltas.loveYou ?? 0).toBeLessThanOrEqual(0);
+    const high = resolveConflict('consensus', { roll: 0.99, vulnerability: 0 });
+    expect(high.failed).toBe(true);
+    expect(high.deltas.loveThem ?? 0).toBeLessThanOrEqual(0);
+    const one = resolveConflict('consensus', { roll: 0.99, vulnerability: 1 });
+    expect(one.failed).toBeUndefined();
+    expect(one.deltas.loveThem).toBeGreaterThan(0);
+    const oneLow = resolveConflict('consensus', { roll: 0.01, vulnerability: 1 });
+    expect(oneLow.failed).toBe(true);
+  });
+  it('does not let a held pointer from "Click when you are ready" pick the ending', () => {
+    const downAt = 1_000;
+    const buttonsAt = 5_000;
+    expect(finalePressCounts({ downAt, buttonsAt, upAt: buttonsAt + FINALE_GUARD_MS + 50 })).toBe(false);
+    expect(finalePressCounts({ downAt: buttonsAt + 20, buttonsAt, upAt: buttonsAt + 200 })).toBe(false);
+    expect(finalePressCounts({ downAt: buttonsAt + 20, buttonsAt, upAt: buttonsAt + FINALE_GUARD_MS })).toBe(true);
+  });
+  it('does not write "babies coming?." when the fight title already ends in a question', () => {
+    const line = fightIntroLine(
+      'When are the babies coming?',
+      "Meron's mother has started knitting. She has not said what.",
+      9,
+    );
+    expect(line).not.toContain('?.');
+    expect(line.startsWith('When are the babies coming? Meron\'s mother')).toBe(true);
+    expect(fightIntroLine('The money for the shop', 'He already said yes.', 9)).toMatch(/^The money for the shop\. He already said yes\./);
+  });
 });
 
 describe('who can hear, and one partner name', () => {
@@ -193,7 +225,9 @@ describe('who can hear, and one partner name', () => {
 
 describe('late scenes', () => {
   it('states the Work it out requirement, and strips secret tags', () => {
-    expect(workItOutNeed(1)).toBe('Needs 2 honest moments. You have 1.');
+    expect(workItOutNeed(0)).toBe('No honest moments yet. This fails in front of everyone, and love will not rise. You can still pick it.');
+    expect(workItOutNeed(1)).toBe('One honest moment. The roll can still fail it. You have 1.');
+    expect(workItOutNeed(2)).toBe('Needs 2 honest moments. You have 2.');
     expect(publicLog('The Romance Column: got caught (wants-in)')).toBe('The Romance Column: got caught');
     expect(publicLog('Week note wants-in still')).toBe('Week note they wanted in still');
   });

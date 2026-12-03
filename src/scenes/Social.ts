@@ -9,7 +9,7 @@ import { session, saveNow } from '../game';
 import type { SceneDef, SceneId } from '../data/scenes';
 import { packOf } from '../data/packs';
 import { sceneDef } from '../data/pack';
-import { CONFLICT_STYLES, workItOutNeed, type ConflictStyle } from '../core/conflict';
+import { CONFLICT_STYLES, fightIntroLine, finalePressCounts, workItOutNeed, type ConflictStyle } from '../core/conflict';
 import { stageFor, canPreview, STAGES } from '../core/competence';
 import { SceneRun, ALL_MOVES } from '../core/sceneRun';
 import { rivalryReason } from '../core/family';
@@ -51,6 +51,8 @@ export class Social extends Phaser.Scene {
   /** 'play' is choosing a move. Other phases are one beat at a time. */
   phase: 'play' | 'aim' | 'confirm' | 'beat' | 'finale' | 'end' = 'play';
   continueArmed = false;
+  /** When the current press went down. A release from an older press must not pick the ending. */
+  private pointerDownAt = 0;
   private nextBeat: (() => void) | null = null;
   private confirmLayer?: Phaser.GameObjects.Container;
   wheel!: ReturnType<typeof makeWheel>;
@@ -75,6 +77,7 @@ export class Social extends Phaser.Scene {
     this.tone = toneFor(this.def.setting);
     this.cameras.main.fadeIn(300);
     Object.assign(this, { pending: null, busy: false, finaleButtons: [], backButton: null, confessionalButtons: [] });
+    this.pointerDownAt = 0;
     this.seatBars = new Map();
     this.seatLabels = new Map();
     this.seatPos = new Map();
@@ -157,8 +160,9 @@ export class Social extends Phaser.Scene {
     });
     const topic = this.run.topic;
     const fight = topic ? this.run.pack.fights[topic] : null;
-    const fightTitle = fight ? (/[?.!]$/.test(fight.title) ? fight.title : `${fight.title}.`) : '';
-    let intro = fight ? `${fightTitle} ${fight.setup(st.partner.name)} The last of your ${this.def.spec.actions} actions decides how it ends.` : this.def.intro;
+    let intro = fight
+      ? fightIntroLine(fight.title, fight.setup(st.partner.name), this.def.spec.actions)
+      : this.def.intro;
     if (!resume && this.def.id === 'dinner' && !st.flags.rivalTold) {
       st.flags.rivalTold = true;
       intro += `\nFamily politics: ${rivalryReason(st)}`;
@@ -166,7 +170,10 @@ export class Social extends Phaser.Scene {
     if (this.run.coldOpen.length) intro += `\nCold war: ${this.run.coldOpen.join(' and ')} won't speak to you. You start an action down. Someone has to go first.`;
     this.refreshAp();
     const unlock = () => voice.unlock();
-    this.input.on('pointerdown', unlock);
+    this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
+      this.pointerDownAt = p.downTime || this.time.now;
+      unlock();
+    });
     this.input.keyboard?.on('keydown', unlock);
     mountDebugPanel(this);
     if (resume && this.ctx.ap <= 0) {
@@ -503,13 +510,13 @@ export class Social extends Phaser.Scene {
     this.counterText.setVisible(false);
     const v = this.run.vulnerability;
     this.showLog('Last action', `How does this end?${v ? `  (${v} honest moment${v > 1 ? 's' : ''} landed tonight.)` : '  Nothing honest has landed tonight. Working it out will be hard.'}`);
-    const readyAt = this.time.now + 400;
+    const buttonsAt = this.time.now;
     const styles = Object.keys(CONFLICT_STYLES) as ConflictStyle[];
     const bw = 300, gap = 10, left = (W - (bw * 4 + gap * 3)) / 2;
     styles.forEach((style, i) => {
       const x = left + bw / 2 + i * (bw + gap);
       const b = button(this, x, H - 92, bw, 70, CONFLICT_STYLES[style].label, () => {
-        if (this.time.now < readyAt) return;
+        if (!finalePressCounts({ downAt: this.pointerDownAt, buttonsAt, upAt: this.time.now })) return;
         this.endFight(style);
       }, [COLORS.clay, COLORS.teal, COLORS.plum, 0x3d6b35][i]);
       const note = style === 'consensus' ? workItOutNeed(v) : CONFLICT_STYLES[style].blurb;
