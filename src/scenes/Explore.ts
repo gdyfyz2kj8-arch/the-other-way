@@ -42,6 +42,8 @@ export class Explore extends Phaser.Scene {
   private walkGen = 0;
   private toast?: InkPlate;
   private mapLabels: InkPlate[] = [];
+  /** Set when a place-name was clicked, so arriving nearby still opens that place. */
+  private enterSpot: Hotspot | null = null;
   /** The line currently shown at the bottom of the map (tests read this). */
   mapLine = '';
   private pack!: CountryPack;
@@ -176,6 +178,9 @@ export class Explore extends Phaser.Scene {
       const right = world.x + (label.x + half) * scale;
       if (right > W - 12) label.x -= (right - (W - 12)) / scale;
       if (left < 12) label.x += (12 - left) / scale;
+      const screenX = world.x + label.x * scale;
+      const screenTop = world.y + (label.y - label.height) * scale;
+      if (screenTop < 176 && screenX < 470) label.y += (176 - screenTop) / scale + 6;
     }
   }
 
@@ -224,7 +229,8 @@ export class Explore extends Phaser.Scene {
       label.setInteractive({ useHandCursor: true });
       label.on('pointerup', (p: Phaser.Input.Pointer) => {
         p.event?.stopPropagation?.();
-        this.walkTo(h.tile);
+        this.enterSpot = h;
+        this.walkTo(h.tile, true);
       });
       world.add(label);
       this.mapLabels.push(label);
@@ -263,7 +269,8 @@ export class Explore extends Phaser.Scene {
     return c;
   }
 
-  private walkTo(target: Tile) {
+  private walkTo(target: Tile, fromLabel = false) {
+    if (!fromLabel) this.enterSpot = null;
     if (!this.player?.active) return;
     const gen = ++this.walkGen;
     this.tweens.killTweensOf(this.player);
@@ -272,7 +279,10 @@ export class Explore extends Phaser.Scene {
     const reached = !!end && end[0] === target[0] && end[1] === target[1];
     if (!reached) this.say("You can't get all the way there. You stop at the nearest open ground.");
     const path = full.slice(1);
-    if (!path.length) return;
+    if (!path.length) {
+      if (fromLabel) this.arrive();
+      return;
+    }
     const step = () => {
       if (gen !== this.walkGen) return;
       const next = path.shift();
@@ -293,7 +303,9 @@ export class Explore extends Phaser.Scene {
     const st = session.state!;
     st.pos.tile = this.tile;
     saveNow();
-    const spot: Hotspot | undefined = this.pack.map.hotspots.find((h) => h.tile[0] === this.tile[0] && h.tile[1] === this.tile[1]);
+    const stoodOn = this.pack.map.hotspots.find((h) => h.tile[0] === this.tile[0] && h.tile[1] === this.tile[1]);
+    const spot: Hotspot | undefined = stoodOn ?? this.enterSpot ?? undefined;
+    this.enterSpot = null;
     if (!spot) return;
     let sceneId: string = spot.scene;
     if (spot.scene === 'holiday') {

@@ -44,7 +44,9 @@ test('Meskel bubbles stay on screen for all four people', async ({ browser }) =>
       const social = (window as any).__game.scene.getScene('Social');
       social.showSpeech(id, 'The fire is up.', 'What do you say to that?', null, true);
       const r = social.bubbleRect;
-      return r ? { x: r.x, y: r.y, w: r.w, h: r.h, text: social.bubbleText } : null;
+      const pos = social.seatOf(id);
+      const head = pos ? { x: pos.x - 48, y: pos.y - 50, w: 96, h: 110 } : null;
+      return r ? { x: r.x, y: r.y, w: r.w, h: r.h, text: social.bubbleText, head } : null;
     }, person.id);
     expect(rect, person.name).toBeTruthy();
     expect(rect!.x, person.name).toBeGreaterThanOrEqual(8);
@@ -52,8 +54,10 @@ test('Meskel bubbles stay on screen for all four people', async ({ browser }) =>
     expect(rect!.x + rect!.w, person.name).toBeLessThanOrEqual(1272);
     expect(rect!.y + rect!.h + 16, person.name).toBeLessThanOrEqual(400);
     const note = { x: 760, y: 0, w: 520, h: 120 };
-    const hitsNote = rect!.x < note.x + note.w && rect!.x + rect!.w > note.x && rect!.y < note.y + note.h && rect!.y + rect!.h > note.y;
-    expect(hitsNote, person.name).toBe(false);
+    const hits = (a: { x: number; y: number; w: number; h: number }, b: { x: number; y: number; w: number; h: number }) =>
+      a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+    expect(hits(rect!, note), person.name).toBe(false);
+    expect(rect!.head && hits(rect!, rect!.head), `${person.name} bubble covers their face`).toBe(false);
     expect(rect!.text).toContain(person.name);
   }
   await page.locator('#game canvas').screenshot({ path: '/opt/cursor/artifacts/after/meskel-bubbles.png' });

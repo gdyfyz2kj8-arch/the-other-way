@@ -19,7 +19,7 @@ import { clipFor } from '../core/voice/clips';
 import { parseVoiceId, variantFor } from '../core/voice/id';
 import { mountVoiceToggle } from '../core/voice/toggle';
 import { mountDebugPanel } from '../ui/debugPanel';
-import { heardBy, placeBubble, seatSpots, standingPhrase, takeGloss, type Rect } from '../ui/layout';
+import { LOG_BOTTOM, heardBy, placeBubble, seatSpots, standingPhrase, takeGloss, type Rect } from '../ui/layout';
 import { mountSaveButton } from '../ui/saveButton';
 import type { CounterResult } from '../core/sceneRun';
 import { isScreen, placementsIn } from '../data/gallery';
@@ -111,8 +111,9 @@ export class Social extends Phaser.Scene {
     const stage = STAGES[stageFor(st.meters.language)];
     this.stageNote(stage.name, stage.feel);
 
-    this.logHead = plateText(this, W / 2, 430, '', 20, { fontStyle: '700' }, 0.5, 0, this.tone);
-    this.logText = plateText(this, W / 2, 458, '', 20, { align: 'center', wordWrap: { width: 700 } }, 0.5, 0, this.tone);
+    this.logHead = plateText(this, W / 2, 460, '', 20, { fontStyle: '700' }, 0.5, 1, this.tone).setDepth(48);
+    // 20px bold, wrapped at 700: a 9-line intro, plus the family-politics line, stays above the wheel.
+    this.logText = plateText(this, W / 2, LOG_BOTTOM, '', 20, { align: 'center', fontStyle: '700', wordWrap: { width: 700 } }, 0.5, 1, this.tone).setDepth(48);
     this.counterText = plateText(this, W / 2, 520, '', 20, { align: 'center', wordWrap: { width: W - 200 } }, 0.5, 0, this.tone).setVisible(false);
     this.cueText = text(this, W / 2, 14, '', 18, '#1a120c', {
       fontStyle: '700', align: 'center', backgroundColor: '#ffe7a3', padding: { x: 14, y: 6 },
@@ -156,7 +157,8 @@ export class Social extends Phaser.Scene {
     });
     const topic = this.run.topic;
     const fight = topic ? this.run.pack.fights[topic] : null;
-    let intro = fight ? `${fight.title}. ${fight.setup(st.partner.name)} The last of your ${this.def.spec.actions} actions decides how it ends.` : this.def.intro;
+    const fightTitle = fight ? (/[?.!]$/.test(fight.title) ? fight.title : `${fight.title}.`) : '';
+    let intro = fight ? `${fightTitle} ${fight.setup(st.partner.name)} The last of your ${this.def.spec.actions} actions decides how it ends.` : this.def.intro;
     if (!resume && this.def.id === 'dinner' && !st.flags.rivalTold) {
       st.flags.rivalTold = true;
       intro += `\nFamily politics: ${rivalryReason(st)}`;
@@ -178,9 +180,18 @@ export class Social extends Phaser.Scene {
       this.busy = false;
     } else {
       const gloss = takeGloss(intro);
-      if (gloss) this.sideNote.setText(gloss);
-      this.showLog('', intro);
+      this.wheel.setVisible(false);
+      this.showLog('The scene', gloss ? `${intro}\n\n${gloss}` : intro);
+      this.cueText.setY(LOG_BOTTOM + 24);
       this.persist();
+      this.arm(() => {
+        this.cueText.setY(14);
+        this.wheel.setVisible(true);
+        this.showLog('', '');
+        this.phase = 'play';
+        this.busy = false;
+        this.wheel.setEnabled(true);
+      }, 'Click when you are ready.');
     }
     if (!seenTips('scene')) showGuide(this, sceneTips(this.def.setting), undefined, 'scene');
   }
@@ -330,7 +341,7 @@ export class Social extends Phaser.Scene {
     this.seatBars.set(a.id, bar);
     this.seatLabels.set(a.id, label);
     this.rings.set(a.id, ring);
-    c.setSize(160, 230).setInteractive({ hitArea: new Phaser.Geom.Rectangle(-80, -48, 160, 230), hitAreaCallback: Phaser.Geom.Rectangle.Contains, useHandCursor: true });
+    c.setDepth(40).setSize(160, 230).setInteractive({ hitArea: new Phaser.Geom.Rectangle(-80, -48, 160, 230), hitAreaCallback: Phaser.Geom.Rectangle.Contains, useHandCursor: true });
     c.on('pointerup', () => this.aim(a.id));
     this.drawBar(a.id);
   }
@@ -492,11 +503,15 @@ export class Social extends Phaser.Scene {
     this.counterText.setVisible(false);
     const v = this.run.vulnerability;
     this.showLog('Last action', `How does this end?${v ? `  (${v} honest moment${v > 1 ? 's' : ''} landed tonight.)` : '  Nothing honest has landed tonight. Working it out will be hard.'}`);
+    const readyAt = this.time.now + 400;
     const styles = Object.keys(CONFLICT_STYLES) as ConflictStyle[];
     const bw = 300, gap = 10, left = (W - (bw * 4 + gap * 3)) / 2;
     styles.forEach((style, i) => {
       const x = left + bw / 2 + i * (bw + gap);
-      const b = button(this, x, H - 92, bw, 70, CONFLICT_STYLES[style].label, () => this.endFight(style), [COLORS.clay, COLORS.teal, COLORS.plum, 0x3d6b35][i]);
+      const b = button(this, x, H - 92, bw, 70, CONFLICT_STYLES[style].label, () => {
+        if (this.time.now < readyAt) return;
+        this.endFight(style);
+      }, [COLORS.clay, COLORS.teal, COLORS.plum, 0x3d6b35][i]);
       const note = style === 'consensus' ? workItOutNeed(v) : CONFLICT_STYLES[style].blurb;
       const blurb = plateText(this, x, H - 8, note, 16, { align: 'center', fontStyle: '600', wordWrap: { width: bw - 16 } }, 0.5, 1, this.tone);
       this.finaleButtons.push(b, blurb);
@@ -560,11 +575,18 @@ export class Social extends Phaser.Scene {
     this.wheel.setVisible(false);
     this.logHead.setY(168);
     this.logText.setY(204);
-    this.showLog('This scene is over', [
+    this.sideNote.setVisible(false);
+    const love = Math.round(st.meters.loveThem);
+    const loveWords = standingPhrase('partner', love).replace('Loves you: ', '');
+    let closing = [
+      this.run.fightOutcome,
       this.def.endLine,
-      `Their love: ${Math.round(st.meters.loveThem)} · Your spirit: ${Math.round(st.meters.spirit)} · $${st.player.money.toLocaleString()}`,
+      `Their love: ${loveWords} (${love}) · Your spirit: ${Math.round(st.meters.spirit)} · $${st.player.money.toLocaleString()}`,
       missed,
-    ].filter(Boolean).join('\n'));
+    ].filter(Boolean).join('\n');
+    const gloss = takeGloss(closing);
+    if (gloss) closing += `\n\n${gloss}`;
+    this.showLog('This scene is over', closing);
     const logBottom = this.logText.y + this.logText.height;
     const counterY = Math.min(logBottom + 14, 520);
     this.counterText.setVisible(true).setY(counterY).setText([this.run.fightOutcome, ...news, ...week].filter(Boolean).join('\n'));
@@ -643,8 +665,9 @@ export class Social extends Phaser.Scene {
     }
     const done = total - left;
     const n = this.phase === 'beat' ? Math.max(1, done) : done + 1;
-    if (n >= total) this.apText.setText(`Last action · ${n} of ${total}`);
-    else this.apText.setText(`Action ${n} of ${total} · ${'●'.repeat(left)}${'○'.repeat(done)}`);
+    const dots = `${'●'.repeat(n)}${'○'.repeat(Math.max(0, total - n))}`;
+    if (n >= total) this.apText.setText(`Last action · ${n} of ${total} · ${dots}`);
+    else this.apText.setText(`Action ${n} of ${total} · ${dots}`);
   }
 
   /** Play a recorded line, and return the subtitle to put in the speech bubble. */
@@ -672,11 +695,9 @@ export class Social extends Phaser.Scene {
   private showLog(heading: string, body: string) {
     this.logHead.setText(heading).setVisible(!!heading);
     this.logText.setText(body).setVisible(!!body);
-    // The plate prefers y=458, just under the names. A long opening grows upward
-    // so its bottom stays above the wheel (top theme near y=518).
-    this.logText.setY(458);
-    const overflow = this.logText.getBounds().bottom - 508;
-    if (overflow > 0) this.logText.y -= overflow;
+    const floor = LOG_BOTTOM;
+    this.logText.setY(floor);
+    this.logHead.setY(floor - (this.logText.visible ? this.logText.height : 0) - 10);
   }
 
   private noteStyle() {
@@ -752,21 +773,18 @@ export class Social extends Phaser.Scene {
     nameText.setPosition(w / 2, 12);
     bodyText.setPosition(w / 2, 42);
     cueText.setPosition(w / 2, 46 + bodyText.height);
-    this.bubble = this.add.container(rect.x, rect.y, [g, nameText, bodyText, cueText]).setDepth(35);
+    this.bubble = this.add.container(rect.x, rect.y, [g, nameText, bodyText, cueText]).setDepth(15);
+    this.bubble.disableInteractive();
   }
 
-  private obstacles(except: string): Rect[] {
+  private obstacles(_except: string): Rect[] {
     const boxes: Rect[] = [
-      { x: 0, y: 0, w: 420, h: 90 },
-      { x: 760, y: 0, w: 520, h: 120 },
-      { x: W - 176, y: 70, w: 168, h: 80 },
-      { x: 80, y: 400, w: W - 160, h: 130 },
-      { x: 80, y: 530, w: W - 160, h: 190 },
+      { x: 0, y: 0, w: 380, h: 130 },
+      { x: 760, y: 0, w: 520, h: 130 },
+      { x: W - 200, y: 60, w: 200, h: 120 },
+      { x: 40, y: 500, w: W - 80, h: 220 },
     ];
-    for (const [id, pos] of this.seatPos) {
-      if (id === except) continue;
-      boxes.push({ x: pos.x - 50, y: pos.y - 48, w: 100, h: 96 });
-    }
+    for (const [, pos] of this.seatPos) boxes.push({ x: pos.x - 48, y: pos.y - 50, w: 96, h: 110 });
     return boxes;
   }
 

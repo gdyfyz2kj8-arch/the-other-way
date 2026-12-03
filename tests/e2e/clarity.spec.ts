@@ -34,7 +34,15 @@ async function advance(page: Page) {
 async function oneMove(page: Page, tile: [number, number], who: string) {
   await page.evaluate((t) => (window as any).__game.scene.getScene('Explore').walkTo(t), tile);
   await expect.poll(() => page.evaluate(() => (window as any).__game.scene.getScenes(true).some((s: any) => s.scene.key === 'Social')), { timeout: 15000 }).toBe(true);
-  await page.waitForTimeout(700);
+  await expect.poll(async () => {
+    const s = await page.evaluate(() => {
+      const sc = (window as any).__game.scene.getScene('Social');
+      return { busy: !!sc?.busy, armed: !!sc?.continueArmed };
+    });
+    if (!s.busy) return true;
+    if (s.armed) await page.keyboard.press('Space');
+    return false;
+  }, { timeout: 15000 }).toBe(true);
   const pos = await page.evaluate(() => (window as any).__game.scene.getScene('Social').revealMove('compliment'));
   await page.waitForTimeout(300);
   await tap(page, pos.x, pos.y);

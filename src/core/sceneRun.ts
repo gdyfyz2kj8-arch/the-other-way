@@ -169,19 +169,19 @@ export class SceneRun {
     } else if (this.challenge) {
       const asked = this.challengeBy;
       const asker = this.ctx.actors.find((a) => a.id === asked)?.name;
-      if (asked && target !== asked) {
+      const ch = resolveChallenge(this.challenge, m);
+      this.applyDeltas(ch.deltas, scale);
+      if (ch.honored) this.honored += 1;
+      const aimedElsewhere = !!(asked && target !== asked);
+      if (aimedElsewhere) {
         lines.push(asker ? `You left ${asker} waiting.` : 'You left that question waiting.');
-        st.log.push({ week: st.week, kind: 'challenge', text: `${this.challenge.id}: aimed at someone else`, weight: 4 });
       } else {
-        const ch = resolveChallenge(this.challenge, m);
-        this.applyDeltas(ch.deltas, scale);
-        if (ch.honored) this.honored += 1;
         const lead = ch.honored
           ? (asker ? `You gave ${asker} what the moment needed. ` : 'You gave them what the moment needed. ')
           : (asker ? `${asker} hoped for something else. ` : 'That was not what they were hoping for. ');
         lines.push(lead + ch.text);
-        st.log.push({ week: st.week, kind: 'challenge', text: `${this.challenge.id}: ${ch.honored ? 'honored' : 'fumbled'}`, weight: ch.honored ? 4 : 6 });
       }
+      st.log.push({ week: st.week, kind: 'challenge', text: `${this.challenge.id}: ${aimedElsewhere ? 'aimed elsewhere' : ch.honored ? 'honored' : 'fumbled'}`, weight: ch.honored ? 4 : 6 });
       this.challenge = null;
       this.challengeBy = null;
     }

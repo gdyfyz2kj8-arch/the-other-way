@@ -31,36 +31,44 @@ export function seatSpots(count: number, width = 1280): { x: number; y: number }
 export function placeBubble(headX: number, headTop: number, w: number, h: number, screenW: number, screenH: number, obstacles: Rect[], margin = 8): Rect {
   const clampX = (x: number) => Math.max(margin, Math.min(x, screenW - margin - w));
   const clampY = (y: number) => Math.max(margin, Math.min(y, screenH - margin - h));
-  let x = clampX(headX - w / 2);
-  let y = clampY(headTop - 14 - h);
-  const box = (): Rect => ({ x, y, w, h });
-  for (let n = 0; n < 16; n++) {
-    const hit = obstacles.find((o) => overlaps(box(), o));
-    if (!hit) break;
-    const pushLeft = x + w - hit.x;
-    const pushRight = hit.x + hit.w - x;
-    const pushUp = y + h - hit.y;
-    const options = [
-      { cost: pushLeft, go: () => { x = clampX(hit.x - w - 6); } },
-      { cost: pushRight, go: () => { x = clampX(hit.x + hit.w + 6); } },
-      { cost: pushUp, go: () => { y = clampY(hit.y - h - 6); } },
-    ].sort((a, b) => a.cost - b.cost);
-    const at = `${x},${y}`;
-    options[0].go();
-    if (`${x},${y}` === at) break;
+  const box = (x: number, y: number): Rect => ({ x, y, w, h });
+  const hits = (x: number, y: number) => obstacles.reduce((n, o) => n + (overlaps(box(x, y), o) ? 1 : 0), 0);
+  const own = obstacles.find((o) => headX > o.x && headX < o.x + o.w && headTop >= o.y && headTop <= o.y + o.h);
+  const besideY = clampY(headTop - Math.min(h * 0.35, 48));
+  const options = [
+    { x: clampX(headX - w / 2), y: clampY(headTop - 14 - h) },
+    { x: clampX(headX + 72), y: besideY },
+    { x: clampX(headX - w - 72), y: besideY },
+    { x: clampX(headX - w / 2), y: margin },
+  ];
+  if (own) {
+    options.push(
+      { x: clampX(own.x + own.w + 8), y: margin },
+      { x: clampX(own.x - w - 8), y: margin },
+      { x: clampX(own.x + own.w + 8), y: besideY },
+      { x: clampX(own.x - w - 8), y: besideY },
+    );
   }
-  // Stay with the speaker. A bubble that has slid across the room is pointing at the wrong person.
-  if (Math.abs(x + w / 2 - headX) > 240) x = clampX(headX - w / 2);
-  y = clampY(Math.min(y, headTop - 14 - h));
-  // Title, stage note, and Voice sit along the top. Clear them even if that leaves the bubble a little left of the head.
-  for (let n = 0; n < 6; n++) {
-    const hit = obstacles.find((o) => o.y < 160 && overlaps(box(), o));
-    if (!hit) break;
-    const left = hit.x - w - 6;
-    if (left >= margin) x = left;
-    else y = clampY(hit.y - h - 6);
+  // Sit just outside each obstacle (the stage note, the title, another head)
+  // so a wide bubble can clear the top-right panel without covering a face.
+  for (const o of obstacles) {
+    options.push(
+      { x: clampX(o.x - w - 8), y: margin },
+      { x: clampX(o.x + o.w + 8), y: margin },
+      { x: clampX(o.x - w - 8), y: clampY(o.y + o.h + 8) },
+      { x: clampX(o.x + o.w + 8), y: clampY(o.y + o.h + 8) },
+    );
   }
-  return box();
+  const coversOwn = (spot: { x: number; y: number }) => !!own && overlaps(box(spot.x, spot.y), own);
+  let best = options[0];
+  let bestScore = Infinity;
+  for (const spot of options) {
+    // Stay in the upper half, clear of the log, unless every high spot covers someone.
+    const low = spot.y + h > 384 ? 20000 : 0;
+    const score = (coversOwn(spot) ? 100000 : 0) + low + hits(spot.x, spot.y) * 1000 + Math.abs(spot.x + w / 2 - headX) + spot.y;
+    if (score < bestScore) { best = spot; bestScore = score; }
+  }
+  return { x: best.x, y: best.y, w, h };
 }
 
 /** Plain words for the bar under a person. Bands match the 0–100 meter. */
@@ -69,6 +77,20 @@ export function standingPhrase(id: string, value: number): string {
   if (id === 'partner') return `Loves you: ${band}`;
   if (id === 'vendor' || id === 'stranger') return `Warming to you: ${band}`;
   return `Approves of you: ${band}`;
+}
+
+/** Bottom of the scene log. The move wheel's buttons begin just below this. */
+export const LOG_BOTTOM = 500;
+/** Top of the wheel buttons. The hub sits at y=616; the ring rises about 100px above it. */
+export const WHEEL_TOP = 512;
+
+/**
+ * A log plate of `lines` rows at 20px bold, grown upward from the floor
+ * so a 9-line dinner intro stays on screen and clear of the wheel.
+ */
+export function plateForLines(lines: number, linePx = 36, pad = 48): { top: number; bottom: number; height: number } {
+  const height = lines * linePx + pad;
+  return { top: LOG_BOTTOM - height, bottom: LOG_BOTTOM, height };
 }
 
 /** Who is in the room, said without a hover. Oxford comma from three names up. */
@@ -112,6 +134,13 @@ const GLOSS: { id: string; test: RegExp; plain: string }[] = [
   { id: 'charmer', test: /the Charmer/, plain: 'The Charmer means you mostly choose Lighten up: jokes and showing off. Fun, and easy to misread.' },
   { id: 'escape', test: /the Escape Artist/, plain: 'The Escape Artist means you often step out of the room instead of staying with the moment.' },
   { id: 'gursha', test: /gursha/i, plain: 'Gursha is a bite of food someone feeds you by hand. It is a sign of affection.' },
+  { id: 'injera', test: /injera/i, plain: 'Injera is the sour flatbread meals are served on. You tear it and use it to pick up the stew.' },
+  { id: 'doro', test: /doro wat/i, plain: 'Doro wat is a spiced chicken stew, often the dish of a celebration.' },
+  { id: 'shimagle', test: /shimagle/i, plain: 'A shimagle is an elder who speaks for the family when a marriage is being discussed.' },
+  { id: 'telosh', test: /telosh/i, plain: 'Telosh is the gift the groom\'s side brings when asking the family for the marriage.' },
+  { id: 'demera', test: /demera/i, plain: 'The demera is the Meskel bonfire. Where it falls is said to tell the year ahead.' },
+  { id: 'elder-respect', test: /elder respect/i, plain: 'Elder Respect is a manner you have learned: greet an elder first, and let them lead.' },
+  { id: 'coffee-etiquette', test: /coffee ceremony/i, plain: 'The coffee ceremony is a manner of the house: three rounds, and you stay through the blessing.' },
   { id: 'coffee-rounds', test: /abol|tona|baraka/i, plain: 'Abol, tona, and baraka are the three rounds of a coffee ceremony. Baraka is the blessing. Leaving before it is rude.' },
   { id: 'pagume', test: /pagume/i, plain: 'Pagume is the thirteenth month of the Ethiopian year. It lasts only five or six days.' },
 ];
