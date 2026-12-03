@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { W, H, button, plateText, paperPanel, loadFace, loadBody, HAND, DISPLAY, DUSK_INK } from '../ui/kit';
+import { W, H, button, plateText, paperPanel, text, loadFace, loadBody, HAND, DISPLAY, DUSK_INK } from '../ui/kit';
 import type { Tone } from '../ui/ink';
 import { clearSavedRun, session } from '../game';
 import { portraitColors } from '../core/faces';
@@ -22,6 +22,12 @@ type MazeBeat = 'frame1' | 'apart' | 'wade' | 'fade' | 'over';
 
 const DEMO_A: Who = { name: 'You', faceSeed: 4, gender: 'f', region: 'any' };
 const DEMO_B: Who = { name: 'Them', faceSeed: 11, gender: 'm', region: 'east-africa' };
+
+/** Wide maze. 1.08 puts about 1140px of map between the exits; 0.85 left them near 940. */
+const WIDE_ZOOM = 1.08;
+const WIDE_AT = { x: 320, y: 280 };
+/** A short step past the last path tile, still on that exit, not the screen edge. */
+const EXIT_STEP = 16;
 
 interface Follow {
   g: Phaser.GameObjects.Graphics;
@@ -196,8 +202,8 @@ export class Finale extends Phaser.Scene {
   private async showMaze(a: Who, b: Who, mode: MazeBeat) {
     const entry = iso(SPINE_ENTRY.tx, SPINE_ENTRY.ty);
     const wide = mode === 'wade' || mode === 'fade' || mode === 'over';
-    this.cameras.main.setZoom(mode === 'frame1' || mode === 'apart' ? 1 : 0.85);
-    this.cameras.main.centerOn(wide ? 256 : entry.x, wide ? 340 : entry.y - 20);
+    this.cameras.main.setZoom(wide ? WIDE_ZOOM : 1);
+    this.cameras.main.centerOn(wide ? WIDE_AT.x : entry.x, wide ? WIDE_AT.y : entry.y - 20);
     this.sky(ENDING_KEYS.skyMaze);
     const ground = this.track(this.add.graphics()).setDepth(-100000);
     for (const t of mazeWater()) {
@@ -243,12 +249,14 @@ export class Finale extends Phaser.Scene {
     };
   }
 
-  /** World x of a screen edge after the maze camera has been placed. `past` pushes beyond it. */
-  private screenEdge(side: 'left' | 'right', past: number) {
-    const cam = this.cameras.main;
-    const half = (W / 2) / (cam.zoom || 1);
-    const edge = side === 'left' ? cam.midPoint.x - half : cam.midPoint.x + half;
-    return side === 'left' ? edge - past : edge + past;
+  /** Last path tile, plus a short step onward so the fade happens at the exit. */
+  private exitAt(who: 'you' | 'them') {
+    const { yours, theirs } = this.mazePaths();
+    const last = (who === 'you' ? yours : theirs)[who === 'you' ? yours.length - 1 : theirs.length - 1];
+    const onTile = { x: last.x, y: last.y + 28 };
+    return who === 'you'
+      ? { x: onTile.x - EXIT_STEP, y: onTile.y }
+      : { x: onTile.x + EXIT_STEP, y: onTile.y };
   }
 
   private mazeSpot(who: 'you' | 'them', mode: MazeBeat) {
@@ -260,9 +268,7 @@ export class Finale extends Phaser.Scene {
     }
     if (mode === 'apart') return path[0];
     if (mode === 'wade') return path[Math.floor(path.length / 2)];
-    const last = path[path.length - 1];
-    const past = mode === 'over' ? 70 : -16;
-    return { x: this.screenEdge(who === 'you' ? 'left' : 'right', past), y: last.y };
+    return this.exitAt(who);
   }
 
   private async wade(split: boolean) {
@@ -275,8 +281,8 @@ export class Finale extends Phaser.Scene {
         this.move(this.them, theirs[0].x, theirs[0].y, ENDING_TIMING.pullApart),
       ]);
     }
-    this.cameras.main.zoomTo(0.85, ENDING_TIMING.camera, 'Sine.InOut');
-    this.cameras.main.pan(256, 340, ENDING_TIMING.camera, 'Sine.InOut');
+    this.cameras.main.zoomTo(WIDE_ZOOM, ENDING_TIMING.camera, 'Sine.InOut');
+    this.cameras.main.pan(WIDE_AT.x, WIDE_AT.y, ENDING_TIMING.camera, 'Sine.InOut');
     const steps = Math.max(yours.length, theirs.length);
     for (let i = 0; i < steps; i++) {
       if (this.skipped || !this.you || !this.them) return;
@@ -290,14 +296,18 @@ export class Finale extends Phaser.Scene {
     }
     if (this.skipped || !this.you || !this.them) return;
     this.showVeil(0.85);
-    const yLeft = yours[yours.length - 1].y;
-    const yRight = theirs[theirs.length - 1].y;
-    this.tweens.add({ targets: [this.you, this.them], alpha: 0, duration: ENDING_TIMING.fadeOff, ease: 'Sine.In' });
-    await Promise.all([
-      this.move(this.you, this.screenEdge('left', 80), yLeft, ENDING_TIMING.fadeOff),
-      this.move(this.them, split ? this.screenEdge('right', 80) : this.them.x + 36, yRight, ENDING_TIMING.fadeOff),
-    ]);
-    await this.hold(400);
+    const youAt = this.exitAt('you');
+    const themAt = split ? this.exitAt('them') : { x: this.them.x + EXIT_STEP, y: this.them.y };
+    this.tweens.add({ targets: this.you, alpha: 0, duration: ENDING_TIMING.fadeOff, ease: 'Sine.In' });
+    const lead = this.move(this.you, youAt.x, youAt.y, ENDING_TIMING.fadeOff);
+    const follow = (async () => {
+      await this.hold(300);
+      if (this.skipped || !this.them) return;
+      this.tweens.add({ targets: this.them, alpha: 0, duration: ENDING_TIMING.fadeOff, ease: 'Sine.In' });
+      await this.move(this.them, themAt.x, themAt.y, ENDING_TIMING.fadeOff);
+    })();
+    await Promise.all([lead, follow]);
+    await this.hold(200);
   }
 
   private card(immediate = false) {
@@ -310,8 +320,8 @@ export class Finale extends Phaser.Scene {
     paperPanel(g, W / 2 - 260, H / 2 - 140, 520, 260, 22, 'dusk');
     g.lineStyle(1, 0xebc23a, 1).strokeRoundedRect(W / 2 - 252, H / 2 - 132, 504, 244, 16);
     this.track(g, 'ui');
-    const title = this.uiLine(W / 2, H / 2 - 78, 'Game over', 48, 'dusk', 0.5, 0.5, { fontFamily: DISPLAY }).setDepth(190000);
-    const line = this.uiLine(W / 2, H / 2 - 20, GAME_OVER_LINE, 20, 'dusk', 0.5, 0.5, { fontStyle: 'italic' }).setDepth(190000);
+    const title = this.track(text(this, W / 2, H / 2 - 78, 'Game over', 48, DUSK_INK, { fontFamily: DISPLAY }).setOrigin(0.5), 'ui').setDepth(190000);
+    const line = this.track(text(this, W / 2, H / 2 - 20, GAME_OVER_LINE, 20, DUSK_INK, { fontStyle: 'italic', align: 'center', wordWrap: { width: 460 } }).setOrigin(0.5), 'ui').setDepth(190000);
     if (!immediate) {
       title.setAlpha(0);
       line.setAlpha(0);
