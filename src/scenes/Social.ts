@@ -17,6 +17,7 @@ import { voice } from '../core/voice/player';
 import { clipFor } from '../core/voice/clips';
 import { parseVoiceId, variantFor } from '../core/voice/id';
 import { mountVoiceToggle } from '../core/voice/toggle';
+import { mountDebugPanel } from '../ui/debugPanel';
 
 /** Keyboard shortcuts for the move buttons, in order. */
 
@@ -113,6 +114,7 @@ export class Social extends Phaser.Scene {
     if (this.run.coldOpen.length) intro += `\n❄ Cold war: ${this.run.coldOpen.join(' and ')} won't speak to you. You start an action down. Someone has to go first.`;
     this.log(intro);
     this.refreshAp();
+    mountDebugPanel(this);
     if (!seenTips('scene')) showGuide(this, SCENE_TIPS, undefined, 'scene');
   }
 

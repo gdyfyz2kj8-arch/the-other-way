@@ -7,11 +7,21 @@ import { session } from '../game';
 import { ABOUT_WVS } from '../core/credits';
 import { voice } from '../core/voice/player';
 import { mountVoiceToggle } from '../core/voice/toggle';
+import { debugQuery, debugSceneFor, jumpDebugRun } from '../core/debug';
+import { mountDebugPanel } from '../ui/debugPanel';
 
 export class Title extends Phaser.Scene {
   constructor() { super('Title'); }
 
   create() {
+    const q = debugQuery();
+    if (!session.jumpUsed && q.week != null) {
+      session.jumpUsed = true;
+      const st = jumpDebugRun(q.week, null);
+      this.scene.start(debugSceneFor(st));
+      return;
+    }
+
     const g = this.add.graphics();
     // a painted evening: night-blue sky easing into rose, a soft sun, layered green hills
     g.fillGradientStyle(PASTEL.night, PASTEL.night, PASTEL.rose, PASTEL.rose, 1).fillRect(0, 0, W, H);
@@ -44,6 +54,7 @@ export class Title extends Phaser.Scene {
     const saved = load();
     if (saved) {
       button(this, W / 2 - 170, H - 90, 300, 72, `Continue (week ${saved.week})`, () => {
+        session.debug = false;
         session.state = saved;
         this.scene.start('Explore');
       });
@@ -54,6 +65,7 @@ export class Title extends Phaser.Scene {
     button(this, W - 130, 40, 220, 50, '📊 About the data', () => this.aboutPanel(), COLORS.plum);
     button(this, 130, 40, 220, 50, '❓ How to play', () => showGuide(this, HOW_TO_PLAY), COLORS.teal);
     mountVoiceToggle(this, W / 2, 40);
+    mountDebugPanel(this);
   }
 
   /** Credits for the World Values Survey: what it is, what it shaped, and the citation. */

@@ -116,6 +116,7 @@ export class CharacterSelect extends Phaser.Scene {
 
   private start() {
     if (!this.chosen) return;
+    session.debug = false;
     session.state = newGame(randomSeed(), this.chosen, undefined, this.country);
     saveNow();
     this.scene.start('Explore', { arriving: true });
