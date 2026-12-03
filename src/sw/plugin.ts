@@ -4,7 +4,7 @@ import type { Plugin } from 'vite';
 import { cacheInputs, cacheVersion } from './cacheVersion.ts';
 import { writeServiceWorker } from './emit.ts';
 
-const SOURCE = ['strategy.ts', 'respond.ts', 'sw.ts', 'cacheVersion.ts', 'emit.ts', 'plugin.ts'];
+const SOURCE = ['strategy.ts', 'respond.ts', 'activate.ts', 'sw.ts', 'cacheVersion.ts', 'emit.ts', 'plugin.ts'];
 
 /**
  * Stamps dist/sw.js with a cache name taken from this build's shell and asset

@@ -25,6 +25,31 @@ let server: Server;
 let port = 0;
 /** When set, the shell is served with a deleted bundle name unless the URL has ?v=. */
 let lie = false;
+/** Replaces sw.js or the shell outright. Used to install the old otw-v1 worker. */
+let swOverride: string | null = null;
+let shellOverride: string | null = null;
+
+/** The worker that stranded returning players: cache-first, and the name never changes. */
+const OLD_SW = `
+const CACHE = 'otw-v1';
+self.addEventListener('install', (e) => {
+  self.skipWaiting();
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', './index.html']).catch(() => {})));
+});
+self.addEventListener('activate', (e) => {
+  e.waitUntil(self.clients.claim());
+});
+self.addEventListener('fetch', (e) => {
+  const req = e.request;
+  if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  e.respondWith(
+    caches.match(req).then((hit) => hit || fetch(req).then((res) => {
+      if (res.ok) caches.open(CACHE).then((c) => c.put(req, res.clone()));
+      return res;
+    })),
+  );
+});
+`;
 
 function mainBundle(): string {
   const names = readdirSync(join(OUT, 'assets')).filter((name) => /^main-.*\.js$/.test(name));
@@ -83,6 +108,8 @@ function startServer(): Promise<void> {
       return;
     }
     const isShell = file.endsWith(`${sep}index.html`) && file === join(OUT, 'index.html');
+    if (swOverride && file.endsWith(`${sep}sw.js`)) body = Buffer.from(swOverride);
+    if (shellOverride && isShell) body = Buffer.from(shellOverride);
     if (lie && isShell && !url.searchParams.has('v')) {
       const text = body.toString('utf8').replace(
         /\/assets\/main-[A-Za-z0-9_-]+\.js/g,
@@ -209,7 +236,8 @@ test('a failed main bundle reloads once with a cache-bust query', async ({ brows
       const w = window as unknown as { __game?: unknown; __OTW_BUILD_STAMP__?: string };
       return /[?&]v=/.test(location.href) && Boolean(w.__game) && w.__OTW_BUILD_STAMP__ === 'b';
     }, null, { timeout: 30_000 });
-    expect(await page.evaluate(() => sessionStorage.getItem('otw-shell-bust'))).toBe('1');
+    // A successful boot clears the one-shot guard so a later stale chunk can reload again.
+    expect(await page.evaluate(() => sessionStorage.getItem('otw-shell-bust'))).toBeNull();
     expect(await page.evaluate(() => localStorage.getItem('otw.save.v1'))).toBeNull();
     const v = new URL(page.url()).searchParams.getAll('v');
     expect(v).toHaveLength(1);
@@ -217,5 +245,46 @@ test('a failed main bundle reloads once with a cache-bust query', async ({ brows
     await page.context().close();
   } finally {
     lie = false;
+  }
+});
+
+test('a stuck otw-v1 cache boots the game on the next visit without a manual reload', async ({ browser }) => {
+  const real = readFileSync(join(OUT, 'index.html'), 'utf8');
+  const stale = real
+    .replace(/<script>\s*[\s\S]*?otw-shell-bust[\s\S]*?<\/script>/, '')
+    .replace(/src="[^"]*\/assets\/main-[^"]+\.js"/, 'src="/the-other-way/assets/main-STALE.js"')
+    .replace('</head>', '<script>navigator.serviceWorker.register("./sw.js").catch(function(){})</script></head>');
+  expect(stale).not.toContain('otw-shell-bust');
+  expect(stale).toContain('main-STALE.js');
+  expect(stale).toContain('serviceWorker.register');
+
+  swOverride = OLD_SW;
+  shellOverride = stale;
+  const page = await openGame(browser);
+  const origin = `http://127.0.0.1:${port}${BASE}/`;
+  try {
+    await page.goto(origin, { waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(async () => {
+      const keys = await caches.keys();
+      return keys.includes('otw-v1') && !!navigator.serviceWorker.controller;
+    });
+    expect(await page.evaluate(() => Boolean((window as unknown as { __game?: unknown }).__game))).toBe(false);
+
+    // The deploy is on the network now. Ask the browser to check sw.js. That is not a reload:
+    // the new worker's activate navigates this blank tab to the live shell.
+    swOverride = null;
+    shellOverride = null;
+    const stamp = process.env.OTW_BUILD_STAMP ?? 'a';
+    await page.evaluate(async () => {
+      const reg = await navigator.serviceWorker.getRegistration();
+      await reg?.update();
+    });
+    await waitForStamp(page, stamp);
+    expect(await page.evaluate(async () => (await caches.keys()).includes('otw-v1'))).toBe(false);
+    expect(await page.evaluate(() => sessionStorage.getItem('otw-shell-bust'))).toBeNull();
+  } finally {
+    swOverride = null;
+    shellOverride = null;
+    await page.context().close();
   }
 });

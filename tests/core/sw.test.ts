@@ -3,9 +3,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import vm from 'node:vm';
 import { afterEach, describe, expect, it } from 'vitest';
+import { onActivate } from '../../src/sw/activate';
 import { cacheInputs, cacheVersion } from '../../src/sw/cacheVersion';
 import { writeServiceWorker } from '../../src/sw/emit';
 import { fulfill, type SwRuntime } from '../../src/sw/respond';
+import { claimShellBust, clearShellBust, SHELL_BUST_KEY } from '../../src/sw/shellGuard';
 import { isHashedAsset, precacheUrls, shellUrlsFor, swPlan } from '../../src/sw/strategy';
 
 const ORIGIN = 'https://gdyfyz2kj8-arch.github.io';
@@ -221,8 +223,72 @@ describe('stamped worker', () => {
     expect(js).not.toContain('otw-v1');
     expect(js).toContain('skipWaiting');
     expect(js).toContain('claim');
+    expect(js).toContain('matchAll');
+    expect(js).toContain('navigate');
     expect(js).toContain('network-fresh');
     expect(js).toContain('cache-first');
+  });
+});
+
+describe('activate rescues open windows', () => {
+  function harness(keys: string[]) {
+    const deleted: string[] = [];
+    const navigated: string[] = [];
+    let claimed = false;
+    const clients = [
+      { url: 'https://gdyfyz2kj8-arch.github.io/the-other-way/', navigate: async (url: string) => { navigated.push(url); } },
+      { url: 'https://gdyfyz2kj8-arch.github.io/the-other-way/?week=12', navigate: async (url: string) => { navigated.push(url); } },
+    ];
+    return {
+      deleted,
+      navigated,
+      claimed: () => claimed,
+      run: (cacheName: string) => onActivate({
+        cacheName,
+        cacheKeys: async () => keys,
+        deleteCache: async (name) => { deleted.push(name); },
+        claim: async () => { claimed = true; },
+        windows: async () => clients,
+      }),
+    };
+  }
+
+  it('reloads each window once when an old bucket is purged', async () => {
+    const h = harness(['otw-v1', 'otw-aaaabbbbcccc', 'otw-111122223333']);
+    const purged = await h.run('otw-111122223333');
+    expect(purged).toEqual(['otw-v1', 'otw-aaaabbbbcccc']);
+    expect(h.deleted).toEqual(['otw-v1', 'otw-aaaabbbbcccc']);
+    expect(h.claimed()).toBe(true);
+    expect(h.navigated).toEqual([
+      'https://gdyfyz2kj8-arch.github.io/the-other-way/',
+      'https://gdyfyz2kj8-arch.github.io/the-other-way/?week=12',
+    ]);
+  });
+
+  it('does not navigate when this build is the only bucket', async () => {
+    const h = harness(['otw-111122223333']);
+    expect(await h.run('otw-111122223333')).toEqual([]);
+    expect(h.deleted).toEqual([]);
+    expect(h.claimed()).toBe(true);
+    expect(h.navigated).toEqual([]);
+  });
+});
+
+describe('shell bust guard', () => {
+  it('allows one reload per incident, and a cleared key can fire again', () => {
+    const store = new Map<string, string>();
+    const storage = {
+      getItem: (key: string) => (store.has(key) ? store.get(key)! : null),
+      setItem: (key: string, value: string) => { store.set(key, value); },
+      removeItem: (key: string) => { store.delete(key); },
+    };
+    expect(claimShellBust(storage)).toBe(true);
+    expect(storage.getItem(SHELL_BUST_KEY)).toBe('1');
+    expect(claimShellBust(storage)).toBe(false);
+    clearShellBust(storage);
+    expect(storage.getItem(SHELL_BUST_KEY)).toBeNull();
+    expect(claimShellBust(storage)).toBe(true);
+    expect(claimShellBust(null)).toBe(false);
   });
 });
 

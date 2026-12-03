@@ -4,6 +4,7 @@
  * a fixed cache name is what stranded players on a deleted bundle.
  */
 
+import { onActivate } from './activate';
 import { fulfill } from './respond';
 import { precacheUrls, shellUrlsFor, swPlan } from './strategy';
 
@@ -11,10 +12,18 @@ declare const __OTW_CACHE_NAME__: string;
 
 const CACHE = __OTW_CACHE_NAME__;
 
+interface RescueClient {
+  url: string;
+  navigate(url: string): Promise<unknown>;
+}
+
 interface WorkerSelf {
   skipWaiting(): void;
   location: { href: string; origin: string };
-  clients: { claim(): Promise<void> };
+  clients: {
+    claim(): Promise<void>;
+    matchAll(options: { type: 'window' }): Promise<RescueClient[]>;
+  };
   addEventListener(type: 'install' | 'activate' | 'fetch', listener: (event: WorkerEvent) => void): void;
 }
 
@@ -25,24 +34,30 @@ interface WorkerEvent {
 }
 
 const sw = self as unknown as WorkerSelf;
+sw.skipWaiting();
 
 function freshGet(url: string): Promise<Response> {
   return fetch(url, { cache: 'no-store', credentials: 'same-origin', redirect: 'follow' });
 }
 
-sw.addEventListener('install', (event) => {
+sw.addEventListener('install', () => {
+  // Do not fetch here. A stuck cache-first worker still controls this script, and a
+  // precache request can deadlock inside that worker so this one never activates.
   sw.skipWaiting();
-  event.waitUntil(precache());
 });
 
 sw.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
-    try {
-      await dropOldCaches();
-    } catch {
-      // A failed purge must not abort activation, or the old worker keeps the page.
-    }
-    await sw.clients.claim();
+    // Rescue open tabs before any fetch. A stuck worker can swallow fetches and
+    // would otherwise keep this activate event from finishing.
+    await onActivate({
+      cacheName: CACHE,
+      cacheKeys: () => caches.keys(),
+      deleteCache: (name) => caches.delete(name),
+      claim: () => sw.clients.claim(),
+      windows: () => sw.clients.matchAll({ type: 'window' }),
+    });
+    await precache();
   })());
 });
 
@@ -68,7 +83,10 @@ async function precache(): Promise<void> {
       try {
         const bust = new URL(clean);
         bust.searchParams.set('sw-precache', CACHE);
-        const res = await freshGet(bust.href);
+        const res = await Promise.race([
+          freshGet(bust.href),
+          new Promise<Response>((_, reject) => setTimeout(() => reject(new Error('precache timeout')), 4000)),
+        ]);
         if (!res.ok) return;
         await cache.put(clean, res);
       } catch {
@@ -78,11 +96,6 @@ async function precache(): Promise<void> {
   } catch {
     /* Installing must succeed even when Cache Storage is unavailable. */
   }
-}
-
-async function dropOldCaches(): Promise<void> {
-  const keys = await caches.keys();
-  await Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key)));
 }
 
 function runtime() {
