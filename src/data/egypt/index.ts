@@ -3,6 +3,7 @@ import type { Word } from '../../core/language';
 import type { Value } from '../../core/characters';
 import { spec, fightScene, confrontationScene, mapFrom, holiday } from '../shared';
 import { cutsFor } from '../cuts';
+import { SHOES_AT_THE_DOOR } from '../shoes';
 
 /*
  * Egypt, from WVS Wave 7 (2018, n = 1,200):
@@ -35,8 +36,8 @@ const core: CountryPack['scenes'] = {
     id: 'dinner', archetype: 'family-meal', spec: spec('dinner', 'Friday lunch', 6, 'everyday', true), setting: 'dinner', props: { label: 'molokhia · mahshi · rice · bread' },
     endLine: 'Lunch is over. Nobody has moved from the sofa in an hour. This is the plan.',
     cast: ['partner', 'mother', 'elder', 'brother'],
-    // Custom: Cultural Atlas (Egyptian etiquette). Shoes come off at home. Grade B, not a WVS claim. In the intro so it shows every lunch. No separate challenge was drafted.
-    intro: 'Friday lunch at the family flat: after prayers, everyone comes, the table cannot hold all the dishes, and your plate will never, ever be empty. Shoes come off at the door. Everyone will answer back.',
+    intro: 'Friday lunch at the family flat: after prayers, everyone comes, the table cannot hold all the dishes, and your plate will never, ever be empty. Everyone will answer back.'
+      + SHOES_AT_THE_DOOR.egyptDinner,
     pool: {
       challenges: [
         // Dogs in Egypt are mixed and changing (Africanews: watchdogs on roofs and in yards; Grand Mufti Shawky Allam, Aug 2020, dogs are not impure). Curiosity, not disgust. REVIEW(native): the tone.

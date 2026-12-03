@@ -3,6 +3,7 @@ import type { Word } from '../../core/language';
 import type { Value } from '../../core/characters';
 import { spec, fightScene, confrontationScene, mapFrom, holiday } from '../shared';
 import { cutsFor } from '../cuts';
+import { SHOES_AT_THE_DOOR } from '../shoes';
 
 /*
  * Vietnam, from WVS Wave 7 (2020, n = 1,200):
@@ -35,8 +36,8 @@ const core: CountryPack['scenes'] = {
     id: 'dinner', archetype: 'family-meal', spec: spec('dinner', 'Dinner on the floor mat', 6, 'everyday', true), setting: 'dinner', props: { label: 'cá kho · canh chua · rau muống · rice' },
     endLine: 'Dinner is over. Grandmother has put the last piece of fish in your bowl. Again.',
     cast: ['partner', 'mother', 'elder', 'brother'],
-    // Custom: Vietnam Tourism, shoes off just outside the door. Grade B, not a WVS claim. In the intro so it shows every dinner.
-    intro: 'Dinner at home, on a mat on the floor: rice, braised fish, morning glory, a bowl of soup for everyone. You eat in order of age. You are… not the oldest. Sandals wait in a row outside the door.',
+    intro: 'Dinner at home, on a mat on the floor: rice, braised fish, morning glory, a bowl of soup for everyone. You eat in order of age. You are… not the oldest.'
+      + SHOES_AT_THE_DOOR.vietnamDinner,
     pool: {
       challenges: [
         // REVIEW(native): cháu chào bà — “this grandchild greets you, grandmother.” Already in the phrasebook. Confirm the pronouns for a grandmother and the player’s age.

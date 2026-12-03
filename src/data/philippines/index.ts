@@ -3,6 +3,7 @@ import type { Word } from '../../core/language';
 import type { Value } from '../../core/characters';
 import { spec, fightScene, confrontationScene, mapFrom, holiday } from '../shared';
 import { cutsFor } from '../cuts';
+import { SHOES_AT_THE_DOOR } from '../shoes';
 
 /*
  * The Philippines, from WVS Wave 7 (2019, n = 1,200):
@@ -36,8 +37,8 @@ const core: CountryPack['scenes'] = {
     id: 'dinner', archetype: 'family-meal', spec: spec('dinner', 'Sunday lunch at Lola’s', 6, 'everyday', true), setting: 'dinner', props: { label: 'adobo · sinigang · pancit · lechon' },
     endLine: 'Lunch is over. The leftovers are being packed for you in a stack of reused ice-cream tubs.',
     cast: ['partner', 'mother', 'elder', 'brother'],
-    // Custom: Cultural Atlas (Filipino etiquette). Shoes often come off at the door; a host may offer slippers. Grade B, not a WVS claim. In the intro so it shows every lunch.
-    intro: 'Sunday lunch at Lola’s house, after Mass. Every tita, tito and cousin is here. The rice never runs out. Neither do the questions. Sandals line up by the door she mopped this morning.',
+    intro: 'Sunday lunch at Lola’s house, after Mass. Every tita, tito and cousin is here. The rice never runs out. Neither do the questions.'
+      + SHOES_AT_THE_DOOR.philippinesDinner,
     pool: {
       challenges: [
         // REVIEW(native): salamat po — salamat “thank you” plus po, the respect word. Already in the phrasebook. Confirm it fits taking shoes off for Lola.

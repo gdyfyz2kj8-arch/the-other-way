@@ -3,6 +3,7 @@ import type { Word } from '../../core/language';
 import type { Value } from '../../core/characters';
 import { spec, fightScene, confrontationScene, mapFrom, holiday } from '../shared';
 import { cutsFor } from '../cuts';
+import { SHOES_AT_THE_DOOR } from '../shoes';
 
 /*
  * Japan, from WVS Wave 7 (2019, n = 1,353, by mail):
@@ -35,8 +36,8 @@ const core: CountryPack['scenes'] = {
     id: 'dinner', archetype: 'family-meal', spec: spec('dinner', 'Dinner at the family home', 6, 'everyday', false), setting: 'tea', props: { label: 'nabe · rice · pickles · miso' },
     endLine: 'Dinner is over. The mother refuses all help with the dishes, twice, then lets you dry.',
     cast: ['partner', 'mother', 'elder', 'brother'],
-    // Custom: Cultural Atlas (Japanese etiquette) and Japan Guide. Shoes come off at the genkan. Grade B, not a WVS claim. The step is in the intro so it shows every dinner.
-    intro: 'Dinner at the family home in Saitama: a hot pot in the middle of the table, everyone kneeling on cushions, and a great deal of politeness that is also a test. Outdoor shoes stop at the step. Slippers are waiting.',
+    intro: 'Dinner at the family home in Saitama: a hot pot in the middle of the table, everyone kneeling on cushions, and a great deal of politeness that is also a test.'
+      + SHOES_AT_THE_DOOR.japanDinner,
     pool: {
       challenges: [
         // REVIEW(native): お邪魔します, ojama shimasu, “sorry for the intrusion,” said by a guest at the genkan. Confirm the register, and that it is said before stepping up.
