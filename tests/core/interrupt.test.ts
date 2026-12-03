@@ -150,6 +150,7 @@ describe('in a scene', () => {
       expect(c.say).toContain(`${g.partner.name} cuts in:`);
       expect(c.say).toContain('You meant the weather.');
       expect(run.cutVoiceId).toBe('ethiopia.interrupt.partner.rescue');
+      expect(c.voiceId).toBe('ethiopia.interrupt.partner.rescue');
       const pride = g.player.pride;
       const answered = run.play('defer', 'partner');
       expect(answered.text).toMatch(/let them save you/);

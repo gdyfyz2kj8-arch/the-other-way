@@ -279,6 +279,8 @@ export class SceneRun {
           this.cutIn = cut;
           this.cutVoiceId = cut.voiceId;
           c = { actorId: 'partner', text: `${st.partner.name} cuts in: “${cut.say}” ${cut.gloss}`, deltas: {}, challenge: cut.challenge };
+          // The words they actually say. Named keys, not a source-order index.
+          slot = { slot: 'interrupt', speaker: 'partner', key: cut.voiceId.split('.').pop()! };
         }
       }
     }

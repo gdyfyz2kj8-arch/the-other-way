@@ -8,7 +8,7 @@ import { lineToSpeech } from './speech';
 
 export type VoiceKind =
   | 'challenge' | 'ambient' | 'family' | 'mistranslation' | 'softening'
-  | 'sting' | 'sabotage' | 'tellall';
+  | 'sting' | 'sabotage' | 'tellall' | 'interrupt';
 
 export interface VoiceLine {
   id: string;
@@ -96,6 +96,11 @@ export function countryLines(pack: CountryPack): VoiceLine[] {
 
   for (const ch of SABOTAGE) {
     push(out, pack, 'sabotage', 'brother', ch.id, lineToSpeech('brother', ch.text, pack), 'sabotage');
+  }
+
+  // What the partner says when they cut in. Keys are names (rescue, cover-visa), not positions.
+  for (const line of pack.cuts) {
+    push(out, pack, 'interrupt', 'partner', line.key, lineToSpeech('partner', line.say, pack), 'interrupt');
   }
 
   for (const row of tellAllRows(pack)) out.push(rowToLine(pack, row));

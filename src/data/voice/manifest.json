@@ -2,9 +2,9 @@
   "scheme": "<country>.<slot>.<speaker>.<key>",
   "countries": {
     "ethiopia": {
-      "lineCount": 205,
-      "partnerLines": 54,
-      "partnerCharacters": 2207,
+      "lineCount": 212,
+      "partnerLines": 61,
+      "partnerCharacters": 2463,
       "lines": [
         {
           "id": "ethiopia.coffee.mother.aroma",
@@ -1264,6 +1264,132 @@
           "kind": "sabotage",
           "files": [
             "ethiopia.sabotage.brother.sabotage-greeting.mp3"
+          ]
+        },
+        {
+          "id": "ethiopia.interrupt.partner.rescue",
+          "country": "ethiopia",
+          "slot": "interrupt",
+          "speaker": "partner",
+          "variants": [
+            "m",
+            "f"
+          ],
+          "text": "You meant the weather.",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "interrupt",
+          "files": [
+            "ethiopia.interrupt.partner.rescue_m.mp3",
+            "ethiopia.interrupt.partner.rescue_f.mp3"
+          ]
+        },
+        {
+          "id": "ethiopia.interrupt.partner.save-face",
+          "country": "ethiopia",
+          "slot": "interrupt",
+          "speaker": "partner",
+          "variants": [
+            "m",
+            "f"
+          ],
+          "text": "They’re just tired from the flight.",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "interrupt",
+          "files": [
+            "ethiopia.interrupt.partner.save-face_m.mp3",
+            "ethiopia.interrupt.partner.save-face_f.mp3"
+          ]
+        },
+        {
+          "id": "ethiopia.interrupt.partner.pile-on",
+          "country": "ethiopia",
+          "slot": "interrupt",
+          "speaker": "partner",
+          "variants": [
+            "m",
+            "f"
+          ],
+          "text": "They also called the injera a pancake.",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "interrupt",
+          "files": [
+            "ethiopia.interrupt.partner.pile-on_m.mp3",
+            "ethiopia.interrupt.partner.pile-on_f.mp3"
+          ]
+        },
+        {
+          "id": "ethiopia.interrupt.partner.spotlight",
+          "country": "ethiopia",
+          "slot": "interrupt",
+          "speaker": "partner",
+          "variants": [
+            "m",
+            "f"
+          ],
+          "text": "They learned that from me.",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "interrupt",
+          "files": [
+            "ethiopia.interrupt.partner.spotlight_m.mp3",
+            "ethiopia.interrupt.partner.spotlight_f.mp3"
+          ]
+        },
+        {
+          "id": "ethiopia.interrupt.partner.cover-visa",
+          "country": "ethiopia",
+          "slot": "interrupt",
+          "speaker": "partner",
+          "variants": [
+            "m",
+            "f"
+          ],
+          "text": "They’ve been wonderful about the papers.",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "interrupt",
+          "files": [
+            "ethiopia.interrupt.partner.cover-visa_m.mp3",
+            "ethiopia.interrupt.partner.cover-visa_f.mp3"
+          ]
+        },
+        {
+          "id": "ethiopia.interrupt.partner.cover-money",
+          "country": "ethiopia",
+          "slot": "interrupt",
+          "speaker": "partner",
+          "variants": [
+            "m",
+            "f"
+          ],
+          "text": "Of course they’ll look at my cousin’s coffee business.",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "interrupt",
+          "files": [
+            "ethiopia.interrupt.partner.cover-money_m.mp3",
+            "ethiopia.interrupt.partner.cover-money_f.mp3"
+          ]
+        },
+        {
+          "id": "ethiopia.interrupt.partner.cover-secret",
+          "country": "ethiopia",
+          "slot": "interrupt",
+          "speaker": "partner",
+          "variants": [
+            "m",
+            "f"
+          ],
+          "text": "The weather in Bahir Dar has been lovely.",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "interrupt",
+          "files": [
+            "ethiopia.interrupt.partner.cover-secret_m.mp3",
+            "ethiopia.interrupt.partner.cover-secret_f.mp3"
           ]
         },
         {
@@ -3427,9 +3553,9 @@
       ]
     },
     "mexico": {
-      "lineCount": 207,
-      "partnerLines": 54,
-      "partnerCharacters": 2165,
+      "lineCount": 214,
+      "partnerLines": 61,
+      "partnerCharacters": 2407,
       "lines": [
         {
           "id": "mexico.coffee.mother.concha",
@@ -4721,6 +4847,132 @@
           "kind": "sabotage",
           "files": [
             "mexico.sabotage.brother.sabotage-greeting.mp3"
+          ]
+        },
+        {
+          "id": "mexico.interrupt.partner.rescue",
+          "country": "mexico",
+          "slot": "interrupt",
+          "speaker": "partner",
+          "variants": [
+            "m",
+            "f"
+          ],
+          "text": "They meant the mole was spicy.",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "interrupt",
+          "files": [
+            "mexico.interrupt.partner.rescue_m.mp3",
+            "mexico.interrupt.partner.rescue_f.mp3"
+          ]
+        },
+        {
+          "id": "mexico.interrupt.partner.save-face",
+          "country": "mexico",
+          "slot": "interrupt",
+          "speaker": "partner",
+          "variants": [
+            "m",
+            "f"
+          ],
+          "text": "They’re shy, that’s all.",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "interrupt",
+          "files": [
+            "mexico.interrupt.partner.save-face_m.mp3",
+            "mexico.interrupt.partner.save-face_f.mp3"
+          ]
+        },
+        {
+          "id": "mexico.interrupt.partner.pile-on",
+          "country": "mexico",
+          "slot": "interrupt",
+          "speaker": "partner",
+          "variants": [
+            "m",
+            "f"
+          ],
+          "text": "They got lost between the house and the corner.",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "interrupt",
+          "files": [
+            "mexico.interrupt.partner.pile-on_m.mp3",
+            "mexico.interrupt.partner.pile-on_f.mp3"
+          ]
+        },
+        {
+          "id": "mexico.interrupt.partner.spotlight",
+          "country": "mexico",
+          "slot": "interrupt",
+          "speaker": "partner",
+          "variants": [
+            "m",
+            "f"
+          ],
+          "text": "I taught them that toast.",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "interrupt",
+          "files": [
+            "mexico.interrupt.partner.spotlight_m.mp3",
+            "mexico.interrupt.partner.spotlight_f.mp3"
+          ]
+        },
+        {
+          "id": "mexico.interrupt.partner.cover-visa",
+          "country": "mexico",
+          "slot": "interrupt",
+          "speaker": "partner",
+          "variants": [
+            "m",
+            "f"
+          ],
+          "text": "The visa papers are basically done.",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "interrupt",
+          "files": [
+            "mexico.interrupt.partner.cover-visa_m.mp3",
+            "mexico.interrupt.partner.cover-visa_f.mp3"
+          ]
+        },
+        {
+          "id": "mexico.interrupt.partner.cover-money",
+          "country": "mexico",
+          "slot": "interrupt",
+          "speaker": "partner",
+          "variants": [
+            "m",
+            "f"
+          ],
+          "text": "They’re excited about the mezcal business.",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "interrupt",
+          "files": [
+            "mexico.interrupt.partner.cover-money_m.mp3",
+            "mexico.interrupt.partner.cover-money_f.mp3"
+          ]
+        },
+        {
+          "id": "mexico.interrupt.partner.cover-secret",
+          "country": "mexico",
+          "slot": "interrupt",
+          "speaker": "partner",
+          "variants": [
+            "m",
+            "f"
+          ],
+          "text": "We don’t really talk about Guadalajara.",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "interrupt",
+          "files": [
+            "mexico.interrupt.partner.cover-secret_m.mp3",
+            "mexico.interrupt.partner.cover-secret_f.mp3"
           ]
         },
         {
@@ -6884,9 +7136,9 @@
       ]
     },
     "japan": {
-      "lineCount": 209,
-      "partnerLines": 55,
-      "partnerCharacters": 2338,
+      "lineCount": 216,
+      "partnerLines": 62,
+      "partnerCharacters": 2547,
       "lines": [
         {
           "id": "japan.coffee.mother.bowl",
@@ -8212,6 +8464,132 @@
           "kind": "sabotage",
           "files": [
             "japan.sabotage.brother.sabotage-greeting.mp3"
+          ]
+        },
+        {
+          "id": "japan.interrupt.partner.rescue",
+          "country": "japan",
+          "slot": "interrupt",
+          "speaker": "partner",
+          "variants": [
+            "m",
+            "f"
+          ],
+          "text": "They were joking.",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "interrupt",
+          "files": [
+            "japan.interrupt.partner.rescue_m.mp3",
+            "japan.interrupt.partner.rescue_f.mp3"
+          ]
+        },
+        {
+          "id": "japan.interrupt.partner.save-face",
+          "country": "japan",
+          "slot": "interrupt",
+          "speaker": "partner",
+          "variants": [
+            "m",
+            "f"
+          ],
+          "text": "They’re still learning the bow.",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "interrupt",
+          "files": [
+            "japan.interrupt.partner.save-face_m.mp3",
+            "japan.interrupt.partner.save-face_f.mp3"
+          ]
+        },
+        {
+          "id": "japan.interrupt.partner.pile-on",
+          "country": "japan",
+          "slot": "interrupt",
+          "speaker": "partner",
+          "variants": [
+            "m",
+            "f"
+          ],
+          "text": "They told the train story again.",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "interrupt",
+          "files": [
+            "japan.interrupt.partner.pile-on_m.mp3",
+            "japan.interrupt.partner.pile-on_f.mp3"
+          ]
+        },
+        {
+          "id": "japan.interrupt.partner.spotlight",
+          "country": "japan",
+          "slot": "interrupt",
+          "speaker": "partner",
+          "variants": [
+            "m",
+            "f"
+          ],
+          "text": "Their Japanese is my doing.",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "interrupt",
+          "files": [
+            "japan.interrupt.partner.spotlight_m.mp3",
+            "japan.interrupt.partner.spotlight_f.mp3"
+          ]
+        },
+        {
+          "id": "japan.interrupt.partner.cover-visa",
+          "country": "japan",
+          "slot": "interrupt",
+          "speaker": "partner",
+          "variants": [
+            "m",
+            "f"
+          ],
+          "text": "The apartment papers are all in hand.",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "interrupt",
+          "files": [
+            "japan.interrupt.partner.cover-visa_m.mp3",
+            "japan.interrupt.partner.cover-visa_f.mp3"
+          ]
+        },
+        {
+          "id": "japan.interrupt.partner.cover-money",
+          "country": "japan",
+          "slot": "interrupt",
+          "speaker": "partner",
+          "variants": [
+            "m",
+            "f"
+          ],
+          "text": "They’re very interested in the company.",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "interrupt",
+          "files": [
+            "japan.interrupt.partner.cover-money_m.mp3",
+            "japan.interrupt.partner.cover-money_f.mp3"
+          ]
+        },
+        {
+          "id": "japan.interrupt.partner.cover-secret",
+          "country": "japan",
+          "slot": "interrupt",
+          "speaker": "partner",
+          "variants": [
+            "m",
+            "f"
+          ],
+          "text": "Osaka was a long time ago.",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "interrupt",
+          "files": [
+            "japan.interrupt.partner.cover-secret_m.mp3",
+            "japan.interrupt.partner.cover-secret_f.mp3"
           ]
         },
         {
@@ -10375,9 +10753,9 @@
       ]
     },
     "egypt": {
-      "lineCount": 208,
-      "partnerLines": 55,
-      "partnerCharacters": 2359,
+      "lineCount": 215,
+      "partnerLines": 62,
+      "partnerCharacters": 2591,
       "lines": [
         {
           "id": "egypt.coffee.mother.sugar",
@@ -11687,6 +12065,132 @@
           "kind": "sabotage",
           "files": [
             "egypt.sabotage.brother.sabotage-greeting.mp3"
+          ]
+        },
+        {
+          "id": "egypt.interrupt.partner.rescue",
+          "country": "egypt",
+          "slot": "interrupt",
+          "speaker": "partner",
+          "variants": [
+            "m",
+            "f"
+          ],
+          "text": "They meant the molokhia was wonderful.",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "interrupt",
+          "files": [
+            "egypt.interrupt.partner.rescue_m.mp3",
+            "egypt.interrupt.partner.rescue_f.mp3"
+          ]
+        },
+        {
+          "id": "egypt.interrupt.partner.save-face",
+          "country": "egypt",
+          "slot": "interrupt",
+          "speaker": "partner",
+          "variants": [
+            "m",
+            "f"
+          ],
+          "text": "They’re overwhelmed, that’s all.",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "interrupt",
+          "files": [
+            "egypt.interrupt.partner.save-face_m.mp3",
+            "egypt.interrupt.partner.save-face_f.mp3"
+          ]
+        },
+        {
+          "id": "egypt.interrupt.partner.pile-on",
+          "country": "egypt",
+          "slot": "interrupt",
+          "speaker": "partner",
+          "variants": [
+            "m",
+            "f"
+          ],
+          "text": "They tried to pay grandfather for dinner.",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "interrupt",
+          "files": [
+            "egypt.interrupt.partner.pile-on_m.mp3",
+            "egypt.interrupt.partner.pile-on_f.mp3"
+          ]
+        },
+        {
+          "id": "egypt.interrupt.partner.spotlight",
+          "country": "egypt",
+          "slot": "interrupt",
+          "speaker": "partner",
+          "variants": [
+            "m",
+            "f"
+          ],
+          "text": "I told them to say that.",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "interrupt",
+          "files": [
+            "egypt.interrupt.partner.spotlight_m.mp3",
+            "egypt.interrupt.partner.spotlight_f.mp3"
+          ]
+        },
+        {
+          "id": "egypt.interrupt.partner.cover-visa",
+          "country": "egypt",
+          "slot": "interrupt",
+          "speaker": "partner",
+          "variants": [
+            "m",
+            "f"
+          ],
+          "text": "The visa papers are ready. I checked.",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "interrupt",
+          "files": [
+            "egypt.interrupt.partner.cover-visa_m.mp3",
+            "egypt.interrupt.partner.cover-visa_f.mp3"
+          ]
+        },
+        {
+          "id": "egypt.interrupt.partner.cover-money",
+          "country": "egypt",
+          "slot": "interrupt",
+          "speaker": "partner",
+          "variants": [
+            "m",
+            "f"
+          ],
+          "text": "They love the cotton business.",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "interrupt",
+          "files": [
+            "egypt.interrupt.partner.cover-money_m.mp3",
+            "egypt.interrupt.partner.cover-money_f.mp3"
+          ]
+        },
+        {
+          "id": "egypt.interrupt.partner.cover-secret",
+          "country": "egypt",
+          "slot": "interrupt",
+          "speaker": "partner",
+          "variants": [
+            "m",
+            "f"
+          ],
+          "text": "Alexandria is just Alexandria.",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "interrupt",
+          "files": [
+            "egypt.interrupt.partner.cover-secret_m.mp3",
+            "egypt.interrupt.partner.cover-secret_f.mp3"
           ]
         },
         {
@@ -13850,9 +14354,9 @@
       ]
     },
     "philippines": {
-      "lineCount": 207,
-      "partnerLines": 54,
-      "partnerCharacters": 2101,
+      "lineCount": 214,
+      "partnerLines": 61,
+      "partnerCharacters": 2346,
       "lines": [
         {
           "id": "philippines.coffee.brother.mic",
@@ -15144,6 +15648,132 @@
           "kind": "sabotage",
           "files": [
             "philippines.sabotage.brother.sabotage-greeting.mp3"
+          ]
+        },
+        {
+          "id": "philippines.interrupt.partner.rescue",
+          "country": "philippines",
+          "slot": "interrupt",
+          "speaker": "partner",
+          "variants": [
+            "m",
+            "f"
+          ],
+          "text": "They meant the lechon was amazing.",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "interrupt",
+          "files": [
+            "philippines.interrupt.partner.rescue_m.mp3",
+            "philippines.interrupt.partner.rescue_f.mp3"
+          ]
+        },
+        {
+          "id": "philippines.interrupt.partner.save-face",
+          "country": "philippines",
+          "slot": "interrupt",
+          "speaker": "partner",
+          "variants": [
+            "m",
+            "f"
+          ],
+          "text": "Don’t mind them. Jet lag.",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "interrupt",
+          "files": [
+            "philippines.interrupt.partner.save-face_m.mp3",
+            "philippines.interrupt.partner.save-face_f.mp3"
+          ]
+        },
+        {
+          "id": "philippines.interrupt.partner.pile-on",
+          "country": "philippines",
+          "slot": "interrupt",
+          "speaker": "partner",
+          "variants": [
+            "m",
+            "f"
+          ],
+          "text": "They sang the whole song at videoke.",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "interrupt",
+          "files": [
+            "philippines.interrupt.partner.pile-on_m.mp3",
+            "philippines.interrupt.partner.pile-on_f.mp3"
+          ]
+        },
+        {
+          "id": "philippines.interrupt.partner.spotlight",
+          "country": "philippines",
+          "slot": "interrupt",
+          "speaker": "partner",
+          "variants": [
+            "m",
+            "f"
+          ],
+          "text": "I coached them. You’re welcome.",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "interrupt",
+          "files": [
+            "philippines.interrupt.partner.spotlight_m.mp3",
+            "philippines.interrupt.partner.spotlight_f.mp3"
+          ]
+        },
+        {
+          "id": "philippines.interrupt.partner.cover-visa",
+          "country": "philippines",
+          "slot": "interrupt",
+          "speaker": "partner",
+          "variants": [
+            "m",
+            "f"
+          ],
+          "text": "The papers are moving. I have a cousin at the office.",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "interrupt",
+          "files": [
+            "philippines.interrupt.partner.cover-visa_m.mp3",
+            "philippines.interrupt.partner.cover-visa_f.mp3"
+          ]
+        },
+        {
+          "id": "philippines.interrupt.partner.cover-money",
+          "country": "philippines",
+          "slot": "interrupt",
+          "speaker": "partner",
+          "variants": [
+            "m",
+            "f"
+          ],
+          "text": "They want in on the dried mango business.",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "interrupt",
+          "files": [
+            "philippines.interrupt.partner.cover-money_m.mp3",
+            "philippines.interrupt.partner.cover-money_f.mp3"
+          ]
+        },
+        {
+          "id": "philippines.interrupt.partner.cover-secret",
+          "country": "philippines",
+          "slot": "interrupt",
+          "speaker": "partner",
+          "variants": [
+            "m",
+            "f"
+          ],
+          "text": "Nothing happened in Cebu.",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "interrupt",
+          "files": [
+            "philippines.interrupt.partner.cover-secret_m.mp3",
+            "philippines.interrupt.partner.cover-secret_f.mp3"
           ]
         },
         {
@@ -17307,9 +17937,9 @@
       ]
     },
     "vietnam": {
-      "lineCount": 207,
-      "partnerLines": 54,
-      "partnerCharacters": 2071,
+      "lineCount": 214,
+      "partnerLines": 61,
+      "partnerCharacters": 2319,
       "lines": [
         {
           "id": "vietnam.coffee.elder.pour",
@@ -18601,6 +19231,132 @@
           "kind": "sabotage",
           "files": [
             "vietnam.sabotage.brother.sabotage-greeting.mp3"
+          ]
+        },
+        {
+          "id": "vietnam.interrupt.partner.rescue",
+          "country": "vietnam",
+          "slot": "interrupt",
+          "speaker": "partner",
+          "variants": [
+            "m",
+            "f"
+          ],
+          "text": "They meant the fish was delicious.",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "interrupt",
+          "files": [
+            "vietnam.interrupt.partner.rescue_m.mp3",
+            "vietnam.interrupt.partner.rescue_f.mp3"
+          ]
+        },
+        {
+          "id": "vietnam.interrupt.partner.save-face",
+          "country": "vietnam",
+          "slot": "interrupt",
+          "speaker": "partner",
+          "variants": [
+            "m",
+            "f"
+          ],
+          "text": "They’re still learning where to sit.",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "interrupt",
+          "files": [
+            "vietnam.interrupt.partner.save-face_m.mp3",
+            "vietnam.interrupt.partner.save-face_f.mp3"
+          ]
+        },
+        {
+          "id": "vietnam.interrupt.partner.pile-on",
+          "country": "vietnam",
+          "slot": "interrupt",
+          "speaker": "partner",
+          "variants": [
+            "m",
+            "f"
+          ],
+          "text": "They clapped for their own toast.",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "interrupt",
+          "files": [
+            "vietnam.interrupt.partner.pile-on_m.mp3",
+            "vietnam.interrupt.partner.pile-on_f.mp3"
+          ]
+        },
+        {
+          "id": "vietnam.interrupt.partner.spotlight",
+          "country": "vietnam",
+          "slot": "interrupt",
+          "speaker": "partner",
+          "variants": [
+            "m",
+            "f"
+          ],
+          "text": "Their tones are my fault. I am a patient teacher.",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "interrupt",
+          "files": [
+            "vietnam.interrupt.partner.spotlight_m.mp3",
+            "vietnam.interrupt.partner.spotlight_f.mp3"
+          ]
+        },
+        {
+          "id": "vietnam.interrupt.partner.cover-visa",
+          "country": "vietnam",
+          "slot": "interrupt",
+          "speaker": "partner",
+          "variants": [
+            "m",
+            "f"
+          ],
+          "text": "The papers are with my uncle. It’s handled.",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "interrupt",
+          "files": [
+            "vietnam.interrupt.partner.cover-visa_m.mp3",
+            "vietnam.interrupt.partner.cover-visa_f.mp3"
+          ]
+        },
+        {
+          "id": "vietnam.interrupt.partner.cover-money",
+          "country": "vietnam",
+          "slot": "interrupt",
+          "speaker": "partner",
+          "variants": [
+            "m",
+            "f"
+          ],
+          "text": "They’ll invest. They said so.",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "interrupt",
+          "files": [
+            "vietnam.interrupt.partner.cover-money_m.mp3",
+            "vietnam.interrupt.partner.cover-money_f.mp3"
+          ]
+        },
+        {
+          "id": "vietnam.interrupt.partner.cover-secret",
+          "country": "vietnam",
+          "slot": "interrupt",
+          "speaker": "partner",
+          "variants": [
+            "m",
+            "f"
+          ],
+          "text": "Đà Nẵng was just a trip.",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "interrupt",
+          "files": [
+            "vietnam.interrupt.partner.cover-secret_m.mp3",
+            "vietnam.interrupt.partner.cover-secret_f.mp3"
           ]
         },
         {
