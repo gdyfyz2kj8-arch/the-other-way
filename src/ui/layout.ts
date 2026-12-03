@@ -71,6 +71,23 @@ export function standingPhrase(id: string, value: number): string {
   return `Approves of you: ${band}`;
 }
 
+/** Who is in the room, said without a hover. */
+export function heardBy(names: string[]): string {
+  const who = names.filter(Boolean);
+  if (!who.length) return '';
+  if (who.length === 1) return `${who[0]} can hear this.`;
+  return `${who.join(', ')} can hear this.`;
+}
+
+/**
+ * When the partner is not in this scene, say their name and who is.
+ * The map still shows the partner; this keeps that name from looking renamed.
+ */
+export function roomLine(partner: string, present: { id: string; name: string }[]): string | null {
+  if (present.some((p) => p.id === 'partner')) return null;
+  return `${partner} is not in this room. Here with you: ${present.map((p) => p.name).join(', ')}.`;
+}
+
 /** "Hidden for 1 week" / "Hidden for 3 weeks". */
 export function hiddenFor(weeks: number): string {
   const n = Math.max(0, Math.floor(weeks));

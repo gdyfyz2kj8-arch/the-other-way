@@ -1,11 +1,14 @@
 import { describe, it, expect } from 'vitest';
-import { exploreLine, hiddenFor, placeBubble, seatSpots, separateLabels, standingPhrase, takeGloss, overlaps } from '../../src/ui/layout';
+import { exploreLine, heardBy, hiddenFor, placeBubble, roomLine, seatSpots, separateLabels, standingPhrase, takeGloss, overlaps } from '../../src/ui/layout';
 import { TABLE_PEOPLE_TIP, sceneTips } from '../../src/ui/tutorial';
 import { workItOutNeed } from '../../src/core/conflict';
 import { publicLog } from '../../src/core/tellall/beats';
 import { OPENING_CREDITS } from '../../src/data/credits';
 import { PAINTING_CAPTIONS } from '../../src/data/captions';
 import { ABOUT_WVS } from '../../src/core/credits';
+import { seedDebugRun } from '../../src/core/debug';
+import { pack } from '../../src/data/packs';
+import { libraryTellAll } from '../../src/core/tellall/library';
 import { newGame } from '../../src/core/state';
 import { generateCharacter } from '../../src/core/characters';
 import { save, load, saveBlurb, type SaveResult } from '../../src/core/save';
@@ -126,6 +129,26 @@ describe('save and load', () => {
     expect(back.sceneProgress).toBeNull();
     expect(back.phrasebook).toEqual(['selam']);
     expect(back.partner.name).toBe(g.partner.name);
+  });
+});
+
+describe('who can hear, and one partner name', () => {
+  it('says who can hear without a hover', () => {
+    expect(heardBy(['Yuki'])).toBe('Yuki can hear this.');
+    expect(heardBy(['Yuki', 'Kaito'])).toBe('Yuki, Kaito can hear this.');
+  });
+  it('keeps Japan seed 7 partner Yuki on the map, in scenes, and at the Tell-All', () => {
+    const st = seedDebugRun({ week: 4, country: 'japan', seed: 7 });
+    expect(st.partner.name).toBe('Yuki');
+    const dinner = new SceneRun(st, pack('japan').scenes.dinner);
+    expect(dinner.ctx.actors.find((a) => a.id === 'partner')?.name).toBe('Yuki');
+    const yui = new SceneRun(st, pack('japan').scenes.shimagle);
+    expect(yui.ctx.actors.find((a) => a.id === 'partner')).toBeUndefined();
+    expect(yui.ctx.actors.map((a) => a.name)).toEqual(expect.arrayContaining(['Kaito', 'Riku-san']));
+    expect(roomLine('Yuki', yui.ctx.actors)).toBe('Yuki is not in this room. Here with you: Riku-san, Takumi, Nanami, Kaito.');
+    const told = libraryTellAll(st, 'true-love', st.seed).map((l) => l.text).join('\n');
+    expect(told).toContain('Yuki');
+    expect(st.partner.name).toBe('Yuki');
   });
 });
 

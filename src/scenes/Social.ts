@@ -19,7 +19,7 @@ import { clipFor } from '../core/voice/clips';
 import { parseVoiceId, variantFor } from '../core/voice/id';
 import { mountVoiceToggle } from '../core/voice/toggle';
 import { mountDebugPanel } from '../ui/debugPanel';
-import { placeBubble, seatSpots, standingPhrase, takeGloss, type Rect } from '../ui/layout';
+import { heardBy, placeBubble, roomLine, seatSpots, standingPhrase, takeGloss, type Rect } from '../ui/layout';
 import { mountSaveButton } from '../ui/saveButton';
 import type { CounterResult } from '../core/sceneRun';
 import { isScreen, placementsIn } from '../data/gallery';
@@ -143,6 +143,7 @@ export class Social extends Phaser.Scene {
       },
       onPick: (m) => this.pick(m),
       onHint: (h) => { hint.setText(h); hint.setVisible(!!h); },
+      audience: () => heardBy(this.ctx.actors.map((a) => a.name)),
       tone: this.tone,
     });
     // Keyboard: numbers pick round the wheel; Escape steps back, or cancels choosing a person.
@@ -162,6 +163,8 @@ export class Social extends Phaser.Scene {
       intro += `\nFamily politics: ${rivalryReason(st)}`;
     }
     if (this.run.coldOpen.length) intro += `\nCold war: ${this.run.coldOpen.join(' and ')} won't speak to you. You start an action down. Someone has to go first.`;
+    const absent = roomLine(st.partner.name, this.ctx.actors);
+    if (absent) intro += `\n${absent}`;
     this.refreshAp();
     const unlock = () => voice.unlock();
     this.input.on('pointerdown', unlock);
@@ -363,7 +366,8 @@ export class Social extends Phaser.Scene {
     const hint = m === 'joke' && canPreview(stageFor(st.meters.language))
       ? `\nIt will be about ${t}${this.ctx.taboos.includes(t) ? ', which is risky here' : ''}.`
       : m === 'speak' && w ? (canPreview(stageFor(st.meters.language)) ? `\nYou'll try ${w.am}, ${w.roman}: "${w.means}."` : `\nSomething comes to mind: ${w.am}…`) : '';
-    this.showLog('Your move', `Click the person you mean.\nThis is ${this.label(m)}.${hint}`);
+    const heard = heardBy(this.ctx.actors.map((a) => a.name));
+    this.showLog('Your move', `Click the person you mean.\n${heard}\nThis is ${this.label(m)}.${hint}`);
     this.markAll(true);
   }
 

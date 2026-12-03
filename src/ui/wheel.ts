@@ -52,6 +52,8 @@ export interface WheelOpts {
   hint: (m: Move) => string;
   onPick: (m: Move) => void;
   onHint: (s: string) => void;
+  /** Shown whenever the wheel is up, not only while the pointer is over a move. */
+  audience?: () => string;
   /** After-dark scenes keep cream on teal. Every other scene uses ink on cream. */
   tone?: Tone;
 }
@@ -94,7 +96,8 @@ export function makeWheel(scene: Phaser.Scene, o: WheelOpts) {
     spots.clear();
     open = t;
     drawHub(!!t);
-    o.onHint(t ? t.blurb : '');
+    const rest = (blurb = '') => [blurb, o.audience?.() ?? ''].filter(Boolean).join('\n');
+    o.onHint(t ? rest(t.blurb) : rest());
     type Item = { label: string; color: number; act: () => void; hint: string; move?: Move; tag?: string; off?: string | null };
     const items: Item[] = t
       ? t.moves.map((m) => {
@@ -118,7 +121,7 @@ export function makeWheel(scene: Phaser.Scene, o: WheelOpts) {
         b.add(text(scene, 0, 14, it.tag, 16, inkFor(hexOf(it.color)), { fontStyle: '700' }).setOrigin(0.5));
       }
       b.on('pointerover', () => o.onHint(it.hint));
-      b.on('pointerout', () => o.onHint(open ? open.blurb : ''));
+      b.on('pointerout', () => o.onHint(open ? rest(open.blurb) : rest()));
       root.add(b);
       choices.push(b);
       if (it.move) spots.set(it.move, p);
