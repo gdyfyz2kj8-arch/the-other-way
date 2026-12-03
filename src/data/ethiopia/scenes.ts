@@ -5,16 +5,16 @@ import type { HolidayId } from './seasons';
 
 export const ETHIOPIA_CORE: Record<CoreSceneId, SceneDef> = {
   dinner: {
-    id: 'dinner', archetype: 'family-meal', spec: SCENES.dinner, setting: 'dinner', props: { label: 'injera · doro wat · shiro' }, endLine: 'Dinner is over. The family walks you to the gate.',
+    id: 'dinner', archetype: 'family-meal', spec: SCENES.dinner, setting: 'dinner', props: { label: 'injera · doro wat · shiro' }, endLine: 'The plates are cleared and the family walks you to the gate. However it went, you sat down at their table, and that is where every family begins.',
     cast: ['partner', 'mother', 'elder', 'brother'],
-    intro: 'The whole family is at the table. Everyone will answer back.',
+    intro: 'The whole family gathers round injera, doro wat and shiro. Shoes stay by the door. The mother wants you fed, the grandfather wants an ear, the brother wants to know you. Tonight a stranger becomes a guest, and a guest becomes theirs. Back home, good manners are a nicety; here they are taught first, and noticed. Go gently and the table warms. Rush, and it cools, kindly. You are already welcome.',
     pool: {},
     reward: { etiquette: 'Elder Respect', needHonored: 2 },
   },
   coffee: {
-    id: 'coffee', archetype: 'hospitality-ritual', spec: SCENES.coffee, setting: 'coffee', props: { label: 'abol · tona · baraka' }, endLine: 'The last cup is drunk. The incense burns down.',
+    id: 'coffee', archetype: 'hospitality-ritual', spec: SCENES.coffee, setting: 'coffee', props: { label: 'abol · tona · baraka' }, endLine: 'The last cup is drunk and the incense burns down. Three rounds, one hour, and nobody asked you to be perfect.',
     cast: ['partner', 'mother', 'elder'],
-    intro: 'Green beans roast over coals. Incense curls up from the floor. A coffee ceremony is three rounds (abol, tona, baraka), and leaving early is an insult.',
+    intro: 'Green beans roast over coals and incense curls up from the floor. The mother pours, the grandfather watches, and the ceremony asks three rounds of you: abol, tona, baraka. Staying for all three says you came to be here, not to pass through. Back home a blessing is a pleasant extra; here faith is very important to most people, and the blessing is the point of the cup. Stay, and an hour becomes a friendship. Leave early, and the cups go quiet. You were invited, and that is most of the exam.',
     pool: {
       family: false,
       challenges: [
@@ -50,9 +50,9 @@ export const ETHIOPIA_CORE: Record<CoreSceneId, SceneDef> = {
     reward: { etiquette: 'Coffee Ceremony', needHonored: 2 },
   },
   market: {
-    id: 'market', archetype: 'market', spec: SCENES.market, setting: 'market', props: { label: 'Merkato' }, endLine: 'You come home from Merkato with a scarf, a sunburn, and a story.',
+    id: 'market', archetype: 'market', spec: SCENES.market, setting: 'market', props: { label: 'Merkato' }, endLine: 'You come home from Merkato with a scarf, a sunburn, and a story. The scarf may have cost too much. The story did not.',
     cast: ['partner', 'vendor', 'stranger'],
-    intro: 'Merkato: the biggest open-air market in Africa, and every vendor has already spotted you.',
+    intro: 'Merkato, one of the largest open-air markets in Africa, and every vendor has already spotted you. They want a sale, your partner wants to see you at ease, and a stranger or two may want to help. How you treat people who owe you nothing says a good deal about you. Back home you trust a stranger by the second sentence and call it friendliness; here trust comes slowly, so a stranger’s help is a small gift. Haggle with a smile and you win a friend. Haggle with a scowl and you win only the scarf.',
     pool: {
       family: false,
       challenges: [
@@ -89,9 +89,9 @@ export const ETHIOPIA_CORE: Record<CoreSceneId, SceneDef> = {
   },
   shimagle: {
     id: 'shimagle', archetype: 'elders-negotiation', spec: SCENES.shimagle, setting: 'shimagle',
-    endLine: 'The elders stand, shake hands all round, and say nothing about what was decided. Then the mother hugs you.',
+    endLine: 'The elders stand, shake hands all round, and say nothing about what was decided. Then the mother hugs you, and that says more.',
     cast: ['advocate', 'elder', 'mother', 'brother'],
-    intro: 'The shimagle: elders meet to agree the match. You are not really supposed to speak. Your stand-in elder speaks for you. Work through him, defer to the family, and keep your opinions to yourself.',
+    intro: 'The shimagle: the elders meet to agree the match, and your stand-in elder speaks for you. The grandfather wants respect, the mother wants calm, and the room wants to see whether you can listen. Tonight the family decides whether you are a guest or a future relative. Back home you would say the match is nobody’s business but yours. Here, making their parents proud is a main goal for nearly everyone, so the elders feel it is theirs too. Defer well and the room warms. Push, and it closes without a word. You are being weighed gently, not tried.',
     forbidden: {
       moves: ['joke', 'flirt', 'show-off', 'share-yours', 'hold-hands', 'inside-joke'],
       except: ['advocate'],
@@ -140,7 +140,7 @@ export const ETHIOPIA_CORE: Record<CoreSceneId, SceneDef> = {
   },
   fight: {
     id: 'fight', archetype: 'big-fight', spec: SCENES.bigFight, setting: 'fight',
-    endLine: 'It is very late. The fight is over, one way or another.',
+    endLine: 'It is very late. The fight is over, one way or another. Tomorrow, there will still be coffee.',
     cast: ['partner'],
     intro: '',
     finale: 'conflict',
@@ -179,9 +179,9 @@ export const ETHIOPIA_CORE: Record<CoreSceneId, SceneDef> = {
   },
   wedding: {
     id: 'wedding', archetype: 'wedding', spec: SCENES.wedding, setting: 'wedding', sets: 'married',
-    endLine: 'Married. Exhausted. Covered in someone else\'s perfume. The band is still playing.',
+    endLine: 'Married. Exhausted. Covered in someone else’s perfume. The band is still playing, and so, somehow, are you.',
     cast: ['partner', 'mother', 'elder', 'brother'],
-    intro: 'Your wedding: hundreds of guests, half of whom you have never met, all of whom are watching you. Ten actions. Make them count.',
+    intro: 'Your wedding: hundreds of guests, half of whom you have never met, and all of them rooting for the pair of you. The brother wants you dancing, the grandfather wants you standing, the mother wants you fed, and your partner wants you close. Today two families become one. Back home a wedding is the finish line; here the family is already picturing grandchildren, since most people call children a duty to society. Dance badly and they cheer. Hide, and they notice. You are not on trial; you are the occasion. Ten actions.',
     pool: {
       family: false,
       challenges: [
@@ -225,9 +225,9 @@ export const ETHIOPIA_CORE: Record<CoreSceneId, SceneDef> = {
   },
   confrontation: {
     id: 'confrontation', archetype: 'confrontation', spec: SCENES.confrontation, setting: 'fight',
-    endLine: 'Whatever happens next, you both know where you stand.',
+    endLine: 'Whatever happens next, you both know where you stand. That is more than most people ever get.',
     cast: ['partner'],
-    intro: 'You have the clues. You have the receipts. Ten actions, then the moment of truth: accuse them, or trust them.',
+    intro: 'You have the clues and the receipts, and it is only the two of you. Each of you wants to be believed. Tonight shows whether the love was built on trust or only on tact. Ten actions, then the moment of truth: accuse them, or trust them. Either can end well, if you are honest, and either can end badly, if you are only loud. You are still the person who flew across the world for this.',
     finale: 'verdict',
     pool: {
       family: false,
@@ -267,7 +267,7 @@ export const ETHIOPIA_HOLIDAYS: Record<HolidayId, SceneDef> = {
     id: 'enkutatash', archetype: 'hospitality-ritual', spec: SCENES.enkutatash, setting: 'bonfire', sets: 'holiday:enkutatash',
     endLine: 'The singing moves on to the next house. Happy new year, all seven years behind.',
     cast: ['partner', 'mother', 'brother'],
-    intro: 'Enkutatash, the New Year. Yellow adey abeba daisies everywhere. Girls go door to door singing "Abebayehosh," and every house is expected to give them something.',
+    intro: 'Enkutatash, the New Year, with yellow adey abeba daisies everywhere. Girls go door to door singing “Abebayehosh,” and every house is expected to give them something. The mother, the brother and the whole street are watching how the guest gives. A small gift, given gladly, tells a house you belong in it. Give, and the song gets longer. Hide behind the door, and the song gets pointed. You are a new arrival in a new year, and the house is glad of both.',
     pool: {
       family: false,
       challenges: [
@@ -280,9 +280,9 @@ export const ETHIOPIA_HOLIDAYS: Record<HolidayId, SceneDef> = {
   },
   meskel: {
     id: 'meskel', archetype: 'faith-day', spec: SCENES.meskel, setting: 'bonfire', sets: 'holiday:meskel',
-    endLine: 'The demera burns down to embers. Everyone goes home smelling of smoke.',
+    endLine: 'The demera burns down to embers. Everyone goes home smelling of smoke, and the year ahead feels a little less strange.',
     cast: ['partner', 'mother', 'elder', 'brother'],
-    intro: 'Meskel. At dusk the neighborhood lights the demera, a tall bonfire topped with a cross. The direction it falls is said to tell the year ahead.',
+    intro: 'Meskel. At dusk the neighborhood lights the demera, a tall bonfire topped with a cross, and the direction it falls is said to tell the year ahead. The grandfather watches the flames, the brother watches you, and the street watches both. Tonight is about being present, not about belief. Back home a bonfire is a party; here faith is very important to most people, and the fire is a prayer. Stand close and the elders warm to you. Stand back and they note it, kindly.',
     pool: {
       challenges: [
         { by: 'elder', id: 'ash-cross', text: 'When the fire burns down, the grandfather marks a cross of ash on his forehead, and then looks at yours.', expects: ['defer', 'ask-theirs'], bonus: { standing: { elder: 8 }, spirit: 1 }, penalty: { standing: { elder: -6 } }, goodText: 'You lean in and let him mark you. He nods once. You belong to the evening now.', badText: 'You step back, smiling politely. He marks the brother instead, without a word.' },
@@ -295,7 +295,7 @@ export const ETHIOPIA_HOLIDAYS: Record<HolidayId, SceneDef> = {
     id: 'genna', archetype: 'family-meal', spec: SCENES.genna, setting: 'feast', props: { label: 'doro wat · kitfo · tej · dabo' }, sets: 'holiday:genna',
     endLine: 'The genna game ends in a dispute nobody will win. Merry Christmas, again.',
     cast: ['partner', 'mother', 'elder', 'brother'],
-    intro: 'Genna, Ethiopian Christmas, on January 7. The family has fasted for 43 days and went to church at dawn. Now: the feast. After that, the men play genna in the yard with curved sticks.',
+    intro: 'Genna, Ethiopian Christmas, January 7. The family has fasted for 43 days and went to church at dawn, shoes left in a row outside the door. Now comes the feast, and after it the men play genna in the yard with curved sticks. The mother wants you at her table, and the brother wants you in the game. Back home you would sleep late on a holiday. Here, most people worship every week, and the family was at church before you were awake. Join in and you are family. Watch from the steps and you are a guest. Either way, you are fed.',
     pool: {
       challenges: [
         { by: 'brother', id: 'genna-game', text: 'The brother hands you a curved stick. “Genna. You play. Everyone plays.” It looks like hockey. You would be the puck.', expects: ['joke', 'defer', 'ask-theirs'], bonus: { standing: { brother: 7, elder: 3 }, playerPride: -2 }, penalty: { standing: { brother: -4 } }, goodText: 'You are terrible and enthusiastic. You score once, possibly for the other side. Cheering.', badText: 'You watch from the steps. The brother tells everyone you were scared of the stick.' },
@@ -307,7 +307,7 @@ export const ETHIOPIA_HOLIDAYS: Record<HolidayId, SceneDef> = {
     id: 'timkat', archetype: 'faith-day', spec: SCENES.timkat, setting: 'river', sets: 'holiday:timkat',
     endLine: 'You walk home soaked to the skin, blessed, and oddly happy.',
     cast: ['partner', 'elder', 'stranger'],
-    intro: 'Timkat, Epiphany. Overnight the tabots were carried to the water in procession. At dawn the priest blesses the pool, and then the crowd gets splashed, enthusiastically.',
+    intro: 'Timkat, Epiphany. Overnight the tabots were carried to the water in procession, and at dawn the priest blesses the pool. Then the crowd gets splashed, enthusiastically. The grandfather wants you beside him, and a young stranger may ask where you are from. Back home you would keep your phone dry and call it sense. Here faith is very important to most people, and the splash is the blessing. Step forward and you leave soaked and welcome. Hang back, and he sees.',
     pool: {
       family: false,
       challenges: [
@@ -322,7 +322,7 @@ export const ETHIOPIA_HOLIDAYS: Record<HolidayId, SceneDef> = {
     id: 'fasika', archetype: 'family-meal', spec: SCENES.fasika, setting: 'feast', props: { label: 'doro wat · kitfo · tej · dabo' }, sets: 'holiday:fasika',
     endLine: 'It is 4 a.m., and you are full of doro wat. Christ is risen. Everyone is asleep at the table.',
     cast: ['partner', 'mother', 'elder', 'brother'],
-    intro: 'Fasika, Easter. After 55 days of fasting, the family breaks the fast together at 3 a.m. after the vigil, with doro wat that has been cooking since yesterday.',
+    intro: 'Fasika, Easter. After 55 days of fasting, the family breaks the fast together at 3 a.m. after the vigil, with doro wat that has been cooking since yesterday. The mother is watching who fasted honestly, and the grandfather waits to say “Christos tenesa” to you. Tonight ends a long wait. You may think of a fast as a diet. Here faith is very important to most people, and this is the night it pays off. Tell the truth about your slips and she laughs. Claim you never slipped, and no one believes you.',
     pool: {
       challenges: [
         { by: 'mother', id: 'first-bite', text: 'The mother serves the first bite of doro wat after fifty-five days. She is watching to see who fasted honestly.', expects: ['share-true', 'compliment', 'speak'], bonus: { standing: { mother: 8 }, loveThem: 3 }, penalty: { standing: { mother: -6 } }, goodText: 'You tell her the truth about your fast, every slip included. She laughs and serves you the egg.', badText: 'You say you never slipped once. Nobody believes you, least of all you.' },

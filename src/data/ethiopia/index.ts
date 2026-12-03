@@ -37,7 +37,7 @@ export const ETHIOPIA: CountryPack = {
   tabooEtiquettes: ['Elder Respect', 'Church'],
   fast: {
     ...FAST, name: 'Abiy Tsom, the great fast', etiquette: 'Fasting',
-    prompt: (p) => `Fifty-five days without meat, dairy or eggs, ending at Fasika. ${p}'s family keeps it strictly. Nobody says you have to. Everybody will notice.`,
+    prompt: (p) => `Fifty-five days without meat, dairy or eggs, ending at Fasika. ${p}’s family keeps it strictly. Nobody says you have to. Everybody will notice. You may think of it as a diet. Here faith is very important to most people, and the fast is part of it.`,
     yes: 'Shiro, lentils and a great deal of injera for the next two months. The mother approves, quietly.',
     no: 'You\'ll eat as usual. The mother says nothing, which you will hear about later.',
   },

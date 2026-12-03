@@ -13,7 +13,7 @@ export const spec = (id: string, title: string, actions: number, stakes: SceneSp
 export function fightScene(lang: string, ambient: string[]): SceneDef {
   return {
     id: 'fight', archetype: 'big-fight', spec: spec('bigFight', 'A big fight', 9, 'tense', false), setting: 'fight',
-    endLine: 'It is very late. The fight is over, one way or another.',
+    endLine: 'It is very late. The fight is over, one way or another. Tomorrow, there will still be breakfast.',
     cast: ['partner'],
     intro: '',
     finale: 'conflict',
@@ -56,9 +56,9 @@ export function fightScene(lang: string, ambient: string[]): SceneDef {
 export function confrontationScene(): SceneDef {
   return {
     id: 'confrontation', archetype: 'confrontation', spec: spec('confrontation', 'The confrontation', 10, 'high', false), setting: 'fight',
-    endLine: 'Whatever happens next, you both know where you stand.',
+    endLine: 'Whatever happens next, you both know where you stand. That is more than most people ever get.',
     cast: ['partner'],
-    intro: 'You have the clues. You have the receipts. Ten actions, then the moment of truth: accuse them, or trust them.',
+    intro: 'You have the clues and the receipts, and it is only the two of you. Each of you wants to be believed. Tonight shows whether the love was built on trust or only on tact. Ten actions, then the moment of truth: accuse them, or trust them. Either can end well, if you are honest, and either can end badly, if you are only loud. You are still the person who flew across the world for this.',
     finale: 'verdict',
     pool: {
       family: false,
