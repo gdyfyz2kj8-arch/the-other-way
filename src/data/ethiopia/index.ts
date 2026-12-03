@@ -5,6 +5,7 @@ import { ETHIOPIA_HOLIDAY_INFO, FAST, RAINS, ETHIOPIA_NOTES } from './seasons';
 import { ETHIOPIA_WORDS, ETHIOPIA_MISTRANSLATIONS, ETHIOPIA_SOFTENINGS } from './words';
 import { ETHIOPIA_FAMILY } from './family';
 import { ETHIOPIA_FIGHTS } from './fights';
+import { cutsFor } from '../cuts';
 
 /** Ethiopia: the first map, and the one made for Deanna. */
 export const ETHIOPIA: CountryPack = {
@@ -30,6 +31,7 @@ export const ETHIOPIA: CountryPack = {
   },
   arrival: (p) => `Week 1. You landed at Bole this morning. ${p} met you with flowers… and a handshake. A firm one.`,
   family: ETHIOPIA_FAMILY,
+  cuts: cutsFor('ethiopia'),
   scenes: ETHIOPIA_CORE,
   holidays: ETHIOPIA_HOLIDAY_INFO.map((h) => ({ ...h, scene: ETHIOPIA_HOLIDAYS[h.id] })),
   tabooEtiquettes: ['Elder Respect', 'Church'],

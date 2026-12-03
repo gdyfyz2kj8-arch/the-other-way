@@ -93,7 +93,7 @@ export class Social extends Phaser.Scene {
         : m === 'speak' && !this.run.nextWord ? `you don’t know any ${this.run.pack.lang.name} yet. Ask about theirs, and listen.` : null,
       style: () => styleName(styleCounts(session.state!)),
       label: (m) => this.label(m),
-      hint: (m) => MOVE_HINTS[m] ?? '',
+      hint: (m) => this.run.cutIn?.hint(m) ?? MOVE_HINTS[m] ?? '',
       onPick: (m) => this.pick(m),
       onHint: (h) => hint.setText(h),
     });

@@ -148,7 +148,7 @@ export const HOW_TO_PLAY: GuidePage[] = [
   },
   {
     title: '2. Talking to people',
-    body: 'When you arrive, the people there appear at the top of the screen. You get a few actions, shown as dots at the top left. For each one, use the wheel at the bottom: click a tone (say, “Open up”), then a move (“Compliment”), then the person you mean. Each move tells you what it might cost.',
+    body: 'When you arrive, the people there appear at the top of the screen. You get a few actions, shown as dots at the top left. For each one, use the wheel at the bottom: click a tone (say, “Open up”), then a move (“Compliment”), then the person you mean. Each move tells you what it might cost. Sometimes your partner cuts in, to save you or to make it worse. You answer with the same wheel.',
     draw: (s, g, cx, cy) => {
       person(s, g, cx - 130, cy - 40, 0x7b5f6e);
       person(s, g, cx, cy - 40, 0x739660);
@@ -220,5 +220,5 @@ export const MAP_TIPS: GuidePage[] = [
 export const SCENE_TIPS: GuidePage[] = [
   { title: 'The people here', body: 'Everyone in this scene is at the top. The bar under each person shows how much they like you.', spot: { x: 160, y: 30, w: 960, h: 300 } },
   { title: 'Your actions', body: 'These dots are how many actions you have left here. When they run out, the scene ends.', spot: { x: 12, y: 40, w: 330, h: 34 } },
-  { title: 'Taking a turn', body: 'Your moves sit on this wheel, grouped by tone. Click a tone (like Listen), then a move, then the person you mean. Each move says what it might cost you. The middle takes you back.', spot: { x: 180, y: 500, w: 920, h: 216 } },
+  { title: 'Taking a turn', body: 'Your moves sit on this wheel, grouped by tone. Click a tone (like Listen), then a move, then the person you mean. Each move says what it might cost you. The middle takes you back. If your partner cuts in, the line under the story is them. Your next move answers them, and hovering a move says what that tone does right now.', spot: { x: 180, y: 500, w: 920, h: 216 } },
 ];

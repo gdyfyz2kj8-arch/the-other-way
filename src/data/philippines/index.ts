@@ -2,6 +2,7 @@ import type { CountryPack } from '../pack';
 import type { Word } from '../../core/language';
 import type { Value } from '../../core/characters';
 import { spec, fightScene, confrontationScene, mapFrom, holiday } from '../shared';
+import { cutsFor } from '../cuts';
 
 /*
  * The Philippines, from WVS Wave 7 (2019, n = 1,200):
@@ -161,6 +162,7 @@ export const PHILIPPINES: CountryPack = {
     moneyQ: { id: 'money-question', text: '“So,” says the kuya, “in America, how much do nurses make? Just asking. For a friend.”', expects: ['share-true', 'ask-theirs'], bonus: { suspicion: -2, standing: { brother: 4 } }, penalty: { suspicion: 4 }, goodText: 'You answer honestly and ask about his own plans. It becomes a real talk.', badText: 'You change the subject. He smiles. He will ask again.' },
     translate: 'says something long and warm in Tagalog. Your partner translates: “She says welcome.” Everyone laughs. It was not just welcome.',
   },
+  cuts: cutsFor('philippines'),
   scenes: core,
   holidays: [
     { id: 'undas', name: 'Undas', week: 10, when: 'November 1–2, 2026', blurb: 'All Saints’ and All Souls’: families spend the night at the cemetery with their dead: candles, food, cards, even music.', scene: holiday('undas', 'Undas', 7, 'altar', ['partner', 'mother', 'elder', 'brother'],

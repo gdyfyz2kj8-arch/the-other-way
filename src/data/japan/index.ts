@@ -2,6 +2,7 @@ import type { CountryPack } from '../pack';
 import type { Word } from '../../core/language';
 import type { Value } from '../../core/characters';
 import { spec, fightScene, confrontationScene, mapFrom, holiday } from '../shared';
+import { cutsFor } from '../cuts';
 
 /*
  * Japan, from WVS Wave 7 (2019, n = 1,353, by mail):
@@ -161,6 +162,7 @@ export const JAPAN: CountryPack = {
     moneyQ: { id: 'money-question', text: '“So,” says the brother, “in America, people talk about money openly? How much do you make?” He is joking. Mostly.', expects: ['share-true', 'ask-theirs'], bonus: { suspicion: -2, standing: { brother: 4 } }, penalty: { suspicion: 4 }, goodText: 'You answer honestly and turn it back: what does he want from his life? The tension eases.', badText: 'You dodge it. He smiles like he learned something anyway.' },
     translate: 'says something long and courteous in Japanese. Your partner translates: “She says welcome.” It was much longer than “welcome,” and possibly about your shoes.',
   },
+  cuts: cutsFor('japan'),
   scenes: core,
   holidays: [
     { id: 'tsukimi', name: 'Tsukimi', week: 5, when: 'September 25 (the harvest moon)', blurb: 'Moon viewing: rice dumplings and pampas grass by the window, and a quiet evening admiring the full moon.', scene: holiday('tsukimi', 'Tsukimi, moon viewing', 7, 'tea', ['partner', 'mother', 'elder'],

@@ -20,6 +20,7 @@ import { voiceId, pad2, type VoiceSlot } from './voice/id';
 import { rivalOf, jealousy, jealousLine, saboteurChallenge } from './family';
 import { pickWord, wordFits, learnWord, type Word } from './language';
 import { confessionalMoment, confessionalOptions, recordConfessional, type ConfessionKind } from './confessional';
+import { tryCutIn, answerCut, planCut, type CutIn } from './interrupt';
 
 export const ALL_MOVES: Move[] = [
   'flirt', 'joke', 'compliment', 'defer', 'share-true', 'hold-hands',
@@ -55,7 +56,7 @@ export class SceneRun {
   moment: LogEntry | null = null;
   readonly coldOpen: string[] = []; // who isn't speaking to you as the scene starts
   private lastHidden: string | null = null;
-  private last: { move: Move; target: string; outcome: Outcome } | null = null;
+  private last: { move: Move; target: string; outcome: Outcome; seen: Outcome } | null = null;
   private readonly logStart: number;
   private readonly sceneWeek: number;
   private notes: string[] = [];
@@ -63,6 +64,14 @@ export class SceneRun {
   private stings = 0;
   private sabotaged = false;
   private translated = false;
+  /** The partner cut in on this beat. Your next move answers them. */
+  cutIn: CutIn | null = null;
+  /**
+   * Voice id for that line: `<country>.interrupt.partner.<key>`.
+   * Playback can speak it once the voice branch lands; the id does not move if the words do.
+   */
+  cutVoiceId: string | null = null;
+  private cutUsed = false;
 
   constructor(readonly st: GameState, readonly def: SceneDef, seed = st.seed + st.week * 101 + def.id.length) {
     this.rng = makeRng(seed);
@@ -138,6 +147,15 @@ export class SceneRun {
         st.log.push({ week: st.week, kind: 'cold-war', text: `A cold war with ${actor.name} began`, weight: 8 });
       }
       this.challenge = null;
+    } else if (this.challenge?.id.startsWith('cut:') && this.cutIn) {
+      const ans = answerCut(this.cutIn, m, st.partner.name);
+      this.applyDeltas(ans.deltas, scale);
+      const mark = ans.band === 'grace' ? '✓ ' : ans.band === 'ego' ? '✗ ' : '… ';
+      lines.push(mark + ans.text);
+      st.log.push({ week: st.week, kind: 'cut-in', text: ans.log, weight: ans.weight });
+      this.challenge = null;
+      this.cutIn = null;
+      this.cutVoiceId = null;
     } else if (this.challenge) {
       const ch = resolveChallenge(this.challenge, m);
       this.applyDeltas(ch.deltas, scale);
@@ -206,7 +224,7 @@ export class SceneRun {
     const mark = seen === 'land' ? '✓ ' : seen === 'offend' ? '✗ ' : '… ';
     lines.push(mark + shown + (r.adaptation ? '  (Adapting, not changing who you are.)' : '') + (coined ? `  New inside phrase: "${coined}"` : ''));
     lines.push(...this.notes.splice(0));
-    this.last = { move: m, target, outcome: r.outcome };
+    this.last = { move: m, target, outcome: r.outcome, seen };
     return { ok: true, text: lines.join('\n'), outcome: r.outcome, seen };
   }
 
@@ -225,6 +243,43 @@ export class SceneRun {
         c = { actorId: 'brother', text: `${this.ctx.actors.find((a) => a.id === 'brother')!.name} grins at you across the room.`, deltas: {}, challenge: sab };
         slot = { slot: 'sabotage', speaker: 'brother', key: sab.id };
         st.log.push({ week: st.week, kind: 'sabotage', text: sab.id.replace('sabotage-', 'The brother set you up: '), weight: 7 });
+      }
+    }
+    // The partner cuts in: a rescue, a pile-on, or a "help" that helps them.
+    // Once a scene. An open offense talks over a challenge; a softer moment waits.
+    // The dice are only rolled once the moment qualifies, so quiet beats stay on the old stream.
+    if (!this.cutUsed && !c.challenge?.id.startsWith('sabotage')) {
+      const situation = {
+        partnerPresent: present('partner'),
+        othersPresent: this.ctx.actors.some((a) => a.id !== 'partner'),
+        coldWar: inColdWar(st, 'partner'),
+        finaleOrOver: this.finaleDue || this.over,
+        loveThem: st.meters.loveThem,
+        loveYou: st.meters.loveYou,
+        partnerPride: st.partner.pride,
+        playerPride: st.player.pride,
+        motive: st.partner.motive,
+        last: this.last,
+      };
+      const plan = planCut(situation);
+      if (plan && (plan.strong || !c.challenge)) {
+        // A side roll, so a quiet decision doesn't reshuffle challenges, stings and translations.
+        const side = makeRng((st.seed * 17 + st.week * 131 + this.ctx.ap * 17 + this.def.id.length) >>> 0);
+        const cut = tryCutIn({
+          ...situation,
+          rng: side,
+          roll: side.next(),
+          lines: this.pack.cuts,
+          country: this.pack.id,
+          partnerName: st.partner.name,
+          hasChallenge: !!c.challenge,
+        });
+        if (cut) {
+          this.cutUsed = true;
+          this.cutIn = cut;
+          this.cutVoiceId = cut.voiceId;
+          c = { actorId: 'partner', text: `${st.partner.name} cuts in: “${cut.say}” ${cut.gloss}`, deltas: {}, challenge: cut.challenge };
+        }
       }
     }
     // A proud person stings you.

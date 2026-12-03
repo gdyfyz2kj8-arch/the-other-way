@@ -49,6 +49,19 @@ describe.each(availablePacks().map((p) => [p.name, p] as const))('%s pack', (_, 
     expect(p.lang.mistranslations.length).toBeGreaterThanOrEqual(3);
     expect(p.lang.insidePhrases.length).toBeGreaterThanOrEqual(5);
   });
+  it('the partner has a cut-in line for a rescue, a pile-on, the spotlight, saving face, and each scheme', () => {
+    const kinds = new Set(p.cuts.map((c) => c.kind));
+    for (const k of ['rescue', 'save-face', 'pile-on', 'spotlight', 'cover']) expect(kinds, k).toContain(k);
+    expect(p.cuts.filter((c) => c.kind === 'cover').map((c) => c.key).sort()).toEqual(['cover-money', 'cover-secret', 'cover-visa']);
+    expect(new Set(p.cuts.map((c) => c.key)).size).toBe(p.cuts.length);
+    for (const c of p.cuts) {
+      expect(c.say.length, c.key).toBeGreaterThan(8);
+      expect(c.say.length, c.key).toBeLessThanOrEqual(110);
+      expect(c.gloss.length, c.key).toBeGreaterThan(8);
+      expect(c.gloss.length, c.key).toBeLessThanOrEqual(90);
+      expect(c.key).toMatch(/^[a-z0-9-]+$/);
+    }
+  });
   it('has big fights rooted in WVS gaps', () => {
     const fights = Object.values(p.fights);
     expect(fights.length).toBeGreaterThanOrEqual(3);
