@@ -66,9 +66,10 @@ export function plateText(
   };
   draw();
   const plate = Object.assign(c, {
-    get text() { return t.text; },
     setText(next: string) { t.setText(next); draw(); return plate; },
-  });
+  }) as InkPlate;
+  // Object.assign copies a getter's current value, so a live getter has to be defined after.
+  Object.defineProperty(plate, 'text', { get: () => t.text });
   return plate;
 }
 
