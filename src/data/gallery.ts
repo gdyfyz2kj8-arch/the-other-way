@@ -99,7 +99,7 @@ export const PLACEMENTS: (ScreenPlacement | IsoPlacement)[] = [
   // dinner setting, every country: small, above the sideboard on the right
   { kind: 'screen', id: 'g04', room: 'dinner', x: 1165, y: 148, w: 56, plane: 'flat', style: 'woodthin', light: 'day', wallColor: 0x4a3728, depth: 5 },
   // tea setting: the tall panel in the alcove on the left wall
-  { kind: 'screen', id: 'g07', room: 'tea', x: 90, y: 100, w: 40, plane: 'flat', style: 'woodthin', light: 'day', wallColor: 0xc4b496, depth: 5 },
+  { kind: 'screen', id: 'g07', room: 'tea', x: 90, y: 158, w: 40, plane: 'flat', style: 'woodthin', light: 'day', wallColor: 0xc4b496, depth: 5 },
   // confessional booth, lower left, under the shade and clear of the buttons
   { kind: 'screen', id: 'g01', room: 'confessional', x: 100, y: 545, w: 58, plane: 'flat', style: 'canvas', light: 'confessional', wallColor: 0x1a120c, depth: 41 },
   // Tell-All back wall: one to the left, one right of centre

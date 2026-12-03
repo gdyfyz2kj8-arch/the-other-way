@@ -211,9 +211,9 @@ export class Social extends Phaser.Scene {
         g.fillStyle(PASTEL.straw, 1).fillRect(0, 230, W, H - 230);
         for (let i = 0; i < 8; i++) g.lineStyle(2, 0xd8c49a, 1).strokeRect(i * 160, 230, 160, 120);
         // the alcove, on the left wall where nobody stands. The tall painting hangs in it.
-        g.fillStyle(0xc4b496, 1).fillRect(28, 32, 124, 132);
-        g.fillStyle(0xeee6d0, 1).fillRect(44, 44, 92, 112);
-        g.lineStyle(2, 0x1d1712, 1).strokeRect(44, 44, 92, 112);
+        g.fillStyle(0xc4b496, 1).fillRect(28, 108, 124, 112);
+        g.fillStyle(0xeee6d0, 1).fillRect(44, 118, 92, 92);
+        g.lineStyle(2, 0x1d1712, 1).strokeRect(44, 118, 92, 92);
         g.fillStyle(0x3a2a1c, 1).fillCircle(W / 2 + 160, 250, 22); // the kettle
         g.fillStyle(0x6f8f4f, 1).fillCircle(W / 2 - 160, 250, 14); // a bowl of matcha
         tag(290, '#3a2a1c', 16);
