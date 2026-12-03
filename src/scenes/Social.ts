@@ -641,6 +641,11 @@ export class Social extends Phaser.Scene {
   private showLog(heading: string, body: string) {
     this.logHead.setText(heading).setVisible(!!heading);
     this.logText.setText(body).setVisible(!!body);
+    // The plate prefers y=458, just under the names. A long opening grows upward
+    // so its bottom stays above the wheel (top theme near y=518).
+    this.logText.setY(458);
+    const overflow = this.logText.getBounds().bottom - 508;
+    if (overflow > 0) this.logText.y -= overflow;
   }
 
   private noteStyle() {
