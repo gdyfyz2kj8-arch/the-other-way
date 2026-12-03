@@ -4,7 +4,7 @@
     "ethiopia": {
       "lineCount": 212,
       "partnerLines": 61,
-      "partnerCharacters": 2463,
+      "partnerCharacters": 2460,
       "lines": [
         {
           "id": "ethiopia.coffee.mother.aroma",
@@ -1275,7 +1275,7 @@
             "m",
             "f"
           ],
-          "text": "You meant the weather.",
+          "text": "They meant the weather.",
           "needsName": false,
           "dynamic": false,
           "kind": "interrupt",
@@ -1383,7 +1383,7 @@
             "m",
             "f"
           ],
-          "text": "The weather in Bahir Dar has been lovely.",
+          "text": "We don’t really talk about Bahir Dar.",
           "needsName": false,
           "dynamic": false,
           "kind": "interrupt",
@@ -3555,7 +3555,7 @@
     "mexico": {
       "lineCount": 214,
       "partnerLines": 61,
-      "partnerCharacters": 2407,
+      "partnerCharacters": 2402,
       "lines": [
         {
           "id": "mexico.coffee.mother.concha",
@@ -4930,7 +4930,7 @@
             "m",
             "f"
           ],
-          "text": "The visa papers are basically done.",
+          "text": "The papers are basically done.",
           "needsName": false,
           "dynamic": false,
           "kind": "interrupt",
@@ -7138,7 +7138,7 @@
     "japan": {
       "lineCount": 216,
       "partnerLines": 62,
-      "partnerCharacters": 2547,
+      "partnerCharacters": 2537,
       "lines": [
         {
           "id": "japan.coffee.mother.bowl",
@@ -8547,7 +8547,7 @@
             "m",
             "f"
           ],
-          "text": "The apartment papers are all in hand.",
+          "text": "The papers are all in hand.",
           "needsName": false,
           "dynamic": false,
           "kind": "interrupt",
@@ -10755,7 +10755,7 @@
     "egypt": {
       "lineCount": 215,
       "partnerLines": 62,
-      "partnerCharacters": 2591,
+      "partnerCharacters": 2592,
       "lines": [
         {
           "id": "egypt.coffee.mother.sugar",
@@ -12148,7 +12148,7 @@
             "m",
             "f"
           ],
-          "text": "The visa papers are ready. I checked.",
+          "text": "The papers are all ready, don’t worry.",
           "needsName": false,
           "dynamic": false,
           "kind": "interrupt",
@@ -14356,7 +14356,7 @@
     "philippines": {
       "lineCount": 214,
       "partnerLines": 61,
-      "partnerCharacters": 2346,
+      "partnerCharacters": 2317,
       "lines": [
         {
           "id": "philippines.coffee.brother.mic",
@@ -15731,7 +15731,7 @@
             "m",
             "f"
           ],
-          "text": "The papers are moving. I have a cousin at the office.",
+          "text": "The papers are moving along.",
           "needsName": false,
           "dynamic": false,
           "kind": "interrupt",
@@ -15767,7 +15767,7 @@
             "m",
             "f"
           ],
-          "text": "Nothing happened in Cebu.",
+          "text": "Cebu was just a trip.",
           "needsName": false,
           "dynamic": false,
           "kind": "interrupt",
@@ -17939,7 +17939,7 @@
     "vietnam": {
       "lineCount": 214,
       "partnerLines": 61,
-      "partnerCharacters": 2319,
+      "partnerCharacters": 2321,
       "lines": [
         {
           "id": "vietnam.coffee.elder.pour",
@@ -19314,7 +19314,7 @@
             "m",
             "f"
           ],
-          "text": "The papers are with my uncle. It’s handled.",
+          "text": "The papers are with the office. It’s handled.",
           "needsName": false,
           "dynamic": false,
           "kind": "interrupt",

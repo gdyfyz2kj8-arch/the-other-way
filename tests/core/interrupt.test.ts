@@ -148,7 +148,7 @@ describe('in a scene', () => {
       if (!c.challenge?.id.startsWith('cut:')) continue;
       found = true;
       expect(c.say).toContain(`${g.partner.name} cuts in:`);
-      expect(c.say).toContain('You meant the weather.');
+      expect(c.say).toContain('They meant the weather.');
       expect(run.cutVoiceId).toBe('ethiopia.interrupt.partner.rescue');
       expect(c.voiceId).toBe('ethiopia.interrupt.partner.rescue');
       const pride = g.player.pride;

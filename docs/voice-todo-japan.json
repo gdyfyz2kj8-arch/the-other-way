@@ -3,7 +3,7 @@
   "mappedLines": 68,
   "mappedFiles": 128,
   "unrecordedCount": 148,
-  "unrecordedCharacters": 7061,
+  "unrecordedCharacters": 7051,
   "unmatchedClipCount": 32,
   "unrecorded": [
     {
@@ -1212,7 +1212,7 @@
         "m",
         "f"
       ],
-      "tts_text": "The apartment papers are all in hand."
+      "tts_text": "The papers are all in hand."
     },
     {
       "id": "japan.interrupt.partner.cover-money",
