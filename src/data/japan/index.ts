@@ -35,8 +35,26 @@ const core: CountryPack['scenes'] = {
     id: 'dinner', archetype: 'family-meal', spec: spec('dinner', 'Dinner at the family home', 6, 'everyday', false), setting: 'tea', props: { label: 'nabe · rice · pickles · miso' },
     endLine: 'Dinner is over. The mother refuses all help with the dishes, twice, then lets you dry.',
     cast: ['partner', 'mother', 'elder', 'brother'],
-    intro: 'Dinner at the family home in Saitama: a hot pot in the middle of the table, everyone kneeling on cushions, and a great deal of politeness that is also a test.',
-    pool: {},
+    // Custom: Cultural Atlas (Japanese etiquette) and Japan Guide. Shoes come off at the genkan. Grade B, not a WVS claim. The step is in the intro so it shows every dinner.
+    intro: 'Dinner at the family home in Saitama: a hot pot in the middle of the table, everyone kneeling on cushions, and a great deal of politeness that is also a test. Outdoor shoes stop at the step. Slippers are waiting.',
+    pool: {
+      challenges: [
+        // REVIEW(native): お邪魔します, ojama shimasu, “sorry for the intrusion,” said by a guest at the genkan. Confirm the register, and that it is said before stepping up.
+        { id: 'genkan', by: 'mother',
+          text: '“Those slippers are for you.” Your partner’s mother nods at the step up from the entrance. You are standing on it. In your shoes.',
+          expects: ['defer', 'speak'],
+          bonus: { standing: { mother: 8 }, loveThem: 2 },
+          penalty: { standing: { mother: -4 } },
+          goodText: 'You step back, turn your shoes to face the door, and say “ojama shimasu.” She notices the shoes first.',
+          badText: 'You say “it’s fine, I’ll keep them on.” It is not fine. She fetches a cloth and says nothing.' },
+      ],
+      ambient: [
+        // Custom: Cultural Atlas (Japanese etiquette). Blowing your nose at the table is impolite. Grade B, not a WVS claim.
+        { by: 'elder', text: 'studies the ceiling, with great courtesy, while you finish blowing your nose at the table.', deltas: {} },
+        // US fact: Self Storage Association 2025, 12.6% of households rented storage (grade C). Cultural Atlas notes smaller Japanese homes. The line does not say Japan finds it strange.
+        { by: 'mother', text: 'hears that you rent a small room for your things, and looks around her small, perfectly arranged home with new pride.', deltas: {} },
+      ],
+    },
     reward: { etiquette: 'Reigi', needHonored: 2 },
   },
   coffee: {
@@ -72,6 +90,14 @@ const core: CountryPack['scenes'] = {
         { by: 'vendor', id: 'fish', text: 'The fishmonger holds up something you cannot name and explains how to cook it, at length, very fast.', expects: ['ask-theirs', 'speak', 'compliment'], bonus: { standing: { vendor: 8 }, language: 2 }, penalty: { standing: { vendor: -2 } }, goodText: 'You ask him to show you. He draws a diagram on the paper wrapping. You buy two.', badText: 'You nod and leave. He watches you go, a little sad.' },
         { by: 'stranger', id: 'directions', text: 'You are lost in the station. A stranger notices, hesitates, and asks in careful English if you need help.', expects: ['share-true', 'ask-theirs', 'speak'], bonus: { standing: { stranger: 10 } }, penalty: { standing: { stranger: -2 } }, goodText: 'You admit you are completely lost. They walk you all the way to the platform, apologizing for the station.', badText: 'You insist you know the way. You get on the wrong train with great confidence.' },
         { by: 'stranger', id: 'exchange', text: '“I am studying English. Maybe… language exchange? Every Saturday? If it is not trouble.”', expects: ['share-true', 'ask-theirs', 'compliment', 'joke'], bonus: { standing: { stranger: 12 }, language: 3 }, penalty: { standing: { stranger: -5 } }, goodText: 'You trade LINE contacts. A language exchange: your first friendship here that is yours, not your partner’s.', badText: 'You say “maybe.” In Japan, that means no. They understand perfectly.' },
+        // Custom: Cultural Atlas (Japanese etiquette). People generally eat beside the stall, not while walking. Grade B. The “gross” framing is a premise only, and this line does not use it.
+        { id: 'stand-and-eat', by: 'vendor',
+          text: 'You buy a hot croquette and start walking with it. The vendor steps out, smiling, and points to a patch of pavement beside the stall. “Here, please.”',
+          expects: ['defer', 'speak'],
+          bonus: { standing: { vendor: 6 } },
+          penalty: { standing: { vendor: -3 } },
+          goodText: 'You stand where he points and eat it in three happy bites. The next customer nods at you. Welcome to the line.',
+          badText: 'You keep walking, croquette first. A small crowd watches you leave. It is a very quiet street.' },
       ],
       ambient: [
         { by: 'partner', text: 'buys two croquettes and hands you one without asking. Correctly.', deltas: { loveYou: 2 } },
@@ -149,7 +175,7 @@ export const JAPAN: CountryPack = {
       { said: 'She asked if you have signed the family register papers yet.', told: 'She says please, eat more.' },
     ],
     softenings: ['Your partner translates: “She says your Japanese is… very brave.” She did not say brave.', 'Your partner translates: “He says it is fine.” It was not fine. He said it was “interesting.”'],
-    insidePhrases: ['daijōbu, babe', 'the polite face', 'konbini date', 'a croquette emergency', 'mō ii, love'],
+    insidePhrases: ['daijōbu, babe', 'the polite face', 'konbini date', 'a croquette emergency', 'mō ii, love', 'the murder podcast'], // player's true-crime habit; see HABIT_STINGS in pride.ts
   },
   flavor: {
     foreigner: 'gaijin', staple: 'rice', secretTown: 'Osaka', exportBiz: 'import-export company',

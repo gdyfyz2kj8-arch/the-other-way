@@ -7,8 +7,22 @@ export const ETHIOPIA_CORE: Record<CoreSceneId, SceneDef> = {
   dinner: {
     id: 'dinner', archetype: 'family-meal', spec: SCENES.dinner, setting: 'dinner', props: { label: 'injera · doro wat · shiro' }, endLine: 'Dinner is over. The family walks you to the gate.',
     cast: ['partner', 'mother', 'elder', 'brother'],
-    intro: 'The whole family is at the table. Everyone will answer back.',
-    pool: {},
+    // REVIEW(native): a polite “come in” belongs at this door. A romanisation was proposed and is not used. A native speaker has to supply the word.
+    // Custom: Cultural Atlas (Ethiopian etiquette). Shoes come off at home. Grade B, not a WVS claim. In the intro so it shows every dinner.
+    intro: 'The whole family is at the table. Shoes stay by the door. Everyone will answer back.',
+    pool: {
+      challenges: [
+        // Custom: Cultural Atlas (Ethiopian etiquette): wash hands before a meal; a bowl is sometimes brought to the table. Grade B, not a WVS claim.
+        // REVIEW(native): the jug, the basin, and the boy who carries them are not in the source. “In this house” keeps it to one household.
+        { by: 'mother', id: 'handwash',
+          text: 'In this house a boy brings a jug and a basin, and everyone washes their hands before the food. You were already reaching for the injera.',
+          expects: ['defer', 'ask-theirs'],
+          bonus: { standing: { mother: 7 }, loveThem: 2 },
+          penalty: { standing: { mother: -3 } },
+          goodText: 'You pull your hand back, wash with the others, and wait for the blessing. The mother watches your hands and relaxes.',
+          badText: 'You tear a piece of injera with hands from nowhere. She says nothing and slides the basin gently toward you.' },
+      ],
+    },
     reward: { etiquette: 'Elder Respect', needHonored: 2 },
   },
   coffee: {
@@ -295,11 +309,15 @@ export const ETHIOPIA_HOLIDAYS: Record<HolidayId, SceneDef> = {
     id: 'genna', archetype: 'family-meal', spec: SCENES.genna, setting: 'feast', props: { label: 'doro wat · kitfo · tej · dabo' }, sets: 'holiday:genna',
     endLine: 'The genna game ends in a dispute nobody will win. Merry Christmas, again.',
     cast: ['partner', 'mother', 'elder', 'brother'],
-    intro: 'Genna, Ethiopian Christmas, on January 7. The family has fasted for 43 days and went to church at dawn. Now: the feast. After that, the men play genna in the yard with curved sticks.',
+    // Custom: Cultural Atlas (Ethiopian etiquette). Shoes come off at church. Grade B, not a WVS claim. The feast is after church, so the intro names the door and the elder looks back at it.
+    intro: 'Genna, Ethiopian Christmas, on January 7. The family has fasted for 43 days and went to church at dawn, shoes left in a row outside the door. Now: the feast. After that, the men play genna in the yard with curved sticks.',
     pool: {
       challenges: [
         { by: 'brother', id: 'genna-game', text: 'The brother hands you a curved stick. “Genna. You play. Everyone plays.” It looks like hockey. You would be the puck.', expects: ['joke', 'defer', 'ask-theirs'], bonus: { standing: { brother: 7, elder: 3 }, playerPride: -2 }, penalty: { standing: { brother: -4 } }, goodText: 'You are terrible and enthusiastic. You score once, possibly for the other side. Cheering.', badText: 'You watch from the steps. The brother tells everyone you were scared of the stick.' },
         { by: 'mother', id: 'christmas-twice', text: '"In America you already had Christmas, two weeks ago? So this is your second one. Which is better?" Everyone waits.', expects: ['compliment', 'share-true', 'speak'], bonus: { standing: { mother: 7 }, loveThem: 2 }, penalty: { standing: { mother: -6 } }, goodText: 'You say this one, because you fasted for it and they didn\'t let you skip anything. She is delighted.', badText: 'You say both are nice. A diplomatic answer. She hears it as "ours".' },
+      ],
+      ambient: [
+        { by: 'elder', text: 'remembers the row of shoes outside the church this morning, and looks at your feet. You were, for a moment, about to go in with yours.', deltas: {} },
       ],
     },
   },

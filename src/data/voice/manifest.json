@@ -2,10 +2,26 @@
   "scheme": "<country>.<slot>.<speaker>.<key>",
   "countries": {
     "ethiopia": {
-      "lineCount": 212,
-      "partnerLines": 61,
-      "partnerCharacters": 2460,
+      "lineCount": 218,
+      "partnerLines": 62,
+      "partnerCharacters": 2527,
       "lines": [
+        {
+          "id": "ethiopia.dinner.mother.handwash",
+          "country": "ethiopia",
+          "slot": "dinner",
+          "speaker": "mother",
+          "variants": [
+            "fixed"
+          ],
+          "text": "In this house a boy brings a jug and a basin, and everyone washes their hands before the food. You were already reaching for the injera.",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "challenge",
+          "files": [
+            "ethiopia.dinner.mother.handwash.mp3"
+          ]
+        },
         {
           "id": "ethiopia.coffee.mother.aroma",
           "country": "ethiopia",
@@ -747,6 +763,22 @@
           ]
         },
         {
+          "id": "ethiopia.genna.elder.a01",
+          "country": "ethiopia",
+          "slot": "genna",
+          "speaker": "elder",
+          "variants": [
+            "fixed"
+          ],
+          "text": "The grandfather remembers the row of shoes outside the church this morning, and looks at your feet. You were, for a moment, about to go in with yours.",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "ambient",
+          "files": [
+            "ethiopia.genna.elder.a01.mp3"
+          ]
+        },
+        {
           "id": "ethiopia.timkat.elder.blessing-water",
           "country": "ethiopia",
           "slot": "timkat",
@@ -1051,6 +1083,22 @@
           ]
         },
         {
+          "id": "ethiopia.sting.brother.04",
+          "country": "ethiopia",
+          "slot": "sting",
+          "speaker": "brother",
+          "variants": [
+            "fixed"
+          ],
+          "text": "Your dog has a sweater, a stroller and a birthday. I am asking only: does the dog have a job?",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "sting",
+          "files": [
+            "ethiopia.sting.brother.04.mp3"
+          ]
+        },
+        {
           "id": "ethiopia.sting.elder.01",
           "country": "ethiopia",
           "slot": "sting",
@@ -1131,6 +1179,38 @@
           ]
         },
         {
+          "id": "ethiopia.sting.mother.04",
+          "country": "ethiopia",
+          "slot": "sting",
+          "speaker": "mother",
+          "variants": [
+            "fixed"
+          ],
+          "text": "You left your parents’ house at eighteen? And they allowed it?",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "sting",
+          "files": [
+            "ethiopia.sting.mother.04.mp3"
+          ]
+        },
+        {
+          "id": "ethiopia.sting.mother.05",
+          "country": "ethiopia",
+          "slot": "sting",
+          "speaker": "mother",
+          "variants": [
+            "fixed"
+          ],
+          "text": "Why do you fall asleep to stories about murders? Here, I will make you tea.",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "sting",
+          "files": [
+            "ethiopia.sting.mother.05.mp3"
+          ]
+        },
+        {
           "id": "ethiopia.sting.partner.01",
           "country": "ethiopia",
           "slot": "sting",
@@ -1182,6 +1262,24 @@
           "files": [
             "ethiopia.sting.partner.03_m.mp3",
             "ethiopia.sting.partner.03_f.mp3"
+          ]
+        },
+        {
+          "id": "ethiopia.sting.partner.04",
+          "country": "ethiopia",
+          "slot": "sting",
+          "speaker": "partner",
+          "variants": [
+            "m",
+            "f"
+          ],
+          "text": "I love you. But you tell me about a murder every night over dinner.",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "sting",
+          "files": [
+            "ethiopia.sting.partner.04_m.mp3",
+            "ethiopia.sting.partner.04_f.mp3"
           ]
         },
         {
@@ -3553,10 +3651,42 @@
       ]
     },
     "mexico": {
-      "lineCount": 214,
-      "partnerLines": 61,
-      "partnerCharacters": 2402,
+      "lineCount": 222,
+      "partnerLines": 62,
+      "partnerCharacters": 2469,
       "lines": [
+        {
+          "id": "mexico.dinner.mother.purified-water",
+          "country": "mexico",
+          "slot": "dinner",
+          "speaker": "mother",
+          "variants": [
+            "fixed"
+          ],
+          "text": "The mother pours you a glass from the big jug of purified water. You, out of habit, are already holding a glass under the kitchen tap.",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "challenge",
+          "files": [
+            "mexico.dinner.mother.purified-water.mp3"
+          ]
+        },
+        {
+          "id": "mexico.dinner.brother.a01",
+          "country": "mexico",
+          "slot": "dinner",
+          "speaker": "brother",
+          "variants": [
+            "fixed"
+          ],
+          "text": "The brother asks what a treadmill is, then why you pay for it, then why you walk on it indoors, then looks out the window at the street.",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "ambient",
+          "files": [
+            "mexico.dinner.brother.a01.mp3"
+          ]
+        },
         {
           "id": "mexico.coffee.mother.concha",
           "country": "mexico",
@@ -3656,6 +3786,22 @@
           ]
         },
         {
+          "id": "mexico.coffee.elder.a02",
+          "country": "mexico",
+          "slot": "coffee",
+          "speaker": "elder",
+          "variants": [
+            "fixed"
+          ],
+          "text": "The abuelo asks how much of your family’s land in America is grass nobody eats. You start counting. You stop counting.",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "ambient",
+          "files": [
+            "mexico.coffee.elder.a02.mp3"
+          ]
+        },
+        {
           "id": "mexico.market.vendor.price",
           "country": "mexico",
           "slot": "market",
@@ -3705,6 +3851,22 @@
           "files": [
             "mexico.market.stranger.exchange_m.mp3",
             "mexico.market.stranger.exchange_f.mp3"
+          ]
+        },
+        {
+          "id": "mexico.market.vendor.taco-stool",
+          "country": "mexico",
+          "slot": "market",
+          "speaker": "vendor",
+          "variants": [
+            "fixed"
+          ],
+          "text": "The taco man slides your plate across and nods at the plastic stool beside his stand. Here, you eat where you bought it, and you eat it now.",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "challenge",
+          "files": [
+            "mexico.market.vendor.taco-stool.mp3"
           ]
         },
         {
@@ -4618,6 +4780,22 @@
           ]
         },
         {
+          "id": "mexico.sting.brother.05",
+          "country": "mexico",
+          "slot": "sting",
+          "speaker": "brother",
+          "variants": [
+            "fixed"
+          ],
+          "text": "Your dog has a sweater, a stroller and a birthday. I am asking only: does the dog have a job?",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "sting",
+          "files": [
+            "mexico.sting.brother.05.mp3"
+          ]
+        },
+        {
           "id": "mexico.sting.elder.01",
           "country": "mexico",
           "slot": "sting",
@@ -4714,6 +4892,38 @@
           ]
         },
         {
+          "id": "mexico.sting.mother.05",
+          "country": "mexico",
+          "slot": "sting",
+          "speaker": "mother",
+          "variants": [
+            "fixed"
+          ],
+          "text": "You left your parents’ house at eighteen? And they allowed it?",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "sting",
+          "files": [
+            "mexico.sting.mother.05.mp3"
+          ]
+        },
+        {
+          "id": "mexico.sting.mother.06",
+          "country": "mexico",
+          "slot": "sting",
+          "speaker": "mother",
+          "variants": [
+            "fixed"
+          ],
+          "text": "Why do you fall asleep to stories about murders? Here, I will make you tea.",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "sting",
+          "files": [
+            "mexico.sting.mother.06.mp3"
+          ]
+        },
+        {
           "id": "mexico.sting.partner.01",
           "country": "mexico",
           "slot": "sting",
@@ -4765,6 +4975,24 @@
           "files": [
             "mexico.sting.partner.03_m.mp3",
             "mexico.sting.partner.03_f.mp3"
+          ]
+        },
+        {
+          "id": "mexico.sting.partner.04",
+          "country": "mexico",
+          "slot": "sting",
+          "speaker": "partner",
+          "variants": [
+            "m",
+            "f"
+          ],
+          "text": "I love you. But you tell me about a murder every night over dinner.",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "sting",
+          "files": [
+            "mexico.sting.partner.04_m.mp3",
+            "mexico.sting.partner.04_f.mp3"
           ]
         },
         {
@@ -7136,10 +7364,58 @@
       ]
     },
     "japan": {
-      "lineCount": 216,
-      "partnerLines": 62,
-      "partnerCharacters": 2537,
+      "lineCount": 224,
+      "partnerLines": 63,
+      "partnerCharacters": 2604,
       "lines": [
+        {
+          "id": "japan.dinner.mother.genkan",
+          "country": "japan",
+          "slot": "dinner",
+          "speaker": "mother",
+          "variants": [
+            "fixed"
+          ],
+          "text": "Those slippers are for you.",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "challenge",
+          "files": [
+            "japan.dinner.mother.genkan.mp3"
+          ]
+        },
+        {
+          "id": "japan.dinner.elder.a01",
+          "country": "japan",
+          "slot": "dinner",
+          "speaker": "elder",
+          "variants": [
+            "fixed"
+          ],
+          "text": "The grandfather studies the ceiling, with great courtesy, while you finish blowing your nose at the table.",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "ambient",
+          "files": [
+            "japan.dinner.elder.a01.mp3"
+          ]
+        },
+        {
+          "id": "japan.dinner.mother.a01",
+          "country": "japan",
+          "slot": "dinner",
+          "speaker": "mother",
+          "variants": [
+            "fixed"
+          ],
+          "text": "The mother hears that you rent a small room for your things, and looks around her small, perfectly arranged home with new pride.",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "ambient",
+          "files": [
+            "japan.dinner.mother.a01.mp3"
+          ]
+        },
         {
           "id": "japan.coffee.mother.bowl",
           "country": "japan",
@@ -7288,6 +7564,22 @@
           "files": [
             "japan.market.stranger.exchange_m.mp3",
             "japan.market.stranger.exchange_f.mp3"
+          ]
+        },
+        {
+          "id": "japan.market.vendor.stand-and-eat",
+          "country": "japan",
+          "slot": "market",
+          "speaker": "vendor",
+          "variants": [
+            "fixed"
+          ],
+          "text": "Here, please.",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "challenge",
+          "files": [
+            "japan.market.vendor.stand-and-eat.mp3"
           ]
         },
         {
@@ -8219,6 +8511,22 @@
           ]
         },
         {
+          "id": "japan.sting.brother.05",
+          "country": "japan",
+          "slot": "sting",
+          "speaker": "brother",
+          "variants": [
+            "fixed"
+          ],
+          "text": "Your dog has a sweater, a stroller and a birthday. I am asking only: does the dog have a job?",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "sting",
+          "files": [
+            "japan.sting.brother.05.mp3"
+          ]
+        },
+        {
           "id": "japan.sting.elder.01",
           "country": "japan",
           "slot": "sting",
@@ -8331,6 +8639,38 @@
           ]
         },
         {
+          "id": "japan.sting.mother.05",
+          "country": "japan",
+          "slot": "sting",
+          "speaker": "mother",
+          "variants": [
+            "fixed"
+          ],
+          "text": "You left your parents’ house at eighteen? And they allowed it?",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "sting",
+          "files": [
+            "japan.sting.mother.05.mp3"
+          ]
+        },
+        {
+          "id": "japan.sting.mother.06",
+          "country": "japan",
+          "slot": "sting",
+          "speaker": "mother",
+          "variants": [
+            "fixed"
+          ],
+          "text": "Why do you fall asleep to stories about murders? Here, I will make you tea.",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "sting",
+          "files": [
+            "japan.sting.mother.06.mp3"
+          ]
+        },
+        {
           "id": "japan.sting.partner.01",
           "country": "japan",
           "slot": "sting",
@@ -8382,6 +8722,24 @@
           "files": [
             "japan.sting.partner.03_m.mp3",
             "japan.sting.partner.03_f.mp3"
+          ]
+        },
+        {
+          "id": "japan.sting.partner.04",
+          "country": "japan",
+          "slot": "sting",
+          "speaker": "partner",
+          "variants": [
+            "m",
+            "f"
+          ],
+          "text": "I love you. But you tell me about a murder every night over dinner.",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "sting",
+          "files": [
+            "japan.sting.partner.04_m.mp3",
+            "japan.sting.partner.04_f.mp3"
           ]
         },
         {
@@ -10753,10 +11111,58 @@
       ]
     },
     "egypt": {
-      "lineCount": 215,
-      "partnerLines": 62,
-      "partnerCharacters": 2592,
+      "lineCount": 224,
+      "partnerLines": 63,
+      "partnerCharacters": 2659,
       "lines": [
+        {
+          "id": "egypt.dinner.brother.dog-bed",
+          "country": "egypt",
+          "slot": "dinner",
+          "speaker": "brother",
+          "variants": [
+            "fixed"
+          ],
+          "text": "In your bed?",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "challenge",
+          "files": [
+            "egypt.dinner.brother.dog-bed.mp3"
+          ]
+        },
+        {
+          "id": "egypt.dinner.mother.clean-plate",
+          "country": "egypt",
+          "slot": "dinner",
+          "speaker": "mother",
+          "variants": [
+            "fixed"
+          ],
+          "text": "You are still hungry.",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "challenge",
+          "files": [
+            "egypt.dinner.mother.clean-plate.mp3"
+          ]
+        },
+        {
+          "id": "egypt.dinner.brother.a01",
+          "country": "egypt",
+          "slot": "dinner",
+          "speaker": "brother",
+          "variants": [
+            "fixed"
+          ],
+          "text": "The brother asks what a treadmill is, then why you pay for it, then why you walk on it indoors, then looks out the window at the street.",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "ambient",
+          "files": [
+            "egypt.dinner.brother.a01.mp3"
+          ]
+        },
         {
           "id": "egypt.coffee.mother.sugar",
           "country": "egypt",
@@ -10803,6 +11209,22 @@
           "kind": "challenge",
           "files": [
             "egypt.coffee.mother.kahk.mp3"
+          ]
+        },
+        {
+          "id": "egypt.coffee.elder.toes",
+          "country": "egypt",
+          "slot": "coffee",
+          "speaker": "elder",
+          "variants": [
+            "fixed"
+          ],
+          "text": "You stretch out and cross your ankles. Your toes now point straight at the grandfather. Your partner’s eyes go very wide.",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "challenge",
+          "files": [
+            "egypt.coffee.elder.toes.mp3"
           ]
         },
         {
@@ -10853,6 +11275,22 @@
           "kind": "ambient",
           "files": [
             "egypt.coffee.mother.a01.mp3"
+          ]
+        },
+        {
+          "id": "egypt.coffee.elder.a02",
+          "country": "egypt",
+          "slot": "coffee",
+          "speaker": "elder",
+          "variants": [
+            "fixed"
+          ],
+          "text": "The grandfather asks how much of your family’s land in America is grass nobody eats. You start counting. You stop counting.",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "ambient",
+          "files": [
+            "egypt.coffee.elder.a02.mp3"
           ]
         },
         {
@@ -11836,6 +12274,22 @@
           ]
         },
         {
+          "id": "egypt.sting.brother.05",
+          "country": "egypt",
+          "slot": "sting",
+          "speaker": "brother",
+          "variants": [
+            "fixed"
+          ],
+          "text": "Your dog has a sweater, a stroller and a birthday. I am asking only: does the dog have a job?",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "sting",
+          "files": [
+            "egypt.sting.brother.05.mp3"
+          ]
+        },
+        {
           "id": "egypt.sting.elder.01",
           "country": "egypt",
           "slot": "sting",
@@ -11932,6 +12386,38 @@
           ]
         },
         {
+          "id": "egypt.sting.mother.05",
+          "country": "egypt",
+          "slot": "sting",
+          "speaker": "mother",
+          "variants": [
+            "fixed"
+          ],
+          "text": "You left your parents’ house at eighteen? And they allowed it?",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "sting",
+          "files": [
+            "egypt.sting.mother.05.mp3"
+          ]
+        },
+        {
+          "id": "egypt.sting.mother.06",
+          "country": "egypt",
+          "slot": "sting",
+          "speaker": "mother",
+          "variants": [
+            "fixed"
+          ],
+          "text": "Why do you fall asleep to stories about murders? Here, I will make you tea.",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "sting",
+          "files": [
+            "egypt.sting.mother.06.mp3"
+          ]
+        },
+        {
           "id": "egypt.sting.partner.01",
           "country": "egypt",
           "slot": "sting",
@@ -11983,6 +12469,24 @@
           "files": [
             "egypt.sting.partner.03_m.mp3",
             "egypt.sting.partner.03_f.mp3"
+          ]
+        },
+        {
+          "id": "egypt.sting.partner.04",
+          "country": "egypt",
+          "slot": "sting",
+          "speaker": "partner",
+          "variants": [
+            "m",
+            "f"
+          ],
+          "text": "I love you. But you tell me about a murder every night over dinner.",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "sting",
+          "files": [
+            "egypt.sting.partner.04_m.mp3",
+            "egypt.sting.partner.04_f.mp3"
           ]
         },
         {
@@ -14354,10 +14858,74 @@
       ]
     },
     "philippines": {
-      "lineCount": 214,
-      "partnerLines": 61,
-      "partnerCharacters": 2317,
+      "lineCount": 222,
+      "partnerLines": 62,
+      "partnerCharacters": 2384,
       "lines": [
+        {
+          "id": "philippines.dinner.elder.slippers",
+          "country": "philippines",
+          "slot": "dinner",
+          "speaker": "elder",
+          "variants": [
+            "fixed"
+          ],
+          "text": "Lola points a finger at the row of sandals by the door, then at your sneakers, then at the floor she mopped this morning. She waits.",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "challenge",
+          "files": [
+            "philippines.dinner.elder.slippers.mp3"
+          ]
+        },
+        {
+          "id": "philippines.dinner.mother.self-care",
+          "country": "philippines",
+          "slot": "dinner",
+          "speaker": "mother",
+          "variants": [
+            "fixed"
+          ],
+          "text": "Set a boundary and process.",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "challenge",
+          "files": [
+            "philippines.dinner.mother.self-care.mp3"
+          ]
+        },
+        {
+          "id": "philippines.dinner.brother.a01",
+          "country": "philippines",
+          "slot": "dinner",
+          "speaker": "brother",
+          "variants": [
+            "fixed"
+          ],
+          "text": "The kuya asks where you keep your things. You say you rent a small room for them, in a building of small rooms for things. He waits for the rest of the joke.",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "ambient",
+          "files": [
+            "philippines.dinner.brother.a01.mp3"
+          ]
+        },
+        {
+          "id": "philippines.dinner.brother.a02",
+          "country": "philippines",
+          "slot": "dinner",
+          "speaker": "brother",
+          "variants": [
+            "fixed"
+          ],
+          "text": "The kuya asks what a treadmill is, then why you pay for it, then why you walk on it indoors, then looks out the window at the street.",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "ambient",
+          "files": [
+            "philippines.dinner.brother.a02.mp3"
+          ]
+        },
         {
           "id": "philippines.coffee.brother.mic",
           "country": "philippines",
@@ -15419,6 +15987,22 @@
           ]
         },
         {
+          "id": "philippines.sting.brother.05",
+          "country": "philippines",
+          "slot": "sting",
+          "speaker": "brother",
+          "variants": [
+            "fixed"
+          ],
+          "text": "Your dog has a sweater, a stroller and a birthday. I am asking only: does the dog have a job?",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "sting",
+          "files": [
+            "philippines.sting.brother.05.mp3"
+          ]
+        },
+        {
           "id": "philippines.sting.elder.01",
           "country": "philippines",
           "slot": "sting",
@@ -15515,6 +16099,38 @@
           ]
         },
         {
+          "id": "philippines.sting.mother.05",
+          "country": "philippines",
+          "slot": "sting",
+          "speaker": "mother",
+          "variants": [
+            "fixed"
+          ],
+          "text": "You left your parents’ house at eighteen? And they allowed it?",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "sting",
+          "files": [
+            "philippines.sting.mother.05.mp3"
+          ]
+        },
+        {
+          "id": "philippines.sting.mother.06",
+          "country": "philippines",
+          "slot": "sting",
+          "speaker": "mother",
+          "variants": [
+            "fixed"
+          ],
+          "text": "Why do you fall asleep to stories about murders? Here, I will make you tea.",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "sting",
+          "files": [
+            "philippines.sting.mother.06.mp3"
+          ]
+        },
+        {
           "id": "philippines.sting.partner.01",
           "country": "philippines",
           "slot": "sting",
@@ -15566,6 +16182,24 @@
           "files": [
             "philippines.sting.partner.03_m.mp3",
             "philippines.sting.partner.03_f.mp3"
+          ]
+        },
+        {
+          "id": "philippines.sting.partner.04",
+          "country": "philippines",
+          "slot": "sting",
+          "speaker": "partner",
+          "variants": [
+            "m",
+            "f"
+          ],
+          "text": "I love you. But you tell me about a murder every night over dinner.",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "sting",
+          "files": [
+            "philippines.sting.partner.04_m.mp3",
+            "philippines.sting.partner.04_f.mp3"
           ]
         },
         {
@@ -17937,10 +18571,58 @@
       ]
     },
     "vietnam": {
-      "lineCount": 214,
-      "partnerLines": 61,
-      "partnerCharacters": 2321,
+      "lineCount": 221,
+      "partnerLines": 62,
+      "partnerCharacters": 2388,
       "lines": [
+        {
+          "id": "vietnam.dinner.elder.shoes-outside",
+          "country": "vietnam",
+          "slot": "dinner",
+          "speaker": "elder",
+          "variants": [
+            "fixed"
+          ],
+          "text": "Grandmother looks at the neat row of sandals outside the door, then at your boots, then at the floor mat where dinner is. She says nothing, loudly.",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "challenge",
+          "files": [
+            "vietnam.dinner.elder.shoes-outside.mp3"
+          ]
+        },
+        {
+          "id": "vietnam.dinner.elder.soles",
+          "country": "vietnam",
+          "slot": "dinner",
+          "speaker": "elder",
+          "variants": [
+            "fixed"
+          ],
+          "text": "You stretch out on the floor mat, relaxed. The soles of your feet now point straight at your partner’s grandmother.",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "challenge",
+          "files": [
+            "vietnam.dinner.elder.soles.mp3"
+          ]
+        },
+        {
+          "id": "vietnam.dinner.brother.a01",
+          "country": "vietnam",
+          "slot": "dinner",
+          "speaker": "brother",
+          "variants": [
+            "fixed"
+          ],
+          "text": "The brother asks what a treadmill is, then why you pay for it, then why you walk on it indoors, then looks out the window at the street.",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "ambient",
+          "files": [
+            "vietnam.dinner.brother.a01.mp3"
+          ]
+        },
         {
           "id": "vietnam.coffee.elder.pour",
           "country": "vietnam",
@@ -19002,6 +19684,22 @@
           ]
         },
         {
+          "id": "vietnam.sting.brother.05",
+          "country": "vietnam",
+          "slot": "sting",
+          "speaker": "brother",
+          "variants": [
+            "fixed"
+          ],
+          "text": "Your dog has a sweater, a stroller and a birthday. I am asking only: does the dog have a job?",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "sting",
+          "files": [
+            "vietnam.sting.brother.05.mp3"
+          ]
+        },
+        {
           "id": "vietnam.sting.elder.01",
           "country": "vietnam",
           "slot": "sting",
@@ -19098,6 +19796,38 @@
           ]
         },
         {
+          "id": "vietnam.sting.mother.05",
+          "country": "vietnam",
+          "slot": "sting",
+          "speaker": "mother",
+          "variants": [
+            "fixed"
+          ],
+          "text": "You left your parents’ house at eighteen? And they allowed it?",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "sting",
+          "files": [
+            "vietnam.sting.mother.05.mp3"
+          ]
+        },
+        {
+          "id": "vietnam.sting.mother.06",
+          "country": "vietnam",
+          "slot": "sting",
+          "speaker": "mother",
+          "variants": [
+            "fixed"
+          ],
+          "text": "Why do you fall asleep to stories about murders? Here, I will make you tea.",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "sting",
+          "files": [
+            "vietnam.sting.mother.06.mp3"
+          ]
+        },
+        {
           "id": "vietnam.sting.partner.01",
           "country": "vietnam",
           "slot": "sting",
@@ -19149,6 +19879,24 @@
           "files": [
             "vietnam.sting.partner.03_m.mp3",
             "vietnam.sting.partner.03_f.mp3"
+          ]
+        },
+        {
+          "id": "vietnam.sting.partner.04",
+          "country": "vietnam",
+          "slot": "sting",
+          "speaker": "partner",
+          "variants": [
+            "m",
+            "f"
+          ],
+          "text": "I love you. But you tell me about a murder every night over dinner.",
+          "needsName": false,
+          "dynamic": false,
+          "kind": "sting",
+          "files": [
+            "vietnam.sting.partner.04_m.mp3",
+            "vietnam.sting.partner.04_f.mp3"
           ]
         },
         {

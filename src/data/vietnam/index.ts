@@ -35,8 +35,32 @@ const core: CountryPack['scenes'] = {
     id: 'dinner', archetype: 'family-meal', spec: spec('dinner', 'Dinner on the floor mat', 6, 'everyday', true), setting: 'dinner', props: { label: 'cá kho · canh chua · rau muống · rice' },
     endLine: 'Dinner is over. Grandmother has put the last piece of fish in your bowl. Again.',
     cast: ['partner', 'mother', 'elder', 'brother'],
-    intro: 'Dinner at home, on a mat on the floor: rice, braised fish, morning glory, a bowl of soup for everyone. You eat in order of age. You are… not the oldest.',
-    pool: {},
+    // Custom: Vietnam Tourism, shoes off just outside the door. Grade B, not a WVS claim. In the intro so it shows every dinner.
+    intro: 'Dinner at home, on a mat on the floor: rice, braised fish, morning glory, a bowl of soup for everyone. You eat in order of age. You are… not the oldest. Sandals wait in a row outside the door.',
+    pool: {
+      challenges: [
+        // REVIEW(native): cháu chào bà — “this grandchild greets you, grandmother.” Already in the phrasebook. Confirm the pronouns for a grandmother and the player’s age.
+        { id: 'shoes-outside', by: 'elder',
+          text: 'Grandmother looks at the neat row of sandals outside the door, then at your boots, then at the floor mat where dinner is. She says nothing, loudly.',
+          expects: ['defer', 'speak'],
+          bonus: { standing: { elder: 8 }, loveThem: 2 },
+          penalty: { standing: { elder: -4 } },
+          goodText: 'You slip your boots off outside, line them up with the sandals, and say “cháu chào bà.” She hands you the rice bowl first.',
+          badText: 'You hop on one foot, tugging a boot. The cousins applaud. Grandmother is now watching your face, not your shoes.' },
+        // Custom: Cultural Atlas (Vietnamese etiquette). Feet are the dirtiest part; do not point a sole at a person. Grade B, not a WVS claim. On this dinner mat, not the tea scene: the elder here is grandmother.
+        { id: 'soles', by: 'elder',
+          text: 'You stretch out on the floor mat, relaxed. The soles of your feet now point straight at your partner’s grandmother.',
+          expects: ['defer', 'share-true'],
+          bonus: { standing: { elder: 6 } },
+          penalty: { standing: { elder: -4 } },
+          goodText: 'You fold your legs under you and say sorry. She waves it off and passes the rice herself.',
+          badText: 'You wiggle your toes “to show it’s fine.” She studies the ceiling. Your partner studies her.' },
+      ],
+      ambient: [
+        // US fact: Health & Fitness Association, grade C, gym membership. The brother is curious. No host-country claim. Dinner, because the market cast has no brother.
+        { by: 'brother', text: 'asks what a treadmill is, then why you pay for it, then why you walk on it indoors, then looks out the window at the street.', deltas: {} },
+      ],
+    },
     reward: { etiquette: 'Lễ phép', needHonored: 2 },
   },
   coffee: {
@@ -148,7 +172,7 @@ export const VIETNAM: CountryPack = {
       { said: 'She asked when the grandchildren are coming.', told: 'She asks if you are hungry.' },
     ],
     softenings: ['Your partner translates: “She says you look… healthy.” She said you were fat. It was a compliment.', 'Your partner translates: “He says welcome.” He said several things about your tones.'],
-    insidePhrases: ['the porridge tones', 'the ninth tray', 'một hai ba, babe', 'grandmother’s last fish', 'không sao, love'],
+    insidePhrases: ['the porridge tones', 'the ninth tray', 'một hai ba, babe', 'grandmother’s last fish', 'không sao, love', 'the murder podcast'], // player's true-crime habit; see HABIT_STINGS in pride.ts
   },
   flavor: {
     foreigner: 'Tây', staple: 'rice', secretTown: 'Đà Nẵng', exportBiz: 'coffee export business',
@@ -197,7 +221,8 @@ export const VIETNAM: CountryPack = {
   ],
   tabooEtiquettes: ['Lễ phép', 'Mời trà'],
   season: { from: 25, to: 31, arrives: 'The mưa phùn: weeks of cold spring drizzle, the walls sweating, nothing ever dries. A good time to have friends.', lonely: 'The drizzle has not stopped for a week. You have nobody to sit with at the café.' },
-  notes: { 2: 'September 2, National Day. Flags on every house. Your partner says to leave politics out of dinner.', 20: 'Tết is coming. The family is already arguing about the bánh chưng.', 52: 'A whole year in Hanoi. The cameras are setting up for the Tell-All.' },
+  // Week 14. Q37: having children is a duty to society, Vietnam 73% (0.728) vs US 10% (0.1021). The family would celebrate a baby. The cannon is the player's import.
+  notes: { 2: 'September 2, National Day. Flags on every house. Your partner says to leave politics out of dinner.', 14: 'You explain a gender reveal party. The mother asks what the cannon is for, and whether everyone is all right afterward.', 20: 'Tết is coming. The family is already arguing about the bánh chưng.', 52: 'A whole year in Hanoi. The cameras are setting up for the Tell-All.' },
   fights: {
     children: { title: 'A grandchild for the altar', setup: (p) => `${p}’s mother has started lighting incense for a grandchild. ${p} says it is time: someone has to carry on the family line and tend the altar after us.`, value: ['Family', 'Freedom', 'Independence'] as Value[], basis: 'children' }, // 73% vs US 10%: having children is a duty to society (Q37)
     home: { title: 'Living with the parents', setup: (p) => `${p} says that after the wedding, you will live with the parents. All of you. For good. That is what the eldest child does.`, value: ['Independence', 'Family', 'Respect'] as Value[], basis: 'family' }, // 92% say caring for parents is a child's duty (Q38)

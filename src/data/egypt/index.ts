@@ -35,8 +35,33 @@ const core: CountryPack['scenes'] = {
     id: 'dinner', archetype: 'family-meal', spec: spec('dinner', 'Friday lunch', 6, 'everyday', true), setting: 'dinner', props: { label: 'molokhia · mahshi · rice · bread' },
     endLine: 'Lunch is over. Nobody has moved from the sofa in an hour. This is the plan.',
     cast: ['partner', 'mother', 'elder', 'brother'],
-    intro: 'Friday lunch at the family flat: after prayers, everyone comes, the table cannot hold all the dishes, and your plate will never, ever be empty. Everyone will answer back.',
-    pool: {},
+    // Custom: Cultural Atlas (Egyptian etiquette). Shoes come off at home. Grade B, not a WVS claim. In the intro so it shows every lunch. No separate challenge was drafted.
+    intro: 'Friday lunch at the family flat: after prayers, everyone comes, the table cannot hold all the dishes, and your plate will never, ever be empty. Shoes come off at the door. Everyone will answer back.',
+    pool: {
+      challenges: [
+        // Dogs in Egypt are mixed and changing (Africanews: watchdogs on roofs and in yards; Grand Mufti Shawky Allam, Aug 2020, dogs are not impure). Curiosity, not disgust. REVIEW(native): the tone.
+        // The brother is not in the tea visit, so this sits at Friday lunch.
+        { id: 'dog-bed', by: 'brother',
+          text: 'The brother scrolls to your photo: your dog, asleep on your pillow. “In your bed?” He looks at your partner, who is trying not to look anywhere.',
+          expects: ['share-true', 'joke', 'ask-theirs'],
+          bonus: { standing: { brother: 6 } },
+          penalty: { standing: { brother: -3 } },
+          goodText: 'You admit the dog has a better pillow than you, then ask if the family ever kept one. He tells you about a watchdog on his uncle’s roof.',
+          badText: 'You say the dog is “basically a person.” The brother takes a long sip and lets that sit.' },
+        // Custom: Cultural Atlas (Egyptian etiquette). Leave a little on the plate to show abundance; a second helping is a compliment. Grade B, not a WVS claim. The joke is the clean-plate reflex.
+        { id: 'clean-plate', by: 'mother',
+          text: 'You eat everything and set down the fork, proud. The mother looks at the empty plate, then at the pot, then at you. “You are still hungry.” It is not a question.',
+          expects: ['defer', 'compliment'],
+          bonus: { standing: { mother: 6 }, loveThem: 2 },
+          penalty: { standing: { mother: -2 } },
+          goodText: 'You laugh, accept a second helping, and leave a little on the plate. She is delighted. You are thoroughly full.',
+          badText: 'You refuse more, politely, three times. She refills the plate anyway. This is how the evening goes.' },
+      ],
+      ambient: [
+        // US fact: Health & Fitness Association, grade C, gym membership. The brother is curious. No host-country claim. Lunch, because the market cast has no brother.
+        { by: 'brother', text: 'asks what a treadmill is, then why you pay for it, then why you walk on it indoors, then looks out the window at the street.', deltas: {} },
+      ],
+    },
     reward: { etiquette: 'Adab', needHonored: 2 },
   },
   coffee: {
@@ -50,11 +75,21 @@ const core: CountryPack['scenes'] = {
         { by: 'mother', id: 'sugar', text: '“Sugar?” She is already holding three spoons over your glass.', expects: ['defer', 'compliment', 'speak'], bonus: { standing: { mother: 7 } }, penalty: { standing: { mother: -3 } }, goodText: 'You accept all three. It is syrup. You say it is perfect. She refills it.', badText: 'You ask for no sugar. She makes it anyway “a little bit” sweet. It is not a little bit.' },
         { by: 'elder', id: 'insist', text: 'You try to leave. The grandfather insists you stay for one more glass. You are supposed to refuse, and then accept.', expects: ['defer', 'ask-theirs'], bonus: { standing: { elder: 8, mother: 4 } }, penalty: { standing: { elder: -8 } }, goodText: 'You refuse once, politely, then sit back down. He laughs: you know the dance.', badText: 'You actually leave. They are still at the door, waving, confused.' },
         { by: 'mother', id: 'kahk', text: 'A plate of ka’k, powdered with sugar, is pushed toward you with a look that says it is not optional.', expects: ['defer', 'compliment', 'joke'], bonus: { standing: { mother: 5 } }, penalty: { standing: { mother: -3 } }, goodText: 'You eat one. Then another. You are now wearing powdered sugar. She is delighted.', badText: 'You wave it away. The plate stays exactly where it is.' },
+        // Custom: Cultural Atlas (Egyptian etiquette). Pointing a toe, heel, or shoe sole at someone is impolite. Grade B, not a WVS claim.
+        { id: 'toes', by: 'elder',
+          text: 'You stretch out and cross your ankles. Your toes now point straight at the grandfather. Your partner’s eyes go very wide.',
+          expects: ['defer', 'share-true'],
+          bonus: { standing: { elder: 6 } },
+          penalty: { standing: { elder: -4 } },
+          goodText: 'You uncross, plant both feet, and say sorry. The grandfather waves it away and pours you more tea.',
+          badText: 'You wiggle your foot “to be casual.” The grandfather studies the ceiling. Your partner studies the grandfather.' },
       ],
       ambient: [
         { by: 'elder', text: 'tells you about the Cairo of his youth, when the trams ran on time. Allegedly.', deltas: {} },
         { by: 'partner', text: 'quietly shows you how to hold the hot glass: by the rim, not the middle.', deltas: { loveYou: 2, language: 1 } },
         { by: 'mother', text: 'refills a glass that was not empty.', deltas: {} },
+        // US fact: EPA WaterSense, outdoor use is about 30% of household water, up to 60% in arid regions (grade A). No comparison with Egypt. The question is only about the player's grass.
+        { by: 'elder', text: 'asks how much of your family’s land in America is grass nobody eats. You start counting. You stop counting.', deltas: {} },
       ],
     },
     hidden: ['inside-joke', 'hold-hands'],
@@ -148,7 +183,7 @@ export const EGYPT: CountryPack = {
       { said: 'She asked if the papers for the visa are ready yet.', told: 'She asks if you like the molokhia.' },
     ],
     softenings: ['Your partner translates: “She says you look… healthy.” She did not say healthy.', 'Your partner translates: “He says welcome.” It was a four-minute speech about your shoes.'],
-    insidePhrases: ['ya habibi, babe', 'a molokhia emergency', 'mashi, love', 'the insha’allah look', 'khawaga special'],
+    insidePhrases: ['ya habibi, babe', 'a molokhia emergency', 'mashi, love', 'the insha’allah look', 'khawaga special', 'the murder podcast'], // player's true-crime habit; see HABIT_STINGS in pride.ts
   },
   flavor: {
     foreigner: 'khawaga', staple: 'bread', secretTown: 'Alexandria', exportBiz: 'cotton export business',
@@ -203,7 +238,8 @@ export const EGYPT: CountryPack = {
     no: 'You won’t fast, but you’ll eat out of sight during the day. The mother appreciates the discretion.',
   },
   season: { from: 30, to: 38, arrives: 'The khamaseen, the hot spring winds, arrive: days of dust, orange skies and grit in your teeth. A good time to have friends.', lonely: 'The khamaseen blows sand against the windows all day. You have nobody to call.' },
-  notes: { 2: 'The building’s doorman, the bawab, has decided he is personally responsible for you.', 24: 'Ramadan is coming. Lanterns are going up on every balcony, and the family is planning the iftars.', 52: 'A whole year in Cairo. The cameras are setting up for the Tell-All.' },
+  // Week 14. Q37: having children is a duty to society, Egypt 67% (0.6653) vs US 10% (0.1021). The family would celebrate a baby. The cannon is the player's import.
+  notes: { 2: 'The building’s doorman, the bawab, has decided he is personally responsible for you.', 14: 'You explain a gender reveal party. The mother asks what the cannon is for, and whether everyone is all right afterward.', 24: 'Ramadan is coming. Lanterns are going up on every balcony, and the family is planning the iftars.', 52: 'A whole year in Cairo. The cameras are setting up for the Tell-All.' },
   fights: {
     work: { title: 'Whether you keep working', setup: (p) => `${p} says that after the wedding, the family expects one of you to stop working “to look after the home,” and has a clear idea which one.`, value: ['Independence', 'Ambition', 'Respect'] as Value[], basis: 'gender' }, // 89% agree men should get scarce jobs first (Q33), US 5%
     children: { title: 'When are the babies coming?', setup: (p) => `${p}’s mother has started asking every visitor to pray for “good news.” ${p} says it is time to talk about children. Now. Tonight.`, value: ['Family', 'Freedom', 'Independence'] as Value[], basis: 'children' },
