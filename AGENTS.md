@@ -30,15 +30,18 @@ a scheming partner, and ends on a Tell-All couch.
 3. **Desktop browser** (1280×720, FIT scale). Mouse first; keyboard shortcuts optional.
 4. **Playable by someone who never plays games.** Plain words, two clicks to any move,
    tips that explain, nothing locked without saying why.
-5. **Every culture claim about values, family pressure or tension is backed by the World
+5. **Never call anything a "wave" in words a player or the owner reads.** The game's units are
+   scenes and weeks. Name the survey round by its years: "World Values Survey (2017–2022)".
+   (Code comments may still say WVS Wave 7; the formal citation keeps its own title.)
+6. **Every culture claim about values, family pressure or tension is backed by the World
    Values Survey (WVS) Wave 7** and cited. Holidays, customs and words come from separate
    cultural research and need a native-speaker check. Never invent a statistic. Phrase
    culture as a tendency ("family approval tends to weigh heavily"), never a rule.
-6. **Original characters only.** No real people, no cast members from the show, no
+7. **Original characters only.** No real people, no cast members from the show, no
    copyrighted characters, no quotes from the show.
-7. **Respect, not mockery.** The joke is always on the player's ego, never on the culture.
+8. **Respect, not mockery.** The joke is always on the player's ego, never on the culture.
    No poverty-porn: every country shows its modern side too.
-8. **Saves must keep loading.** New state goes in optional fields or in `st.flags`
+9. **Saves must keep loading.** New state goes in optional fields or in `st.flags`
    (e.g. `tone.listen`), never a required field without a migration (`src/core/save.ts`).
 
 ## 2. Run, test, ship

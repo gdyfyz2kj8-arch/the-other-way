@@ -113,7 +113,7 @@ export class CharacterSelect extends Phaser.Scene {
     // one WVS fact: the biggest gap from the US, so the choice means something
     const notes = cultureNotes(id).sort((a, b) => Math.abs(b.here - b.us) - Math.abs(a.here - a.us));
     const n = notes[0];
-    this.blurb.setText(n ? `In ${p.name}, ${Math.round(n.here * 100)}% ${n.label} (US: ${Math.round(n.us * 100)}%). World Values Survey, Wave 7.` : '');
+    this.blurb.setText(n ? `In ${p.name}, ${Math.round(n.here * 100)}% ${n.label} (US: ${Math.round(n.us * 100)}%). World Values Survey, 2017–2022.` : '');
   }
 
   private start() {
