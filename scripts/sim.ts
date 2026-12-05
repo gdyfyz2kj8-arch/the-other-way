@@ -61,7 +61,7 @@ function choose(p: Policy, run: SceneRun, r: Rng): Pick {
 function fightStyle(p: Policy, run: SceneRun, r: Rng): ConflictStyle {
   if (p === 'random' || (p === 'casual' && r.next() < 0.4)) return r.pick(['submission', 'compromise', 'obliteration', 'consensus'] as ConflictStyle[]);
   if (p === 'spammer') return 'submission';
-  return run.vulnerability ? 'consensus' : 'compromise';
+  return run.vulnerability >= 2 ? 'consensus' : 'compromise';
 }
 
 function schemeChoice(p: Policy, r: Rng): SchemeChoice {

@@ -12,8 +12,16 @@ async function tapGame(page: Page, gx: number, gy: number) {
 
 /** Where a move's button is, read from the scene itself (layouts change). */
 async function tapMove(page: Page, move: string) {
-  // Wait for the previous counter-action to finish (slow machines render slower).
-  await expect.poll(() => page.evaluate(() => !(window as any).__game.scene.getScene('Social').busy), { timeout: 30000 }).toBe(true);
+  // The intro holds the wheel until a click. Clear that beat, then wait until a move can be chosen.
+  await expect.poll(async () => {
+    const s = await page.evaluate(() => {
+      const sc = (window as any).__game.scene.getScene('Social');
+      return { busy: !!sc?.busy, armed: !!sc?.continueArmed, finale: sc?.finaleButtons?.length ?? 0 };
+    });
+    if (!s.busy) return true;
+    if (s.armed && s.finale === 0) await page.keyboard.press('Space');
+    return false;
+  }, { timeout: 30000 }).toBe(true);
   // Moves live on a wheel: open the move's theme, wait for the bloom, then click the move.
   const pos = await page.evaluate((m) => (window as any).__game.scene.getScene('Social').revealMove(m), move);
   await page.waitForTimeout(350);
@@ -40,6 +48,7 @@ async function advanceBeats(page: Page) {
 
 /** End of a scene: answer the confessional if the camera is rolling, then go back. */
 async function leaveScene(page: Page, shot?: string) {
+  await advanceBeats(page);
   const sc = () => page.evaluate(() => {
     const s = (window as any).__game.scene.getScene('Social');
     return { back: !!s.backButton?.active, booth: s.confessionalButtons?.some((b: any) => b.active) };

@@ -15,7 +15,6 @@ import { isScreen, placementsIn } from '../data/gallery';
 import { bananaLine, hangRoom, hitBanana } from '../ui/wallArt';
 
 const CREDITS_SEEN = 'tow-credits-seen';
-const seenCredits = () => { try { return localStorage.getItem(CREDITS_SEEN) === '1'; } catch { return false; } };
 const markCreditsSeen = () => { try { localStorage.setItem(CREDITS_SEEN, '1'); } catch { /* private mode */ } };
 
 export class Title extends Phaser.Scene {
@@ -64,14 +63,14 @@ export class Title extends Phaser.Scene {
       unlock();
     });
 
-    await hangRoom(this, 'title', placementsIn('title').filter(isScreen), { onFound: () => count.setText(bananaLine()) });
-    if (!this.scene.isActive()) return;
-
     const saved = load();
     this.loadDetail = saved
       ? saveBlurb({ week: saved.week, partner: saved.partner, countryName: packOf(saved).name })
       : 'No saved game yet';
-    button(this, 430, 600, 340, 76, 'New game', () => { unlock(); this.newGame(!!saved); }, COLORS.teal);
+    // The menu is up before the paintings load, so a click on New game is not lost
+    // while the art is still decoding. Depth stays above the hung pictures.
+    const menu = (obj: Phaser.GameObjects.Components.Depth) => obj.setDepth(40);
+    menu(button(this, 430, 600, 340, 76, 'New game', () => { unlock(); this.newGame(!!saved); }, COLORS.teal));
     const loadBtn = button(this, 850, 600, 340, 76, 'Load game', () => {
       unlock();
       if (!saved) return;
@@ -79,15 +78,18 @@ export class Title extends Phaser.Scene {
       this.scene.start('Explore');
     });
     loadBtn.setEnabled(!!saved);
-    plateText(this, 850, 656, this.loadDetail, 18, { align: 'center', wordWrap: { width: 400 }, fontStyle: '600' }, 0.5, 0);
-    plateText(this, W / 2, 220, 'A love story. Allegedly.', 28);
-    button(this, W - 130, 40, 220, 50, '📊 About the data', () => { unlock(); this.aboutPanel(); }, COLORS.plum);
-    button(this, W - 130, 108, 240, 50, 'Mushroom Park', () => { unlock(); this.scene.start('Finale', { visit: true }); }, COLORS.plum);
-    button(this, 130, 40, 220, 50, '❓ How to play', () => { unlock(); showGuide(this, HOW_TO_PLAY); }, COLORS.teal);
-    button(this, 130, 108, 220, 50, 'Credits', () => { unlock(); this.showCredits(false); }, COLORS.plum);
+    menu(loadBtn);
+    menu(plateText(this, 850, 656, this.loadDetail, 18, { align: 'center', wordWrap: { width: 400 }, fontStyle: '600' }, 0.5, 0));
+    menu(plateText(this, W / 2, 220, 'A love story. Allegedly.', 28));
+    menu(button(this, W - 130, 40, 220, 50, '📊 About the data', () => { unlock(); this.aboutPanel(); }, COLORS.plum));
+    menu(button(this, W - 130, 108, 240, 50, 'Mushroom Park', () => { unlock(); this.scene.start('Finale', { visit: true }); }, COLORS.plum));
+    menu(button(this, 130, 40, 220, 50, '❓ How to play', () => { unlock(); showGuide(this, HOW_TO_PLAY); }, COLORS.teal));
+    menu(button(this, 130, 108, 220, 50, 'Credits', () => { unlock(); this.showCredits(false); }, COLORS.plum));
     mountVoiceToggle(this, W / 2, 40);
     mountDebugPanel(this);
-    if (!seenCredits()) this.showCredits(true);
+    // Credits open only from the Credits button. A first visit should not cover the title.
+    await hangRoom(this, 'title', placementsIn('title').filter(isScreen), { onFound: () => count.setText(bananaLine()) });
+    if (!this.scene.isActive()) return;
   }
 
   /** Shown once at the start, and again from the Credits button. Ink on a cream plate. */

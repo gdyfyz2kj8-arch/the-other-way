@@ -41,6 +41,9 @@ export class Explore extends Phaser.Scene {
   private tile: Tile = [5, 9];
   private walkGen = 0;
   private toast?: InkPlate;
+  private mapLabels: InkPlate[] = [];
+  /** Set when a place-name was clicked, so arriving nearby still opens that place. */
+  private enterSpot: Hotspot | null = null;
   /** The line currently shown at the bottom of the map (tests read this). */
   mapLine = '';
   private pack!: CountryPack;
@@ -79,6 +82,8 @@ export class Explore extends Phaser.Scene {
     // Fit the compound by scaling the map, not the camera. A zoomed camera
     // drags the buttons out from under the cursor.
     this.fitMap(world);
+    this.frameOpen(world);
+    this.clampLabels(world);
 
     // A click that began on a button (for example Close) must not also walk the map
     // after that button removes itself.
@@ -92,9 +97,13 @@ export class Explore extends Phaser.Scene {
       const localX = (p.x - world.x) / world.scaleX;
       const localY = (p.y - world.y) / world.scaleY;
       const { tx, ty } = screenToIso(localX - ORIGIN.x, localY - ORIGIN.y);
-      this.walkTo([tx, ty]);
+      const near = this.openHotspots().find((h) => Math.abs(h.tile[0] - tx) + Math.abs(h.tile[1] - ty) <= 1);
+      this.walkTo(near ? near.tile : [tx, ty]);
     });
 
+    const unlock = () => voice.unlock();
+    this.input.on('pointerdown', unlock);
+    this.input.keyboard?.on('keydown', unlock);
     voice.stop();
     const progress = st.sceneProgress;
     if (progress && progress.sceneId && progress.week === st.week) {
@@ -137,6 +146,42 @@ export class Explore extends Phaser.Scene {
     const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
     world.setScale(zoom);
     world.setPosition(W / 2 - cx * zoom, H / 2 - cy * zoom);
+  }
+
+  /** The places you can walk into this week. */
+  private openHotspots(): Hotspot[] {
+    const st = session.state!;
+    return this.pack.map.hotspots.filter((h) => {
+      const hol = holidayThisWeek(this.pack, st.week, st.flags);
+      const id = h.scene === 'holiday' ? hol?.id : h.scene;
+      return !!id && availability(st, id).open;
+    });
+  }
+
+  /** Keep the glowing place on screen when the map first appears. */
+  private frameOpen(world: Phaser.GameObjects.Container) {
+    const open = this.openHotspots()[0];
+    if (!open) return;
+    const { x, y } = isoToScreen(open.tile[0], open.tile[1]);
+    const sx = world.x + (ORIGIN.x + x) * world.scaleX;
+    const sy = world.y + (ORIGIN.y + y) * world.scaleY;
+    if (sx < 180 || sx > W - 180) world.x += W / 2 - sx;
+    if (sy < 140 || sy > H - 220) world.y += (H / 2 - 40) - sy;
+  }
+
+  /** Long place-names stay inside the screen after the map is scaled. */
+  private clampLabels(world: Phaser.GameObjects.Container) {
+    const scale = world.scaleX || 1;
+    for (const label of this.mapLabels) {
+      const half = label.width / 2;
+      const left = world.x + (label.x - half) * scale;
+      const right = world.x + (label.x + half) * scale;
+      if (right > W - 12) label.x -= (right - (W - 12)) / scale;
+      if (left < 12) label.x += (12 - left) / scale;
+      const screenX = world.x + label.x * scale;
+      const screenTop = world.y + (label.y - label.height) * scale;
+      if (screenTop < 176 && screenX < 470) label.y += (176 - screenTop) / scale + 6;
+    }
   }
 
   private drawMap(world: Phaser.GameObjects.Container) {
@@ -184,9 +229,11 @@ export class Explore extends Phaser.Scene {
       label.setInteractive({ useHandCursor: true });
       label.on('pointerup', (p: Phaser.Input.Pointer) => {
         p.event?.stopPropagation?.();
-        this.walkTo(h.tile);
+        this.enterSpot = h;
+        this.walkTo(h.tile, true);
       });
       world.add(label);
+      this.mapLabels.push(label);
       placed.push({ label, x: ORIGIN.x + x, y: ORIGIN.y + y - 78, w: Math.max(120, label.width + 8), h: label.height + 6 });
     }
     const shifted = separateLabels(placed.map((p) => ({ x: p.x, y: p.y, w: p.w, h: p.h })));
@@ -222,12 +269,20 @@ export class Explore extends Phaser.Scene {
     return c;
   }
 
-  private walkTo(target: Tile) {
+  private walkTo(target: Tile, fromLabel = false) {
+    if (!fromLabel) this.enterSpot = null;
     if (!this.player?.active) return;
     const gen = ++this.walkGen;
     this.tweens.killTweensOf(this.player);
-    const path = findPath(this.pack.map.grid, this.tile, target).slice(1);
-    if (!path.length) return;
+    const full = findPath(this.pack.map.grid, this.tile, target);
+    const end = full[full.length - 1];
+    const reached = !!end && end[0] === target[0] && end[1] === target[1];
+    if (!reached) this.say("You can't get all the way there. You stop at the nearest open ground.");
+    const path = full.slice(1);
+    if (!path.length) {
+      if (fromLabel) this.arrive();
+      return;
+    }
     const step = () => {
       if (gen !== this.walkGen) return;
       const next = path.shift();
@@ -248,7 +303,9 @@ export class Explore extends Phaser.Scene {
     const st = session.state!;
     st.pos.tile = this.tile;
     saveNow();
-    const spot: Hotspot | undefined = this.pack.map.hotspots.find((h) => h.tile[0] === this.tile[0] && h.tile[1] === this.tile[1]);
+    const stoodOn = this.pack.map.hotspots.find((h) => h.tile[0] === this.tile[0] && h.tile[1] === this.tile[1]);
+    const spot: Hotspot | undefined = stoodOn ?? this.enterSpot ?? undefined;
+    this.enterSpot = null;
     if (!spot) return;
     let sceneId: string = spot.scene;
     if (spot.scene === 'holiday') {

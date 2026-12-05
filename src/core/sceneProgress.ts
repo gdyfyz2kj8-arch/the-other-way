@@ -18,6 +18,8 @@ export interface SceneProgress {
   honored: number;
   vulnerability: number;
   challenge: Challenge | null;
+  /** Who asked. Missing on saves written before this field. */
+  challengeBy?: string | null;
   local: [string, number][];
   nextTopic: Topic;
   nextWordId: string | null;

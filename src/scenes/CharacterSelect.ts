@@ -24,7 +24,7 @@ export class CharacterSelect extends Phaser.Scene {
 
   create() {
     this.add.rectangle(0, 0, W, H, COLORS.dark).setOrigin(0);
-    plateText(this, W / 2, 32, 'Who falls in love this time?\nThese cards are you. Pick one.', 26, { fontFamily: DISPLAY, align: 'center', lineSpacing: 4 });
+    plateText(this, W / 2, 6, 'Who falls in love this time?\nThese cards are you. Pick one.', 22, { fontFamily: DISPLAY, align: 'center', wordWrap: { width: 520 }, lineSpacing: 2 }, 0.5, 0);
     button(this, 110, 34, 160, 56, '↻ Reroll', () => this.roll(), COLORS.teal);
     this.go = button(this, W - 170, 34, 300, 56, 'Pick yourself first', () => this.start());
     this.go.setEnabled(false);
@@ -64,7 +64,8 @@ export class CharacterSelect extends Phaser.Scene {
     const vals = text(this, 0, 58, `Values\n${p.values.join(' · ')}`, 16, INK, { align: 'center', wordWrap: { width: CARD_W - 20 } }).setOrigin(0.5, 0);
     const traits = text(this, 0, vals.y + vals.height + 8, p.traits.join(', '), 16, INK_MUTED).setOrigin(0.5, 0);
     const money = text(this, 0, traits.y + traits.height + 8, `$${p.money.toLocaleString()} saved`, 16, INK_MUTED).setOrigin(0.5, 0);
-    const secret = text(this, 0, money.y + money.height + 6, `Your secret: ${SECRETS[drawSecret(p.seed)].label}`, 15, INK).setOrigin(0.5, 0);
+    const secret = text(this, 0, money.y + money.height + 8, `Your secret: ${SECRETS[drawSecret(p.seed)].label}`, 14, INK, { align: 'center', wordWrap: { width: CARD_W - 36 } }).setOrigin(0.5, 0);
+    if (secret.y + secret.height > CARD_H / 2 - 16) secret.setY(CARD_H / 2 - 16 - secret.height);
     c.add([bg, face, name, town, vals, traits, money, secret]);
     c.setSize(CARD_W, CARD_H).setInteractive({ useHandCursor: true });
     c.on('pointerup', () => {

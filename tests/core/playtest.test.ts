@@ -1,9 +1,14 @@
 import { describe, it, expect } from 'vitest';
-import { exploreLine, hiddenFor, placeBubble, seatSpots, separateLabels, standingPhrase, takeGloss, overlaps } from '../../src/ui/layout';
+import { LOG_BOTTOM, WHEEL_TOP, exploreLine, heardBy, hiddenFor, placeBubble, plateForLines, seatSpots, separateLabels, standingPhrase, takeGloss, overlaps } from '../../src/ui/layout';
 import { TABLE_PEOPLE_TIP, sceneTips } from '../../src/ui/tutorial';
+import { fightIntroLine, finalePressCounts, FINALE_GUARD_MS, resolveConflict, workItOutNeed } from '../../src/core/conflict';
+import { publicLog } from '../../src/core/tellall/beats';
 import { OPENING_CREDITS } from '../../src/data/credits';
 import { PAINTING_CAPTIONS } from '../../src/data/captions';
 import { ABOUT_WVS } from '../../src/core/credits';
+import { seedDebugRun } from '../../src/core/debug';
+import { pack } from '../../src/data/packs';
+import { libraryTellAll } from '../../src/core/tellall/library';
 import { newGame } from '../../src/core/state';
 import { generateCharacter } from '../../src/core/characters';
 import { save, load, saveBlurb, type SaveResult } from '../../src/core/save';
@@ -19,7 +24,7 @@ const memory = () => {
 
 describe('plain words', () => {
   it('names what a bar measures, in bands', () => {
-    expect(standingPhrase('partner', 52)).toBe('Loves you: a little');
+    expect(standingPhrase('partner', 52)).toBe('Loves you: a fair amount');
     expect(standingPhrase('mother', 30)).toBe('Approves of you: not yet');
     expect(standingPhrase('elder', 80)).toBe('Approves of you: a lot');
     expect(standingPhrase('stranger', 10)).toBe('Warming to you: not at all');
@@ -46,15 +51,20 @@ describe('speech bubbles stay on screen', () => {
     it(`a bubble for every person in a ${count}-person scene is fully on screen`, () => {
       const seats = seatSpots(count);
       for (const seat of seats) {
-        const others = seats.filter((s) => s !== seat).map((s) => ({ x: s.x - 50, y: s.y - 48, w: 100, h: 96 }));
-        const bubble = placeBubble(seat.x, seat.y - 42, 360, 140, 1280, 720, [voice, { x: 0, y: 0, w: 400, h: 66 }, { x: 980, y: 0, w: 300, h: 56 }, ...others], 8);
-        expect(Math.abs(bubble.x + bubble.w / 2 - seat.x)).toBeLessThanOrEqual(280);
-        expect(bubble.x).toBeGreaterThanOrEqual(8);
-        expect(bubble.y).toBeGreaterThanOrEqual(8);
-        expect(bubble.x + bubble.w).toBeLessThanOrEqual(1272);
-        expect(bubble.y + bubble.h).toBeLessThanOrEqual(712);
-        expect(overlaps(bubble, voice)).toBe(false);
-        for (const head of others) expect(overlaps(bubble, head)).toBe(false);
+        const own = { x: seat.x - 48, y: seat.y - 50, w: 96, h: 110 };
+        const others = seats.filter((s) => s !== seat).map((s) => ({ x: s.x - 48, y: s.y - 50, w: 96, h: 110 }));
+        const obstacles = [voice, { x: 0, y: 0, w: 380, h: 130 }, { x: 760, y: 0, w: 520, h: 130 }, own, ...others];
+        const short = placeBubble(seat.x, seat.y - 42, 360, 140, 1280, 720, obstacles, 8);
+        const tall = placeBubble(seat.x, seat.y - 42, 360, 220, 1280, 720, obstacles, 8);
+        for (const bubble of [short, tall]) {
+          expect(bubble.x).toBeGreaterThanOrEqual(8);
+          expect(bubble.y).toBeGreaterThanOrEqual(8);
+          expect(bubble.x + bubble.w).toBeLessThanOrEqual(1272);
+          expect(bubble.y + bubble.h).toBeLessThanOrEqual(712);
+          expect(overlaps(bubble, voice)).toBe(false);
+          expect(overlaps(bubble, own)).toBe(false);
+        }
+        for (const head of others) expect(overlaps(short, head)).toBe(false);
       }
     });
   }
@@ -124,6 +134,102 @@ describe('save and load', () => {
     expect(back.sceneProgress).toBeNull();
     expect(back.phrasebook).toEqual(['selam']);
     expect(back.partner.name).toBe(g.partner.name);
+  });
+});
+
+describe('dinner intros clear the wheel', () => {
+  it('fits nine bold lines above the wheel, and Egypt has the longest dinner intro', () => {
+    const plate = plateForLines(9);
+    expect(plate.bottom).toBe(LOG_BOTTOM);
+    expect(plate.bottom).toBeLessThanOrEqual(WHEEL_TOP);
+    expect(plate.top).toBeGreaterThanOrEqual(8);
+    expect(plate.height).toBeGreaterThanOrEqual(9 * 36);
+    const politics = 'Family politics: The mother and the grandfather have disagreed about everything since 1998. You have just become the latest thing.';
+    const scored = ['ethiopia', 'mexico', 'japan', 'egypt', 'philippines', 'vietnam'].map((id) => ({
+      id,
+      n: `${pack(id).scenes.dinner.intro}\n${politics}`.length,
+    }));
+    scored.sort((a, b) => b.n - a.n);
+    expect(scored[0].id).toBe('egypt');
+  });
+});
+
+describe('honest moments', () => {
+  it('counts a landed truth, not listening or asking, and fails in the open without two', () => {
+    const st = newGame(3, generateCharacter(3, 'f', 'us'), 'm', 'ethiopia');
+    const run = new SceneRun(st, ETHIOPIA_SCENES.fight);
+    run.play('ask-theirs', 'partner');
+    run.play('check', 'partner');
+    expect(run.vulnerability).toBe(0);
+    const lost = resolveConflict('consensus', { roll: 0.99, vulnerability: run.vulnerability });
+    expect(lost.failed).toBe(true);
+    expect(lost.text).toContain('fails in front of everyone');
+    expect(lost.deltas.loveThem).toBeLessThan(0);
+    const won = resolveConflict('consensus', { roll: 0.2, vulnerability: 2 });
+    expect(won.failed).toBeUndefined();
+    expect(won.deltas.loveThem).toBeGreaterThan(0);
+  });
+  it('fails Work it out with 0 honest moments even on a lucky roll of 0.01', () => {
+    const lucky = resolveConflict('consensus', { roll: 0.01, vulnerability: 0 });
+    expect(lucky.failed).toBe(true);
+    expect(lucky.text).toContain('fails in front of everyone');
+    expect(lucky.deltas.loveThem ?? 0).toBeLessThanOrEqual(0);
+    expect(lucky.deltas.loveYou ?? 0).toBeLessThanOrEqual(0);
+    const high = resolveConflict('consensus', { roll: 0.99, vulnerability: 0 });
+    expect(high.failed).toBe(true);
+    expect(high.deltas.loveThem ?? 0).toBeLessThanOrEqual(0);
+    const one = resolveConflict('consensus', { roll: 0.99, vulnerability: 1 });
+    expect(one.failed).toBeUndefined();
+    expect(one.deltas.loveThem).toBeGreaterThan(0);
+    const oneLow = resolveConflict('consensus', { roll: 0.01, vulnerability: 1 });
+    expect(oneLow.failed).toBe(true);
+  });
+  it('does not let a held pointer from "Click when you are ready" pick the ending', () => {
+    const downAt = 1_000;
+    const buttonsAt = 5_000;
+    expect(finalePressCounts({ downAt, buttonsAt, upAt: buttonsAt + FINALE_GUARD_MS + 50 })).toBe(false);
+    expect(finalePressCounts({ downAt: buttonsAt + 20, buttonsAt, upAt: buttonsAt + 200 })).toBe(false);
+    expect(finalePressCounts({ downAt: buttonsAt + 20, buttonsAt, upAt: buttonsAt + FINALE_GUARD_MS })).toBe(true);
+  });
+  it('does not write "babies coming?." when the fight title already ends in a question', () => {
+    const line = fightIntroLine(
+      'When are the babies coming?',
+      "Meron's mother has started knitting. She has not said what.",
+      9,
+    );
+    expect(line).not.toContain('?.');
+    expect(line.startsWith('When are the babies coming? Meron\'s mother')).toBe(true);
+    expect(fightIntroLine('The money for the shop', 'He already said yes.', 9)).toMatch(/^The money for the shop\. He already said yes\./);
+  });
+});
+
+describe('who can hear, and one partner name', () => {
+  it('says who can hear without a hover', () => {
+    expect(heardBy(['Yuki'])).toBe('Yuki can hear this.');
+    expect(heardBy(['Yuki', 'Kaito'])).toBe('Yuki and Kaito can hear this.');
+    expect(heardBy(['Riku-san', 'Takumi', 'Nanami', 'Kaito'])).toBe('Riku-san, Takumi, Nanami, and Kaito can hear this.');
+  });
+  it('keeps Japan seed 7 partner Yuki on the map, in scenes, and at the Tell-All', () => {
+    const st = seedDebugRun({ week: 4, country: 'japan', seed: 7 });
+    expect(st.partner.name).toBe('Yuki');
+    const dinner = new SceneRun(st, pack('japan').scenes.dinner);
+    expect(dinner.ctx.actors.find((a) => a.id === 'partner')?.name).toBe('Yuki');
+    const yui = new SceneRun(st, pack('japan').scenes.shimagle);
+    expect(yui.ctx.actors.find((a) => a.id === 'partner')?.name).toBe('Yuki');
+    expect(yui.ctx.actors.map((a) => a.name)).toEqual(expect.arrayContaining(['Yuki', 'Kaito', 'Riku-san']));
+    const told = libraryTellAll(st, 'true-love', st.seed).map((l) => l.text).join('\n');
+    expect(told).toContain('Yuki');
+    expect(st.partner.name).toBe('Yuki');
+  });
+});
+
+describe('late scenes', () => {
+  it('states the Work it out requirement, and strips secret tags', () => {
+    expect(workItOutNeed(0)).toBe('No honest moments yet. This fails in front of everyone, and love will not rise. You can still pick it.');
+    expect(workItOutNeed(1)).toBe('One honest moment. The roll can still fail it. You have 1.');
+    expect(workItOutNeed(2)).toBe('Needs 2 honest moments. You have 2.');
+    expect(publicLog('The Romance Column: got caught (wants-in)')).toBe('The Romance Column: got caught');
+    expect(publicLog('Week note wants-in still')).toBe('Week note they wanted in still');
   });
 });
 

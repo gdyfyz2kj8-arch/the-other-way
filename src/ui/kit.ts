@@ -54,8 +54,8 @@ export function plateText(
   const g = scene.add.graphics();
   const c = scene.add.container(x, y, [g, t]);
   const draw = () => {
-    const w = Math.max(t.width + 18, 28);
-    const h = Math.max(t.height + 12, 22);
+    const w = Math.max(t.width + 36, 36);
+    const h = Math.max(t.height + 20, 28);
     const ox = (0.5 - originX) * w;
     const oy = (0.5 - originY) * h;
     g.clear();

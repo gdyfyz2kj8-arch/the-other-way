@@ -52,6 +52,8 @@ export interface WheelOpts {
   hint: (m: Move) => string;
   onPick: (m: Move) => void;
   onHint: (s: string) => void;
+  /** Shown whenever the wheel is up, not only while the pointer is over a move. */
+  audience?: () => string;
   /** After-dark scenes keep cream on teal. Every other scene uses ink on cream. */
   tone?: Tone;
 }
@@ -94,7 +96,8 @@ export function makeWheel(scene: Phaser.Scene, o: WheelOpts) {
     spots.clear();
     open = t;
     drawHub(!!t);
-    o.onHint(t ? t.blurb : '');
+    const rest = (blurb = '') => [blurb, o.audience?.() ?? ''].filter(Boolean).join('\n');
+    o.onHint(t ? rest(t.blurb) : rest());
     type Item = { label: string; color: number; act: () => void; hint: string; move?: Move; tag?: string; off?: string | null };
     const items: Item[] = t
       ? t.moves.map((m) => {
@@ -118,15 +121,15 @@ export function makeWheel(scene: Phaser.Scene, o: WheelOpts) {
         b.add(text(scene, 0, 14, it.tag, 16, inkFor(hexOf(it.color)), { fontStyle: '700' }).setOrigin(0.5));
       }
       b.on('pointerover', () => o.onHint(it.hint));
-      b.on('pointerout', () => o.onHint(open ? open.blurb : ''));
+      b.on('pointerout', () => o.onHint(open ? rest(open.blurb) : rest()));
       root.add(b);
       choices.push(b);
       if (it.move) spots.set(it.move, p);
       // bloom out from the hub: gentle, short, no bounce
       const alpha = 1;
-      b.setAlpha(0).setScale(0.6);
+      b.setPosition(p.x, p.y).setAlpha(0);
       if (it.off) { b.setInteractive(); b.off('pointerup'); } // still hoverable, so it can say why
-      scene.tweens.add({ targets: b, x: p.x, y: p.y, alpha, scale: 1, duration: 200, ease: 'Cubic.easeOut', delay: k * 25 });
+      scene.tweens.add({ targets: b, alpha, duration: 160, delay: k * 20 });
     });
     applyEnabled();
   };

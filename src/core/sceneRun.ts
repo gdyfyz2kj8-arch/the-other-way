@@ -48,6 +48,9 @@ export class SceneRun {
   private readonly culture: (typeof CULTURES)[string];
   stranger: Friend | null = null;
   challenge: Challenge | null = null;
+  /** Who asked the open challenge. The result is about them only if you answer them. */
+  challengeBy: string | null = null;
+  private prevShown = '';
   honored = 0;
   vulnerability = 0; // honest moments that landed (for consensus in a big fight)
   nextTopic: Topic = 'food';
@@ -87,8 +90,11 @@ export class SceneRun {
       else if (who === 'vendor') c = this.unique((n) => generateCharacter(st.seed + st.week * 17 + n, 'm', st.country));
       else if (who === 'stranger') { this.stranger = this.unique((n) => meetFriend(st.seed + st.week * 29 + n, def.reward?.friend ?? 'chance', st.country)); c = this.stranger; }
       else if (who === 'advocate') {
-        const base = this.unique((n) => generateCharacter(st.seed + 404 + n, 'm', st.country));
-        c = { ...base, name: this.pack.advocate.title(base.name), age: 68 };
+        if (!st.goBetween) {
+          const base = this.unique((n) => generateCharacter(st.seed + 404 + n, 'm', st.country));
+          st.goBetween = { ...base, name: this.pack.advocate.title(base.name), age: 68 };
+        }
+        c = st.goBetween;
         this.local.set('advocate', 50);
       } else c = st.relatives.find((r) => r.id === who);
       if (!c) continue;
@@ -149,6 +155,7 @@ export class SceneRun {
         st.log.push({ week: st.week, kind: 'cold-war', text: `A cold war with ${actor.name} began`, weight: 8 });
       }
       this.challenge = null;
+      this.challengeBy = null;
     } else if (this.challenge?.id.startsWith('cut:') && this.cutIn) {
       const ans = answerCut(this.cutIn, m, st.partner.name);
       this.applyDeltas(ans.deltas, scale);
@@ -156,15 +163,27 @@ export class SceneRun {
       lines.push(mark + ans.text);
       st.log.push({ week: st.week, kind: 'cut-in', text: ans.log, weight: ans.weight });
       this.challenge = null;
+      this.challengeBy = null;
       this.cutIn = null;
       this.cutVoiceId = null;
     } else if (this.challenge) {
+      const asked = this.challengeBy;
+      const asker = this.ctx.actors.find((a) => a.id === asked)?.name;
       const ch = resolveChallenge(this.challenge, m);
       this.applyDeltas(ch.deltas, scale);
       if (ch.honored) this.honored += 1;
-      lines.push((ch.honored ? 'You gave them what the moment needed. ' : 'That was not what they were hoping for. ') + ch.text);
-      st.log.push({ week: st.week, kind: 'challenge', text: `${this.challenge.id}: ${ch.honored ? 'honored' : 'fumbled'}`, weight: ch.honored ? 4 : 6 });
+      const aimedElsewhere = !!(asked && target !== asked);
+      if (aimedElsewhere) {
+        lines.push(asker ? `You left ${asker} waiting.` : 'You left that question waiting.');
+      } else {
+        const lead = ch.honored
+          ? (asker ? `You gave ${asker} what the moment needed. ` : 'You gave them what the moment needed. ')
+          : (asker ? `${asker} hoped for something else. ` : 'That was not what they were hoping for. ');
+        lines.push(lead + ch.text);
+      }
+      st.log.push({ week: st.week, kind: 'challenge', text: `${this.challenge.id}: ${aimedElsewhere ? 'aimed elsewhere' : ch.honored ? 'honored' : 'fumbled'}`, weight: ch.honored ? 4 : 6 });
       this.challenge = null;
+      this.challengeBy = null;
     }
 
     const forbidden = forbiddenMove(this.def, m, target);
@@ -227,7 +246,10 @@ export class SceneRun {
     st.log.push({ week: st.week, kind: 'move', text: `${MOVE_LABELS[m]} → ${who}: ${r.outcome}`, weight: r.outcome === 'offend' ? 7 : r.outcome === 'land' ? 3 : 2 });
 
     const mark = seen === 'land' ? 'That landed. ' : seen === 'offend' ? 'That went badly. ' : 'Not much changed. ';
-    lines.push(mark + shown + (r.adaptation ? '  (Adapting, not changing who you are.)' : '') + (coined ? `  New inside phrase: "${coined}"` : ''));
+    let sentence = mark + shown + (r.adaptation ? '  (Adapting, not changing who you are.)' : '') + (coined ? `  New inside phrase: "${coined}"` : '');
+    if (sentence === this.prevShown) sentence = `${who}: ${sentence}`;
+    this.prevShown = sentence;
+    lines.push(sentence);
     lines.push(...this.notes.splice(0));
     this.last = { move: m, target, outcome: r.outcome, seen };
     return { ok: true, text: lines.join('\n'), outcome: r.outcome, seen, missed };
@@ -321,6 +343,7 @@ export class SceneRun {
       }
     }
     this.challenge = c.challenge ?? null;
+    this.challengeBy = c.challenge ? c.actorId : null;
     this.st.log.push({ week: this.st.week, kind: 'counter', text: say, weight: 1 });
     const id = slot ? voiceId(this.pack.id, slot.slot === '@scene' ? this.def.id : slot.slot, slot.speaker, slot.key) : null;
     const by = c.actorId;
@@ -345,6 +368,7 @@ export class SceneRun {
       honored: this.honored,
       vulnerability: this.vulnerability,
       challenge: this.challenge,
+      challengeBy: this.challengeBy,
       local: [...this.local.entries()],
       nextTopic: this.nextTopic,
       nextWordId: this.nextWord?.id ?? null,
@@ -374,6 +398,7 @@ export class SceneRun {
     this.honored = p.honored;
     this.vulnerability = p.vulnerability;
     this.challenge = p.challenge;
+    this.challengeBy = p.challengeBy ?? null;
     this.local.clear();
     for (const [id, value] of p.local) this.local.set(id, value);
     this.nextTopic = p.nextTopic;
@@ -408,6 +433,7 @@ export class SceneRun {
     const st = this.st;
     this.ctx.ap = 0;
     this.challenge = null;
+    this.challengeBy = null;
     const sincere = st.partner.motive === 'sincere';
     const p = st.partner.name;
     st.flags.confronted = true;
@@ -448,6 +474,7 @@ export class SceneRun {
   endFight(style: ConflictStyle): string {
     const st = this.st;
     this.challenge = null;
+    this.challengeBy = null;
     const res = resolveConflict(style, { roll: this.rng.next(), vulnerability: this.vulnerability });
     this.ctx.ap = 0;
     this.applyDeltas(res.deltas, stakesScale(this.def.spec.stakes));
