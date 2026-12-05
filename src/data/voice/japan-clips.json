@@ -1,6 +1,6 @@
 {
   "country": "japan",
-  "note": "spokenText is the recording (English plus a short Japanese phrase) and is shown as the subtitle. Filenames use the game ids. ttsText is the manifest line the id is tied to.",
+  "note": "spokenText is the recording (English plus a short Japanese phrase) and is shown as the subtitle. Filenames use the game ids. ttsText is the manifest line the id is tied to. Partner lines added after the first Japan set still need a native-speaker check, including the short Japanese phrases.",
   "lines": [
     {
       "id": "japan.coffee.elder.a01",
@@ -1072,6 +1072,454 @@
       "voices": {
         "m": "Sho - Gentle Explainer",
         "f": "RIE - Soft & Sweet Japanese Voice"
+      }
+    },
+    {
+      "id": "japan.coffee.partner.a01",
+      "provisionalId": "japan.coffee.partner.a01",
+      "speaker": "partner",
+      "ttsText": "Your partner quietly shows you how to sit: knees under, back straight, feet already going numb.",
+      "spokenText": "Your partner quietly shows you how to sit: knees under, back straight, feet already going numb. 正座、こうして。",
+      "gameText": "Your partner quietly shows you how to sit: knees under, back straight, feet already going numb.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "jdFcWEuOv3RfYMAPYTm4",
+        "f": "SWIybEeLjrgjri3ZyY16"
+      }
+    },
+    {
+      "id": "japan.confrontation.partner.a01",
+      "provisionalId": "japan.confrontation.partner.a01",
+      "speaker": "partner",
+      "ttsText": "Your partner checks their phone. Then turns it face down.",
+      "spokenText": "Your partner checks their phone. Then turns it face down. 何でもない。",
+      "gameText": "Your partner checks their phone. Then turns it face down.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "jdFcWEuOv3RfYMAPYTm4",
+        "f": "SWIybEeLjrgjri3ZyY16"
+      }
+    },
+    {
+      "id": "japan.confrontation.partner.tears",
+      "provisionalId": "japan.confrontation.partner.tears",
+      "speaker": "partner",
+      "ttsText": "They start to cry. Real or not, you can’t tell.",
+      "spokenText": "They start to cry. Real or not, you can’t tell. ごめん……。",
+      "gameText": "They start to cry. Real or not, you can’t tell.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "jdFcWEuOv3RfYMAPYTm4",
+        "f": "SWIybEeLjrgjri3ZyY16"
+      }
+    },
+    {
+      "id": "japan.confrontation.partner.turn-it",
+      "provisionalId": "japan.confrontation.partner.turn-it",
+      "speaker": "partner",
+      "ttsText": "And what about YOUR secrets? Hm?",
+      "spokenText": "And what about YOUR secrets? Hm? あなたの秘密は？",
+      "gameText": "And what about YOUR secrets? Hm?",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "jdFcWEuOv3RfYMAPYTm4",
+        "f": "SWIybEeLjrgjri3ZyY16"
+      }
+    },
+    {
+      "id": "japan.fight.partner.a01",
+      "provisionalId": "japan.fight.partner.a01",
+      "speaker": "partner",
+      "ttsText": "Your partner paces to the window and back.",
+      "spokenText": "Your partner paces to the window and back. ちょっと待って。",
+      "gameText": "Your partner paces to the window and back.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "jdFcWEuOv3RfYMAPYTm4",
+        "f": "SWIybEeLjrgjri3ZyY16"
+      }
+    },
+    {
+      "id": "japan.fight.partner.a02",
+      "provisionalId": "japan.fight.partner.a02",
+      "speaker": "partner",
+      "ttsText": "Your partner switches to Japanese, mid-sentence, on the angriest part.",
+      "spokenText": "Your partner switches to Japanese, mid-sentence, on the angriest part. もう、わかってない！",
+      "gameText": "Your partner switches to Japanese, mid-sentence, on the angriest part.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "jdFcWEuOv3RfYMAPYTm4",
+        "f": "SWIybEeLjrgjri3ZyY16"
+      }
+    },
+    {
+      "id": "japan.fight.partner.a03",
+      "provisionalId": "japan.fight.partner.a03",
+      "speaker": "partner",
+      "ttsText": "Your partner goes very quiet and very polite, which is worse than shouting.",
+      "spokenText": "Your partner goes very quiet and very polite, which is worse than shouting. ……お気になさらず。",
+      "gameText": "Your partner goes very quiet and very polite, which is worse than shouting.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "jdFcWEuOv3RfYMAPYTm4",
+        "f": "SWIybEeLjrgjri3ZyY16"
+      }
+    },
+    {
+      "id": "japan.fight.partner.silence",
+      "provisionalId": "japan.fight.partner.silence",
+      "speaker": "partner",
+      "ttsText": "They go quiet and look at the floor for a long time.",
+      "spokenText": "They go quiet and look at the floor for a long time. ……何も言えない。",
+      "gameText": "They go quiet and look at the floor for a long time.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "jdFcWEuOv3RfYMAPYTm4",
+        "f": "SWIybEeLjrgjri3ZyY16"
+      }
+    },
+    {
+      "id": "japan.hanami.partner.a01",
+      "provisionalId": "japan.hanami.partner.a01",
+      "speaker": "partner",
+      "ttsText": "Your partner catches a falling petal and puts it in your hand.",
+      "spokenText": "Your partner catches a falling petal and puts it in your hand. 桜、きれいでしょ。",
+      "gameText": "Your partner catches a falling petal and puts it in your hand.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "jdFcWEuOv3RfYMAPYTm4",
+        "f": "SWIybEeLjrgjri3ZyY16"
+      }
+    },
+    {
+      "id": "japan.interrupt.partner.cover-money",
+      "provisionalId": "japan.interrupt.partner.cover-money",
+      "speaker": "partner",
+      "ttsText": "They’re very interested in the company.",
+      "spokenText": "They’re very interested in the company. 会社に興味があるんです。",
+      "gameText": "They’re very interested in the company.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "jdFcWEuOv3RfYMAPYTm4",
+        "f": "SWIybEeLjrgjri3ZyY16"
+      }
+    },
+    {
+      "id": "japan.interrupt.partner.cover-secret",
+      "provisionalId": "japan.interrupt.partner.cover-secret",
+      "speaker": "partner",
+      "ttsText": "Osaka was a long time ago.",
+      "spokenText": "Osaka was a long time ago. 大阪は昔の話です。",
+      "gameText": "Osaka was a long time ago.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "jdFcWEuOv3RfYMAPYTm4",
+        "f": "SWIybEeLjrgjri3ZyY16"
+      }
+    },
+    {
+      "id": "japan.interrupt.partner.cover-visa",
+      "provisionalId": "japan.interrupt.partner.cover-visa",
+      "speaker": "partner",
+      "ttsText": "The papers are all in hand.",
+      "spokenText": "The papers are all in hand. 書類は全部そろってます。",
+      "gameText": "The papers are all in hand.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "jdFcWEuOv3RfYMAPYTm4",
+        "f": "SWIybEeLjrgjri3ZyY16"
+      }
+    },
+    {
+      "id": "japan.interrupt.partner.pile-on",
+      "provisionalId": "japan.interrupt.partner.pile-on",
+      "speaker": "partner",
+      "ttsText": "They told the train story again.",
+      "spokenText": "They told the train story again. また電車の話。",
+      "gameText": "They told the train story again.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "jdFcWEuOv3RfYMAPYTm4",
+        "f": "SWIybEeLjrgjri3ZyY16"
+      }
+    },
+    {
+      "id": "japan.interrupt.partner.rescue",
+      "provisionalId": "japan.interrupt.partner.rescue",
+      "speaker": "partner",
+      "ttsText": "They were joking.",
+      "spokenText": "They were joking. 冗談です。",
+      "gameText": "They were joking.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "jdFcWEuOv3RfYMAPYTm4",
+        "f": "SWIybEeLjrgjri3ZyY16"
+      }
+    },
+    {
+      "id": "japan.interrupt.partner.save-face",
+      "provisionalId": "japan.interrupt.partner.save-face",
+      "speaker": "partner",
+      "ttsText": "They’re still learning the bow.",
+      "spokenText": "They’re still learning the bow. まだお辞儀を練習中なんです。",
+      "gameText": "They’re still learning the bow.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "jdFcWEuOv3RfYMAPYTm4",
+        "f": "SWIybEeLjrgjri3ZyY16"
+      }
+    },
+    {
+      "id": "japan.interrupt.partner.spotlight",
+      "provisionalId": "japan.interrupt.partner.spotlight",
+      "speaker": "partner",
+      "ttsText": "Their Japanese is my doing.",
+      "spokenText": "Their Japanese is my doing. 私が教えたんです。",
+      "gameText": "Their Japanese is my doing.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "jdFcWEuOv3RfYMAPYTm4",
+        "f": "SWIybEeLjrgjri3ZyY16"
+      }
+    },
+    {
+      "id": "japan.market.partner.a01",
+      "provisionalId": "japan.market.partner.a01",
+      "speaker": "partner",
+      "ttsText": "Your partner buys two croquettes and hands you one without asking. Correctly.",
+      "spokenText": "Your partner buys two croquettes and hands you one without asking. Correctly. コロッケ、はい。",
+      "gameText": "Your partner buys two croquettes and hands you one without asking. Correctly.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "jdFcWEuOv3RfYMAPYTm4",
+        "f": "SWIybEeLjrgjri3ZyY16"
+      }
+    },
+    {
+      "id": "japan.market.partner.a02",
+      "provisionalId": "japan.market.partner.a02",
+      "speaker": "partner",
+      "ttsText": "Your partner reads you the signs, and makes up the ones they can’t be bothered to read.",
+      "spokenText": "Your partner reads you the signs, and makes up the ones they can’t be bothered to read. 大体でいいでしょ。",
+      "gameText": "Your partner reads you the signs, and makes up the ones they can’t be bothered to read.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "jdFcWEuOv3RfYMAPYTm4",
+        "f": "SWIybEeLjrgjri3ZyY16"
+      }
+    },
+    {
+      "id": "japan.sting.partner.01",
+      "provisionalId": "japan.sting.partner.01",
+      "speaker": "partner",
+      "ttsText": "You always make it about you. Always.",
+      "spokenText": "You always make it about you. Always. いつも自分のことばっかり。",
+      "gameText": "You always make it about you. Always.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "jdFcWEuOv3RfYMAPYTm4",
+        "f": "SWIybEeLjrgjri3ZyY16"
+      }
+    },
+    {
+      "id": "japan.sting.partner.02",
+      "provisionalId": "japan.sting.partner.02",
+      "speaker": "partner",
+      "ttsText": "My cousin's husband learned Japanese in three months. Just saying.",
+      "spokenText": "My cousin's husband learned Japanese in three months. Just saying. ただ言ってるだけ。",
+      "gameText": "My cousin's husband learned Japanese in three months. Just saying.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "jdFcWEuOv3RfYMAPYTm4",
+        "f": "SWIybEeLjrgjri3ZyY16"
+      }
+    },
+    {
+      "id": "japan.sting.partner.03",
+      "provisionalId": "japan.sting.partner.03",
+      "speaker": "partner",
+      "ttsText": "You embarrassed me tonight, and you don't even know how.",
+      "spokenText": "You embarrassed me tonight, and you don't even know how. わかってないでしょ。",
+      "gameText": "You embarrassed me tonight, and you don't even know how.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "jdFcWEuOv3RfYMAPYTm4",
+        "f": "SWIybEeLjrgjri3ZyY16"
+      }
+    },
+    {
+      "id": "japan.tellall.partner.cold-war-ended-first",
+      "provisionalId": "japan.tellall.partner.cold-war-ended-first",
+      "speaker": "partner",
+      "ttsText": "You went first. I noticed. I always notice.",
+      "spokenText": "You went first. I noticed. I always notice. 先に動いたね。気づいてた。",
+      "gameText": "You went first. I noticed. I always notice.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "jdFcWEuOv3RfYMAPYTm4",
+        "f": "SWIybEeLjrgjri3ZyY16"
+      }
+    },
+    {
+      "id": "japan.tellall.partner.cold-war-ended-thaw",
+      "provisionalId": "japan.tellall.partner.cold-war-ended-thaw",
+      "speaker": "partner",
+      "ttsText": "Nobody apologized. We just started talking again. That's a family tradition.",
+      "spokenText": "Nobody apologized. We just started talking again. That's a family tradition. 誰も謝らなかった。ただ、また話し始めた。",
+      "gameText": "Nobody apologized. We just started talking again. That's a family tradition.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "jdFcWEuOv3RfYMAPYTm4",
+        "f": "SWIybEeLjrgjri3ZyY16"
+      }
+    },
+    {
+      "id": "japan.tellall.partner.default-partner-01",
+      "provisionalId": "japan.tellall.partner.default-partner-01",
+      "speaker": "partner",
+      "ttsText": "I remember that.",
+      "spokenText": "I remember that. 覚えてる。",
+      "gameText": "I remember that.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "jdFcWEuOv3RfYMAPYTm4",
+        "f": "SWIybEeLjrgjri3ZyY16"
+      }
+    },
+    {
+      "id": "japan.tellall.partner.default-partner-02",
+      "provisionalId": "japan.tellall.partner.default-partner-02",
+      "speaker": "partner",
+      "ttsText": "That was a whole thing.",
+      "spokenText": "That was a whole thing. いろいろあったよね。",
+      "gameText": "That was a whole thing.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "jdFcWEuOv3RfYMAPYTm4",
+        "f": "SWIybEeLjrgjri3ZyY16"
+      }
+    },
+    {
+      "id": "japan.tellall.partner.default-partner-03",
+      "provisionalId": "japan.tellall.partner.default-partner-03",
+      "speaker": "partner",
+      "ttsText": "We don't talk about that week.",
+      "spokenText": "We don't talk about that week. あの週の話はしない。",
+      "gameText": "We don't talk about that week.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "jdFcWEuOv3RfYMAPYTm4",
+        "f": "SWIybEeLjrgjri3ZyY16"
+      }
+    },
+    {
+      "id": "japan.tsukimi.partner.a01",
+      "provisionalId": "japan.tsukimi.partner.a01",
+      "speaker": "partner",
+      "ttsText": "Your partner leans their shoulder on yours, just slightly, in the dark.",
+      "spokenText": "Your partner leans their shoulder on yours, just slightly, in the dark. きれいだね。",
+      "gameText": "Your partner leans their shoulder on yours, just slightly, in the dark.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "jdFcWEuOv3RfYMAPYTm4",
+        "f": "SWIybEeLjrgjri3ZyY16"
+      }
+    },
+    {
+      "id": "japan.wedding.partner.video-call",
+      "provisionalId": "japan.wedding.partner.video-call",
+      "speaker": "partner",
+      "ttsText": "Your family back home is on a video call, frozen mid-sentence, asking what is going on.",
+      "spokenText": "Your family back home is on a video call, frozen mid-sentence, asking what is going on. もしもし？もしもし？",
+      "gameText": "Your family back home is on a video call, frozen mid-sentence, asking what is going on.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "jdFcWEuOv3RfYMAPYTm4",
+        "f": "SWIybEeLjrgjri3ZyY16"
       }
     }
   ]

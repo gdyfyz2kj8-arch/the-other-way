@@ -1,0 +1,982 @@
+{
+  "country": "philippines",
+  "note": "spokenText is the recording (English plus a short Tagalog phrase) and is shown as the subtitle. Filenames use the game ids. ttsText is the manifest line the id is tied to. When the two takes differ, spokenByGender has each one and spokenText is the female take. The Tagalog has not had a native-speaker check. Ids containing \".interrupt.\" are what the partner says when they cut in.",
+  "lines": [
+    {
+      "id": "philippines.coffee.partner.a01",
+      "provisionalId": "philippines.coffee.partner.a01",
+      "speaker": "partner",
+      "ttsText": "Your partner pulls you up for a duet of a song you do not know. You make up the words.",
+      "spokenText": "Your partner pulls you up for a duet of a song you do not know. You make up the words. Sige, kanta tayo!",
+      "gameText": "Your partner pulls you up for a duet of a song you do not know. You make up the words.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "LcgJyGR0z3KbEI801THV",
+        "f": "RpIRfdddqe9C5IvXYQUa"
+      }
+    },
+    {
+      "id": "philippines.confrontation.partner.a01",
+      "provisionalId": "philippines.confrontation.partner.a01",
+      "speaker": "partner",
+      "ttsText": "Your partner checks their phone. Then turns it face down.",
+      "spokenText": "Your partner checks their phone. Then turns it face down. Wala iyan.",
+      "gameText": "Your partner checks their phone. Then turns it face down.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "LcgJyGR0z3KbEI801THV",
+        "f": "RpIRfdddqe9C5IvXYQUa"
+      }
+    },
+    {
+      "id": "philippines.confrontation.partner.deflect",
+      "provisionalId": "philippines.confrontation.partner.deflect",
+      "speaker": "partner",
+      "ttsText": "Why are you looking at me like that? Who have you been talking to?",
+      "spokenText": "Why are you looking at me like that? Who have you been talking to? Sino ang kausap mo?",
+      "gameText": "Why are you looking at me like that? Who have you been talking to?",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "LcgJyGR0z3KbEI801THV",
+        "f": "RpIRfdddqe9C5IvXYQUa"
+      }
+    },
+    {
+      "id": "philippines.confrontation.partner.tears",
+      "provisionalId": "philippines.confrontation.partner.tears",
+      "speaker": "partner",
+      "ttsText": "They start to cry. Real or not, you can’t tell.",
+      "spokenText": "They start to cry. Real or not, you can’t tell. Pasensya na…",
+      "gameText": "They start to cry. Real or not, you can’t tell.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "LcgJyGR0z3KbEI801THV",
+        "f": "RpIRfdddqe9C5IvXYQUa"
+      }
+    },
+    {
+      "id": "philippines.confrontation.partner.turn-it",
+      "provisionalId": "philippines.confrontation.partner.turn-it",
+      "speaker": "partner",
+      "ttsText": "And what about YOUR secrets? Hm?",
+      "spokenText": "And what about YOUR secrets? Hm? E ikaw, ano ang mga sikreto mo?",
+      "gameText": "And what about YOUR secrets? Hm?",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "LcgJyGR0z3KbEI801THV",
+        "f": "RpIRfdddqe9C5IvXYQUa"
+      }
+    },
+    {
+      "id": "philippines.family.partner.translate",
+      "provisionalId": "philippines.family.partner.translate",
+      "speaker": "partner",
+      "ttsText": "She says welcome.",
+      "spokenText": "She says welcome. Maligayang pagdating.",
+      "gameText": "She says welcome.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "LcgJyGR0z3KbEI801THV",
+        "f": "RpIRfdddqe9C5IvXYQUa"
+      }
+    },
+    {
+      "id": "philippines.fight.partner.a01",
+      "provisionalId": "philippines.fight.partner.a01",
+      "speaker": "partner",
+      "ttsText": "Your partner paces to the window and back.",
+      "spokenText": "Your partner paces to the window and back. Sandali lang.",
+      "gameText": "Your partner paces to the window and back.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "LcgJyGR0z3KbEI801THV",
+        "f": "RpIRfdddqe9C5IvXYQUa"
+      }
+    },
+    {
+      "id": "philippines.fight.partner.a02",
+      "provisionalId": "philippines.fight.partner.a02",
+      "speaker": "partner",
+      "ttsText": "Your partner switches to Tagalog, mid-sentence, on the angriest part.",
+      "spokenText": "Your partner switches to Tagalog, mid-sentence, on the angriest part. Hindi mo ako naiintindihan!",
+      "gameText": "Your partner switches to Tagalog, mid-sentence, on the angriest part.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "LcgJyGR0z3KbEI801THV",
+        "f": "RpIRfdddqe9C5IvXYQUa"
+      }
+    },
+    {
+      "id": "philippines.fight.partner.a03",
+      "provisionalId": "philippines.fight.partner.a03",
+      "speaker": "partner",
+      "ttsText": "Your partner goes quiet, and then texts their sister in the next room.",
+      "spokenText": "Your partner goes quiet, and then texts their sister in the next room. Ate, tulungan mo ako.",
+      "gameText": "Your partner goes quiet, and then texts their sister in the next room.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "LcgJyGR0z3KbEI801THV",
+        "f": "RpIRfdddqe9C5IvXYQUa"
+      }
+    },
+    {
+      "id": "philippines.fight.partner.a04",
+      "provisionalId": "philippines.fight.partner.a04",
+      "speaker": "partner",
+      "ttsText": "Okay lang.",
+      "spokenText": "Okay lang.",
+      "gameText": "Okay lang.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "LcgJyGR0z3KbEI801THV",
+        "f": "RpIRfdddqe9C5IvXYQUa"
+      }
+    },
+    {
+      "id": "philippines.fight.partner.family-first",
+      "provisionalId": "philippines.fight.partner.family-first",
+      "speaker": "partner",
+      "ttsText": "In my family, we help each other. That is what family IS. Why is that so hard for you?",
+      "spokenText": "In my family, we help each other. That is what family IS. Why is that so hard for you? Pamilya tayo.",
+      "gameText": "In my family, we help each other. That is what family IS. Why is that so hard for you?",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "LcgJyGR0z3KbEI801THV",
+        "f": "RpIRfdddqe9C5IvXYQUa"
+      }
+    },
+    {
+      "id": "philippines.fight.partner.never-asked",
+      "provisionalId": "philippines.fight.partner.never-asked",
+      "speaker": "partner",
+      "ttsText": "You never even asked what I want. You just decided.",
+      "spokenText": "You never even asked what I want. You just decided. Hindi mo man lang ako tinanong.",
+      "gameText": "You never even asked what I want. You just decided.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "LcgJyGR0z3KbEI801THV",
+        "f": "RpIRfdddqe9C5IvXYQUa"
+      }
+    },
+    {
+      "id": "philippines.fight.partner.silence",
+      "provisionalId": "philippines.fight.partner.silence",
+      "speaker": "partner",
+      "ttsText": "They go quiet and look at the floor for a long time.",
+      "spokenText": "They go quiet and look at the floor for a long time. …Wala akong masabi.",
+      "gameText": "They go quiet and look at the floor for a long time.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "LcgJyGR0z3KbEI801THV",
+        "f": "RpIRfdddqe9C5IvXYQUa"
+      }
+    },
+    {
+      "id": "philippines.interrupt.partner.cover-money",
+      "provisionalId": "philippines.interrupt.partner.cover-money",
+      "speaker": "partner",
+      "ttsText": "They want in on the dried mango business.",
+      "spokenText": "They want in on the dried mango business. Gusto nilang sumali sa negosyong dried mango.",
+      "gameText": "They want in on the dried mango business.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "LcgJyGR0z3KbEI801THV",
+        "f": "RpIRfdddqe9C5IvXYQUa"
+      }
+    },
+    {
+      "id": "philippines.interrupt.partner.cover-secret",
+      "provisionalId": "philippines.interrupt.partner.cover-secret",
+      "speaker": "partner",
+      "ttsText": "Cebu was just a trip.",
+      "spokenText": "Cebu was just a trip. Biyahe lang iyong Cebu.",
+      "gameText": "Cebu was just a trip.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "LcgJyGR0z3KbEI801THV",
+        "f": "RpIRfdddqe9C5IvXYQUa"
+      }
+    },
+    {
+      "id": "philippines.interrupt.partner.cover-visa",
+      "provisionalId": "philippines.interrupt.partner.cover-visa",
+      "speaker": "partner",
+      "ttsText": "The papers are moving along.",
+      "spokenText": "The papers are moving along. Umuusad naman ang mga papeles.",
+      "gameText": "The papers are moving along.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "LcgJyGR0z3KbEI801THV",
+        "f": "RpIRfdddqe9C5IvXYQUa"
+      }
+    },
+    {
+      "id": "philippines.interrupt.partner.pile-on",
+      "provisionalId": "philippines.interrupt.partner.pile-on",
+      "speaker": "partner",
+      "ttsText": "They sang the whole song at videoke.",
+      "spokenText": "They sang the whole song at videoke. Kinanta nila ang buong kanta sa videoke.",
+      "gameText": "They sang the whole song at videoke.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "LcgJyGR0z3KbEI801THV",
+        "f": "RpIRfdddqe9C5IvXYQUa"
+      }
+    },
+    {
+      "id": "philippines.interrupt.partner.rescue",
+      "provisionalId": "philippines.interrupt.partner.rescue",
+      "speaker": "partner",
+      "ttsText": "They meant the lechon was amazing.",
+      "spokenText": "They meant the lechon was amazing. Masarap daw ang lechon.",
+      "gameText": "They meant the lechon was amazing.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "LcgJyGR0z3KbEI801THV",
+        "f": "RpIRfdddqe9C5IvXYQUa"
+      }
+    },
+    {
+      "id": "philippines.interrupt.partner.save-face",
+      "provisionalId": "philippines.interrupt.partner.save-face",
+      "speaker": "partner",
+      "ttsText": "Don’t mind them. Jet lag.",
+      "spokenText": "Don’t mind them. Jet lag. Jet lag lang iyan.",
+      "gameText": "Don’t mind them. Jet lag.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "LcgJyGR0z3KbEI801THV",
+        "f": "RpIRfdddqe9C5IvXYQUa"
+      }
+    },
+    {
+      "id": "philippines.interrupt.partner.spotlight",
+      "provisionalId": "philippines.interrupt.partner.spotlight",
+      "speaker": "partner",
+      "ttsText": "I coached them. You’re welcome.",
+      "spokenText": "I coached them. You’re welcome. Walang anuman.",
+      "gameText": "I coached them. You’re welcome.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "LcgJyGR0z3KbEI801THV",
+        "f": "RpIRfdddqe9C5IvXYQUa"
+      }
+    },
+    {
+      "id": "philippines.market.partner.a01",
+      "provisionalId": "philippines.market.partner.a01",
+      "speaker": "partner",
+      "ttsText": "Sige.",
+      "spokenText": "Sige.",
+      "gameText": "Sige.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "LcgJyGR0z3KbEI801THV",
+        "f": "RpIRfdddqe9C5IvXYQUa"
+      }
+    },
+    {
+      "id": "philippines.market.partner.a02",
+      "provisionalId": "philippines.market.partner.a02",
+      "speaker": "partner",
+      "ttsText": "Your partner buys you a cup of taho from a man with two buckets on a pole.",
+      "spokenText": "Your partner buys you a cup of taho from a man with two buckets on a pole. Taho po!",
+      "gameText": "Your partner buys you a cup of taho from a man with two buckets on a pole.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "LcgJyGR0z3KbEI801THV",
+        "f": "RpIRfdddqe9C5IvXYQUa"
+      }
+    },
+    {
+      "id": "philippines.mistranslation.partner.01",
+      "provisionalId": "philippines.mistranslation.partner.01",
+      "speaker": "partner",
+      "ttsText": "She says you are very handsome.",
+      "spokenText": "She says you are very handsome. Gwapo ka raw.",
+      "gameText": "She says you are very handsome.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "LcgJyGR0z3KbEI801THV",
+        "f": "RpIRfdddqe9C5IvXYQUa"
+      }
+    },
+    {
+      "id": "philippines.mistranslation.partner.02",
+      "provisionalId": "philippines.mistranslation.partner.02",
+      "speaker": "partner",
+      "ttsText": "He asks how the flight was.",
+      "spokenText": "He asks how the flight was. Kumusta ang biyahe?",
+      "gameText": "He asks how the flight was.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "LcgJyGR0z3KbEI801THV",
+        "f": "RpIRfdddqe9C5IvXYQUa"
+      }
+    },
+    {
+      "id": "philippines.mistranslation.partner.03",
+      "provisionalId": "philippines.mistranslation.partner.03",
+      "speaker": "partner",
+      "ttsText": "She asks if you like the lechon.",
+      "spokenText": "She asks if you like the lechon. Gusto mo ba ng lechon?",
+      "gameText": "She asks if you like the lechon.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "LcgJyGR0z3KbEI801THV",
+        "f": "RpIRfdddqe9C5IvXYQUa"
+      }
+    },
+    {
+      "id": "philippines.noche-buena.partner.a01",
+      "provisionalId": "philippines.noche-buena.partner.a01",
+      "speaker": "partner",
+      "ttsText": "For our first Christmas.",
+      "spokenText": "For our first Christmas. Maligayang Pasko.",
+      "gameText": "For our first Christmas.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "LcgJyGR0z3KbEI801THV",
+        "f": "RpIRfdddqe9C5IvXYQUa"
+      }
+    },
+    {
+      "id": "philippines.softening.partner.01",
+      "provisionalId": "philippines.softening.partner.01",
+      "speaker": "partner",
+      "ttsText": "She says you look… healthy.",
+      "spokenText": "She says you look… healthy. Mukhang malusog ka raw.",
+      "gameText": "She says you look… healthy.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "LcgJyGR0z3KbEI801THV",
+        "f": "RpIRfdddqe9C5IvXYQUa"
+      }
+    },
+    {
+      "id": "philippines.softening.partner.02",
+      "provisionalId": "philippines.softening.partner.02",
+      "speaker": "partner",
+      "ttsText": "He says welcome.",
+      "spokenText": "He says welcome. Maligayang pagdating.",
+      "gameText": "He says welcome.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "LcgJyGR0z3KbEI801THV",
+        "f": "RpIRfdddqe9C5IvXYQUa"
+      }
+    },
+    {
+      "id": "philippines.sting.partner.01",
+      "provisionalId": "philippines.sting.partner.01",
+      "speaker": "partner",
+      "ttsText": "You always make it about you. Always.",
+      "spokenText": "You always make it about you. Always. Palagi na lang.",
+      "gameText": "You always make it about you. Always.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "LcgJyGR0z3KbEI801THV",
+        "f": "RpIRfdddqe9C5IvXYQUa"
+      }
+    },
+    {
+      "id": "philippines.sting.partner.02",
+      "provisionalId": "philippines.sting.partner.02",
+      "speaker": "partner",
+      "ttsText": "My cousin's husband learned Tagalog in three months. Just saying.",
+      "spokenText": "My cousin's husband learned Tagalog in three months. Just saying. Sinasabi ko lang.",
+      "gameText": "My cousin's husband learned Tagalog in three months. Just saying.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "LcgJyGR0z3KbEI801THV",
+        "f": "RpIRfdddqe9C5IvXYQUa"
+      }
+    },
+    {
+      "id": "philippines.sting.partner.03",
+      "provisionalId": "philippines.sting.partner.03",
+      "speaker": "partner",
+      "ttsText": "You embarrassed me tonight, and you don't even know how.",
+      "spokenText": "You embarrassed me tonight, and you don't even know how. Napahiya ako.",
+      "gameText": "You embarrassed me tonight, and you don't even know how.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "LcgJyGR0z3KbEI801THV",
+        "f": "RpIRfdddqe9C5IvXYQUa"
+      }
+    },
+    {
+      "id": "philippines.tellall.partner.big-fight-partner-01",
+      "provisionalId": "philippines.tellall.partner.big-fight-partner-01",
+      "speaker": "partner",
+      "ttsText": "I remember every word.",
+      "spokenText": "I remember every word. Tanda ko ang lahat ng sinabi.",
+      "gameText": "I remember every word.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "LcgJyGR0z3KbEI801THV",
+        "f": "RpIRfdddqe9C5IvXYQUa"
+      }
+    },
+    {
+      "id": "philippines.tellall.partner.big-fight-partner-02",
+      "provisionalId": "philippines.tellall.partner.big-fight-partner-02",
+      "speaker": "partner",
+      "ttsText": "We were up until four.",
+      "spokenText": "We were up until four. Hanggang alas-kwatro.",
+      "gameText": "We were up until four.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "LcgJyGR0z3KbEI801THV",
+        "f": "RpIRfdddqe9C5IvXYQUa"
+      }
+    },
+    {
+      "id": "philippines.tellall.partner.big-fight-partner-03",
+      "provisionalId": "philippines.tellall.partner.big-fight-partner-03",
+      "speaker": "partner",
+      "ttsText": "I was right, for the record.",
+      "spokenText": "I was right, for the record. Ako ang tama, para sa record.",
+      "gameText": "I was right, for the record.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "LcgJyGR0z3KbEI801THV",
+        "f": "RpIRfdddqe9C5IvXYQUa"
+      }
+    },
+    {
+      "id": "philippines.tellall.partner.bombshell-partner",
+      "provisionalId": "philippines.tellall.partner.bombshell-partner",
+      "speaker": "partner",
+      "ttsText": "WHAT?",
+      "spokenText": "WHAT? ANO?",
+      "gameText": "WHAT?",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "LcgJyGR0z3KbEI801THV",
+        "f": "RpIRfdddqe9C5IvXYQUa"
+      }
+    },
+    {
+      "id": "philippines.tellall.partner.cold-war-ended-first",
+      "provisionalId": "philippines.tellall.partner.cold-war-ended-first",
+      "speaker": "partner",
+      "ttsText": "You went first. I noticed. I always notice.",
+      "spokenText": "You went first. I noticed. I always notice. Ikaw ang nauna.",
+      "gameText": "You went first. I noticed. I always notice.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "LcgJyGR0z3KbEI801THV",
+        "f": "RpIRfdddqe9C5IvXYQUa"
+      }
+    },
+    {
+      "id": "philippines.tellall.partner.cold-war-ended-thaw",
+      "provisionalId": "philippines.tellall.partner.cold-war-ended-thaw",
+      "speaker": "partner",
+      "ttsText": "Nobody apologized. We just started talking again. That's a family tradition.",
+      "spokenText": "Nobody apologized. We just started talking again. That's a family tradition. Ganyan kami.",
+      "gameText": "Nobody apologized. We just started talking again. That's a family tradition.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "LcgJyGR0z3KbEI801THV",
+        "f": "RpIRfdddqe9C5IvXYQUa"
+      }
+    },
+    {
+      "id": "philippines.tellall.partner.confess-honest-partner-01",
+      "provisionalId": "philippines.tellall.partner.confess-honest-partner-01",
+      "speaker": "partner",
+      "ttsText": "I didn't know you felt that way. Why didn't you just tell ME?",
+      "spokenText": "I didn't know you felt that way. Why didn't you just tell ME? Bakit hindi mo sinabi sa akin?",
+      "gameText": "I didn't know you felt that way. Why didn't you just tell ME?",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "LcgJyGR0z3KbEI801THV",
+        "f": "RpIRfdddqe9C5IvXYQUa"
+      }
+    },
+    {
+      "id": "philippines.tellall.partner.confess-honest-partner-02",
+      "provisionalId": "philippines.tellall.partner.confess-honest-partner-02",
+      "speaker": "partner",
+      "ttsText": "That's the one that made me cry, at home, watching it.",
+      "spokenText": "That's the one that made me cry, at home, watching it. Umiyak ako sa bahay.",
+      "gameText": "That's the one that made me cry, at home, watching it.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "LcgJyGR0z3KbEI801THV",
+        "f": "RpIRfdddqe9C5IvXYQUa"
+      }
+    },
+    {
+      "id": "philippines.tellall.partner.confess-roast-partner-01",
+      "provisionalId": "philippines.tellall.partner.confess-roast-partner-01",
+      "speaker": "partner",
+      "ttsText": "Wow. Okay. On NATIONAL television.",
+      "spokenText": "Wow. Okay. On NATIONAL television. Sa national TV pa talaga!",
+      "gameText": "Wow. Okay. On NATIONAL television.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "LcgJyGR0z3KbEI801THV",
+        "f": "RpIRfdddqe9C5IvXYQUa"
+      }
+    },
+    {
+      "id": "philippines.tellall.partner.confess-roast-partner-02",
+      "provisionalId": "philippines.tellall.partner.confess-roast-partner-02",
+      "speaker": "partner",
+      "ttsText": "My mother watched that. My MOTHER.",
+      "spokenText": "My mother watched that. My MOTHER. Napanood iyan ng nanay ko!",
+      "gameText": "My mother watched that. My MOTHER.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "LcgJyGR0z3KbEI801THV",
+        "f": "RpIRfdddqe9C5IvXYQUa"
+      }
+    },
+    {
+      "id": "philippines.tellall.partner.default-partner-01",
+      "provisionalId": "philippines.tellall.partner.default-partner-01",
+      "speaker": "partner",
+      "ttsText": "I remember that.",
+      "spokenText": "I remember that. Naalala ko iyan.",
+      "gameText": "I remember that.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "LcgJyGR0z3KbEI801THV",
+        "f": "RpIRfdddqe9C5IvXYQUa"
+      }
+    },
+    {
+      "id": "philippines.tellall.partner.default-partner-02",
+      "provisionalId": "philippines.tellall.partner.default-partner-02",
+      "speaker": "partner",
+      "ttsText": "That was a whole thing.",
+      "spokenText": "That was a whole thing. Malaking usapan iyan.",
+      "gameText": "That was a whole thing.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "LcgJyGR0z3KbEI801THV",
+        "f": "RpIRfdddqe9C5IvXYQUa"
+      }
+    },
+    {
+      "id": "philippines.tellall.partner.default-partner-03",
+      "provisionalId": "philippines.tellall.partner.default-partner-03",
+      "speaker": "partner",
+      "ttsText": "We don't talk about that week.",
+      "spokenText": "We don't talk about that week. Hindi namin pinag-uusapan iyan.",
+      "gameText": "We don't talk about that week.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "LcgJyGR0z3KbEI801THV",
+        "f": "RpIRfdddqe9C5IvXYQUa"
+      }
+    },
+    {
+      "id": "philippines.tellall.partner.friend-partner-01",
+      "provisionalId": "philippines.tellall.partner.friend-partner-01",
+      "speaker": "partner",
+      "ttsText": "I was a little jealous, honestly.",
+      "spokenText": "I was a little jealous, honestly. Nagselos ako nang kaunti, totoo.",
+      "gameText": "I was a little jealous, honestly.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "LcgJyGR0z3KbEI801THV",
+        "f": "RpIRfdddqe9C5IvXYQUa"
+      }
+    },
+    {
+      "id": "philippines.tellall.partner.friend-partner-02",
+      "provisionalId": "philippines.tellall.partner.friend-partner-02",
+      "speaker": "partner",
+      "ttsText": "Good. You needed someone besides me.",
+      "spokenText": "Good. You needed someone besides me. Mabuti iyon.",
+      "gameText": "Good. You needed someone besides me.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "LcgJyGR0z3KbEI801THV",
+        "f": "RpIRfdddqe9C5IvXYQUa"
+      }
+    },
+    {
+      "id": "philippines.tellall.partner.hidden-blunder-b-partner",
+      "provisionalId": "philippines.tellall.partner.hidden-blunder-b-partner",
+      "speaker": "partner",
+      "ttsText": "We were being polite.",
+      "spokenText": "We were being polite. Nagpapakabait lang kami.",
+      "gameText": "We were being polite.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "LcgJyGR0z3KbEI801THV",
+        "f": "RpIRfdddqe9C5IvXYQUa"
+      }
+    },
+    {
+      "id": "philippines.tellall.partner.inside-partner",
+      "provisionalId": "philippines.tellall.partner.inside-partner",
+      "speaker": "partner",
+      "ttsText": "(laughs, covers face)",
+      "spokenText": "Hahaha… naku po!",
+      "gameText": "(laughs, covers face)",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "LcgJyGR0z3KbEI801THV",
+        "f": "RpIRfdddqe9C5IvXYQUa"
+      }
+    },
+    {
+      "id": "philippines.tellall.partner.mistranslation-partner",
+      "provisionalId": "philippines.tellall.partner.mistranslation-partner",
+      "speaker": "partner",
+      "ttsText": "I was… protecting you. From the details.",
+      "spokenText": "I was… protecting you. From the details. Pinoprotektahan lang kita.",
+      "gameText": "I was… protecting you. From the details.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "LcgJyGR0z3KbEI801THV",
+        "f": "RpIRfdddqe9C5IvXYQUa"
+      }
+    },
+    {
+      "id": "philippines.tellall.partner.reveal-money-partner",
+      "provisionalId": "philippines.tellall.partner.reveal-money-partner",
+      "speaker": "partner",
+      "ttsText": "…Some of it. Parts. A little.",
+      "spokenText": "…Some of it. Parts. A little. Kaunti lang.",
+      "gameText": "…Some of it. Parts. A little.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "LcgJyGR0z3KbEI801THV",
+        "f": "RpIRfdddqe9C5IvXYQUa"
+      }
+    },
+    {
+      "id": "philippines.tellall.partner.reveal-past-partner",
+      "provisionalId": "philippines.tellall.partner.reveal-past-partner",
+      "speaker": "partner",
+      "ttsText": "I should have told you on day one.",
+      "spokenText": "I should have told you on day one. Dapat sinabi ko na noong unang araw.",
+      "gameText": "I should have told you on day one.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "LcgJyGR0z3KbEI801THV",
+        "f": "RpIRfdddqe9C5IvXYQUa"
+      }
+    },
+    {
+      "id": "philippines.tellall.partner.reveal-pressured-partner",
+      "provisionalId": "philippines.tellall.partner.reveal-pressured-partner",
+      "speaker": "partner",
+      "ttsText": "…My mother's. But I chose to stay.",
+      "spokenText": "…My mother's. But I chose to stay. Pero ako ang nagpasyang manatili.",
+      "gameText": "…My mother's. But I chose to stay.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "LcgJyGR0z3KbEI801THV",
+        "f": "RpIRfdddqe9C5IvXYQUa"
+      }
+    },
+    {
+      "id": "philippines.tellall.partner.reveal-sincere-partner",
+      "provisionalId": "philippines.tellall.partner.reveal-sincere-partner",
+      "speaker": "partner",
+      "ttsText": "No. It was always just about you.",
+      "spokenText": "No. It was always just about you. Palagi ka lang ang dahilan.",
+      "gameText": "No. It was always just about you.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "LcgJyGR0z3KbEI801THV",
+        "f": "RpIRfdddqe9C5IvXYQUa"
+      }
+    },
+    {
+      "id": "philippines.tellall.partner.reveal-visa-partner",
+      "provisionalId": "philippines.tellall.partner.reveal-visa-partner",
+      "speaker": "partner",
+      "ttsText": "I love America. And you! Both. Mostly.",
+      "spokenText": "I love America. And you! Both. Mostly. Mahal ko ang Amerika. At ikaw!",
+      "gameText": "I love America. And you! Both. Mostly.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "LcgJyGR0z3KbEI801THV",
+        "f": "RpIRfdddqe9C5IvXYQUa"
+      }
+    },
+    {
+      "id": "philippines.tellall.partner.scheme-partner-01",
+      "provisionalId": "philippines.tellall.partner.scheme-partner-01",
+      "speaker": "partner",
+      "ttsText": "It was for the family.",
+      "spokenText": "It was for the family. Para sa pamilya iyon.",
+      "gameText": "It was for the family.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "LcgJyGR0z3KbEI801THV",
+        "f": "RpIRfdddqe9C5IvXYQUa"
+      }
+    },
+    {
+      "id": "philippines.tellall.partner.scheme-partner-02",
+      "provisionalId": "philippines.tellall.partner.scheme-partner-02",
+      "speaker": "partner",
+      "ttsText": "It was a business opportunity!",
+      "spokenText": "It was a business opportunity! Oportunidad sa negosyo iyon!",
+      "gameText": "It was a business opportunity!",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "LcgJyGR0z3KbEI801THV",
+        "f": "RpIRfdddqe9C5IvXYQUa"
+      }
+    },
+    {
+      "id": "philippines.tellall.partner.scheme-partner-03",
+      "provisionalId": "philippines.tellall.partner.scheme-partner-03",
+      "speaker": "partner",
+      "ttsText": "Everyone does this.",
+      "spokenText": "Everyone does this. Ginagawa naman iyan ng lahat.",
+      "gameText": "Everyone does this.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "LcgJyGR0z3KbEI801THV",
+        "f": "RpIRfdddqe9C5IvXYQUa"
+      }
+    },
+    {
+      "id": "philippines.tellall.partner.secret-caught-partner",
+      "provisionalId": "philippines.tellall.partner.secret-caught-partner",
+      "speaker": "partner",
+      "ttsText": "I found out from a phone notification. A PHONE NOTIFICATION.",
+      "spokenText": "I found out from a phone notification. A PHONE NOTIFICATION. Sa notification ko lang nalaman!",
+      "gameText": "I found out from a phone notification. A PHONE NOTIFICATION.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "LcgJyGR0z3KbEI801THV",
+        "f": "RpIRfdddqe9C5IvXYQUa"
+      }
+    },
+    {
+      "id": "philippines.tellall.partner.secret-confessed-partner",
+      "provisionalId": "philippines.tellall.partner.secret-confessed-partner",
+      "speaker": "partner",
+      "ttsText": "At least I heard it from you.",
+      "spokenText": "At least I heard it from you. Buti na lang sa iyo ko narinig.",
+      "gameText": "At least I heard it from you.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "LcgJyGR0z3KbEI801THV",
+        "f": "RpIRfdddqe9C5IvXYQUa"
+      }
+    },
+    {
+      "id": "philippines.wedding.partner.a01",
+      "provisionalId": "philippines.wedding.partner.a01",
+      "speaker": "partner",
+      "ttsText": "We did it.",
+      "spokenText": "We did it. Nagawa natin!",
+      "gameText": "We did it.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "LcgJyGR0z3KbEI801THV",
+        "f": "RpIRfdddqe9C5IvXYQUa"
+      }
+    },
+    {
+      "id": "philippines.wedding.partner.video-call",
+      "provisionalId": "philippines.wedding.partner.video-call",
+      "speaker": "partner",
+      "ttsText": "Your family back home is on a video call, asking why people are pinning money on you.",
+      "spokenText": "Your family back home is on a video call, asking why people are pinning money on you. Mama, ano ang nangyayari?",
+      "gameText": "Your family back home is on a video call, asking why people are pinning money on you.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "LcgJyGR0z3KbEI801THV",
+        "f": "RpIRfdddqe9C5IvXYQUa"
+      }
+    }
+  ]
+}

@@ -1,0 +1,1038 @@
+{
+  "country": "ethiopia",
+  "note": "spokenText is the Amharic recording and is shown as the subtitle. Filenames use the game ids. ttsText is the English manifest line the id is tied to. When the two takes differ, spokenByGender has each one and spokenText is the female take. The Amharic has not had a native-speaker check. Ids containing \".interrupt.\" are what the partner says when they cut in.",
+  "lines": [
+    {
+      "id": "ethiopia.coffee.partner.a01",
+      "provisionalId": "ethiopia.coffee.partner.a01",
+      "speaker": "partner",
+      "ttsText": "Your partner quietly shows you how to hold the little cup (sini): fingertips, not palm.",
+      "spokenText": "ጓደኛዎ ትንሿን ስኒ እንዴት እንደሚይዙ በጸጥታ ያሳዩዎታል፤ በጣት ጫፍ እንጂ በመዳፍ አይደለም።",
+      "gameText": "Your partner quietly shows you how to hold the little cup (sini): fingertips, not palm.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "C6qYBu8pVuFExkyqQhbN",
+        "f": "N0ZJe8GcbKDlSpHWtGe5"
+      }
+    },
+    {
+      "id": "ethiopia.confrontation.partner.a01",
+      "provisionalId": "ethiopia.confrontation.partner.a01",
+      "speaker": "partner",
+      "ttsText": "Your partner checks their phone. Then turns it face down.",
+      "spokenText": "ጓደኛዎ ስልካቸውን ይመለከታሉ፤ ከዚያ ፊቱን ወደ ታች አድርገው ይገለብጡታል።",
+      "gameText": "Your partner checks their phone. Then turns it face down.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "C6qYBu8pVuFExkyqQhbN",
+        "f": "N0ZJe8GcbKDlSpHWtGe5"
+      }
+    },
+    {
+      "id": "ethiopia.confrontation.partner.deflect",
+      "provisionalId": "ethiopia.confrontation.partner.deflect",
+      "speaker": "partner",
+      "ttsText": "Why are you looking at me like that? Who have you been talking to?",
+      "spokenText": "ለምን እንዲህ ትመለከተኛለህ? ከማን ጋር ስትነጋገር ነበር?",
+      "spokenByGender": {
+        "m": "ለምን እንዲህ ትመለከችኛለሽ? ከማን ጋር ስትነጋገሪ ነበር?",
+        "f": "ለምን እንዲህ ትመለከተኛለህ? ከማን ጋር ስትነጋገር ነበር?"
+      },
+      "gameText": "Why are you looking at me like that? Who have you been talking to?",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "C6qYBu8pVuFExkyqQhbN",
+        "f": "N0ZJe8GcbKDlSpHWtGe5"
+      }
+    },
+    {
+      "id": "ethiopia.confrontation.partner.tears",
+      "provisionalId": "ethiopia.confrontation.partner.tears",
+      "speaker": "partner",
+      "ttsText": "They start to cry. Real or not, you can't tell.",
+      "spokenText": "ማልቀስ ይጀምራሉ። እውነት ይሁን አይሁን መለየት አይቻልም።",
+      "gameText": "They start to cry. Real or not, you can't tell.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "C6qYBu8pVuFExkyqQhbN",
+        "f": "N0ZJe8GcbKDlSpHWtGe5"
+      }
+    },
+    {
+      "id": "ethiopia.confrontation.partner.turn-it",
+      "provisionalId": "ethiopia.confrontation.partner.turn-it",
+      "speaker": "partner",
+      "ttsText": "And what about YOUR secrets? Hm?",
+      "spokenText": "እና የአንተስ ሚስጥሮች? እህ?",
+      "spokenByGender": {
+        "m": "እና የአንቺስ ሚስጥሮች? እህ?",
+        "f": "እና የአንተስ ሚስጥሮች? እህ?"
+      },
+      "gameText": "And what about YOUR secrets? Hm?",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "C6qYBu8pVuFExkyqQhbN",
+        "f": "N0ZJe8GcbKDlSpHWtGe5"
+      }
+    },
+    {
+      "id": "ethiopia.enkutatash.partner.a01",
+      "provisionalId": "ethiopia.enkutatash.partner.a01",
+      "speaker": "partner",
+      "ttsText": "Your partner tucks a yellow daisy behind your ear when no one is looking.",
+      "spokenText": "ጓደኛዎ ማንም ሳያይ ቢጫ አደይ አበባ ከጆሮዎ ጀርባ ይሰኩልዎታል።",
+      "gameText": "Your partner tucks a yellow daisy behind your ear when no one is looking.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "C6qYBu8pVuFExkyqQhbN",
+        "f": "N0ZJe8GcbKDlSpHWtGe5"
+      }
+    },
+    {
+      "id": "ethiopia.family.partner.translate",
+      "provisionalId": "ethiopia.family.partner.translate",
+      "speaker": "partner",
+      "ttsText": "She says welcome. Welcome.",
+      "spokenText": "እንኳን ደህና መጡ ብላለች። እንኳን ደህና መጡ።",
+      "gameText": "She says welcome. Welcome.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "C6qYBu8pVuFExkyqQhbN",
+        "f": "N0ZJe8GcbKDlSpHWtGe5"
+      }
+    },
+    {
+      "id": "ethiopia.fight.partner.a01",
+      "provisionalId": "ethiopia.fight.partner.a01",
+      "speaker": "partner",
+      "ttsText": "Your partner paces to the window and back.",
+      "spokenText": "ጓደኛዎ ወደ መስኮቱ ተመላልሰው ይራመዳሉ።",
+      "gameText": "Your partner paces to the window and back.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "C6qYBu8pVuFExkyqQhbN",
+        "f": "N0ZJe8GcbKDlSpHWtGe5"
+      }
+    },
+    {
+      "id": "ethiopia.fight.partner.a02",
+      "provisionalId": "ethiopia.fight.partner.a02",
+      "speaker": "partner",
+      "ttsText": "Your partner switches to Amharic, mid-sentence, on the angriest part.",
+      "spokenText": "ጓደኛዎ በጣም በተናደዱበት ቦታ በንግግራቸው መካከል በአማርኛ መናገር ይጀምራሉ።",
+      "gameText": "Your partner switches to Amharic, mid-sentence, on the angriest part.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "C6qYBu8pVuFExkyqQhbN",
+        "f": "N0ZJe8GcbKDlSpHWtGe5"
+      }
+    },
+    {
+      "id": "ethiopia.fight.partner.a03",
+      "provisionalId": "ethiopia.fight.partner.a03",
+      "speaker": "partner",
+      "ttsText": "Your partner laughs once, despite themselves, then remembers they are angry.",
+      "spokenText": "ጓደኛዎ በግድ አንድ ጊዜ ይስቃሉ፤ ከዚያ መቆጣታቸውን ያስታውሳሉ።",
+      "gameText": "Your partner laughs once, despite themselves, then remembers they are angry.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "C6qYBu8pVuFExkyqQhbN",
+        "f": "N0ZJe8GcbKDlSpHWtGe5"
+      }
+    },
+    {
+      "id": "ethiopia.fight.partner.family-first",
+      "provisionalId": "ethiopia.fight.partner.family-first",
+      "speaker": "partner",
+      "ttsText": "In my family, we help each other. That is what family IS. Why is that so hard for you?",
+      "spokenText": "በቤተሰቤ እርስ በርስ እንረዳዳለን። ቤተሰብ ማለት ይህ ነው። ይህ ለአንተ ለምን በጣም ከባድ ሆነ?",
+      "spokenByGender": {
+        "m": "በቤተሰቤ እርስ በርስ እንረዳዳለን። ቤተሰብ ማለት ይህ ነው። ይህ ለአንቺ ለምን በጣም ከባድ ሆነ?",
+        "f": "በቤተሰቤ እርስ በርስ እንረዳዳለን። ቤተሰብ ማለት ይህ ነው። ይህ ለአንተ ለምን በጣም ከባድ ሆነ?"
+      },
+      "gameText": "In my family, we help each other. That is what family IS. Why is that so hard for you?",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "C6qYBu8pVuFExkyqQhbN",
+        "f": "N0ZJe8GcbKDlSpHWtGe5"
+      }
+    },
+    {
+      "id": "ethiopia.fight.partner.never-asked",
+      "provisionalId": "ethiopia.fight.partner.never-asked",
+      "speaker": "partner",
+      "ttsText": "You never even asked what I want. You just decided.",
+      "spokenText": "ምን እንደምፈልግ እንኳን አልጠየቅኸኝም። አንተው ወሰንክ።",
+      "spokenByGender": {
+        "m": "ምን እንደምፈልግ እንኳን አልጠየቅሽኝም። አንቺው ወሰንሽ።",
+        "f": "ምን እንደምፈልግ እንኳን አልጠየቅኸኝም። አንተው ወሰንክ።"
+      },
+      "gameText": "You never even asked what I want. You just decided.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "C6qYBu8pVuFExkyqQhbN",
+        "f": "N0ZJe8GcbKDlSpHWtGe5"
+      }
+    },
+    {
+      "id": "ethiopia.fight.partner.silence",
+      "provisionalId": "ethiopia.fight.partner.silence",
+      "speaker": "partner",
+      "ttsText": "They go quiet and look at the floor for a long time.",
+      "spokenText": "ዝም ይላሉ፤ ለረጅም ጊዜም መሬቱን ይመለከታሉ።",
+      "gameText": "They go quiet and look at the floor for a long time.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "C6qYBu8pVuFExkyqQhbN",
+        "f": "N0ZJe8GcbKDlSpHWtGe5"
+      }
+    },
+    {
+      "id": "ethiopia.interrupt.partner.cover-money",
+      "provisionalId": "ethiopia.interrupt.partner.cover-money",
+      "speaker": "partner",
+      "ttsText": "Of course they’ll look at my cousin’s coffee business.",
+      "spokenText": "እርግጥ ነው፣ የአጎቴን ልጅ የቡና ንግድ ይመለከቱታል።",
+      "gameText": "Of course they’ll look at my cousin’s coffee business.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "C6qYBu8pVuFExkyqQhbN",
+        "f": "N0ZJe8GcbKDlSpHWtGe5"
+      }
+    },
+    {
+      "id": "ethiopia.interrupt.partner.cover-secret",
+      "provisionalId": "ethiopia.interrupt.partner.cover-secret",
+      "speaker": "partner",
+      "ttsText": "We don’t really talk about Bahir Dar.",
+      "spokenText": "ስለ ባሕር ዳር በእርግጥ አንነጋገርም።",
+      "gameText": "We don’t really talk about Bahir Dar.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "C6qYBu8pVuFExkyqQhbN",
+        "f": "N0ZJe8GcbKDlSpHWtGe5"
+      }
+    },
+    {
+      "id": "ethiopia.interrupt.partner.cover-visa",
+      "provisionalId": "ethiopia.interrupt.partner.cover-visa",
+      "speaker": "partner",
+      "ttsText": "They’ve been wonderful about the papers.",
+      "spokenText": "ስለ ወረቀቶቹ በጣም ጥሩ ናቸው።",
+      "gameText": "They’ve been wonderful about the papers.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "C6qYBu8pVuFExkyqQhbN",
+        "f": "N0ZJe8GcbKDlSpHWtGe5"
+      }
+    },
+    {
+      "id": "ethiopia.interrupt.partner.pile-on",
+      "provisionalId": "ethiopia.interrupt.partner.pile-on",
+      "speaker": "partner",
+      "ttsText": "They also called the injera a pancake.",
+      "spokenText": "እንጀራውንም ፓንኬክ ብለውታል።",
+      "gameText": "They also called the injera a pancake.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "C6qYBu8pVuFExkyqQhbN",
+        "f": "N0ZJe8GcbKDlSpHWtGe5"
+      }
+    },
+    {
+      "id": "ethiopia.interrupt.partner.rescue",
+      "provisionalId": "ethiopia.interrupt.partner.rescue",
+      "speaker": "partner",
+      "ttsText": "They meant the weather.",
+      "spokenText": "የሚሉት ስለ አየሩ ነው።",
+      "gameText": "They meant the weather.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "C6qYBu8pVuFExkyqQhbN",
+        "f": "N0ZJe8GcbKDlSpHWtGe5"
+      }
+    },
+    {
+      "id": "ethiopia.interrupt.partner.save-face",
+      "provisionalId": "ethiopia.interrupt.partner.save-face",
+      "speaker": "partner",
+      "ttsText": "They’re just tired from the flight.",
+      "spokenText": "ከበረራው ደክሟቸው ነው።",
+      "gameText": "They’re just tired from the flight.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "C6qYBu8pVuFExkyqQhbN",
+        "f": "N0ZJe8GcbKDlSpHWtGe5"
+      }
+    },
+    {
+      "id": "ethiopia.interrupt.partner.spotlight",
+      "provisionalId": "ethiopia.interrupt.partner.spotlight",
+      "speaker": "partner",
+      "ttsText": "They learned that from me.",
+      "spokenText": "ያንን ከእኔ ተምረዋል።",
+      "gameText": "They learned that from me.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "C6qYBu8pVuFExkyqQhbN",
+        "f": "N0ZJe8GcbKDlSpHWtGe5"
+      }
+    },
+    {
+      "id": "ethiopia.market.partner.a01",
+      "provisionalId": "ethiopia.market.partner.a01",
+      "speaker": "partner",
+      "ttsText": "No.",
+      "spokenText": "አይ።",
+      "gameText": "No.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "C6qYBu8pVuFExkyqQhbN",
+        "f": "N0ZJe8GcbKDlSpHWtGe5"
+      }
+    },
+    {
+      "id": "ethiopia.market.partner.a02",
+      "provisionalId": "ethiopia.market.partner.a02",
+      "speaker": "partner",
+      "ttsText": "Your partner steers you by the elbow away from a pickpocket you never saw.",
+      "spokenText": "ጓደኛዎ በክንድዎ ይዘው ካላዩት ኪስ ሸላፊ ያርቁዎታል።",
+      "gameText": "Your partner steers you by the elbow away from a pickpocket you never saw.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "C6qYBu8pVuFExkyqQhbN",
+        "f": "N0ZJe8GcbKDlSpHWtGe5"
+      }
+    },
+    {
+      "id": "ethiopia.mistranslation.partner.01",
+      "provisionalId": "ethiopia.mistranslation.partner.01",
+      "speaker": "partner",
+      "ttsText": "She says you are very welcome here.",
+      "spokenText": "በጣም እንኳን ደህና መጡ ብላለች።",
+      "gameText": "She says you are very welcome here.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "C6qYBu8pVuFExkyqQhbN",
+        "f": "N0ZJe8GcbKDlSpHWtGe5"
+      }
+    },
+    {
+      "id": "ethiopia.mistranslation.partner.02",
+      "provisionalId": "ethiopia.mistranslation.partner.02",
+      "speaker": "partner",
+      "ttsText": "He says the weather in America must be nice.",
+      "spokenText": "በአሜሪካ የአየር ሁኔታ መልካም መሆን አለበት ብሏል።",
+      "gameText": "He says the weather in America must be nice.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "C6qYBu8pVuFExkyqQhbN",
+        "f": "N0ZJe8GcbKDlSpHWtGe5"
+      }
+    },
+    {
+      "id": "ethiopia.mistranslation.partner.03",
+      "provisionalId": "ethiopia.mistranslation.partner.03",
+      "speaker": "partner",
+      "ttsText": "She asks if you like the injera.",
+      "spokenText": "እንጀራውን ይወዱታል ወይ ብላ ጠይቃለች።",
+      "gameText": "She asks if you like the injera.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "C6qYBu8pVuFExkyqQhbN",
+        "f": "N0ZJe8GcbKDlSpHWtGe5"
+      }
+    },
+    {
+      "id": "ethiopia.mistranslation.partner.04",
+      "provisionalId": "ethiopia.mistranslation.partner.04",
+      "speaker": "partner",
+      "ttsText": "He says you are a good dancer.",
+      "spokenText": "ጥሩ ዳንሰኛ ነዎት ብሏል።",
+      "gameText": "He says you are a good dancer.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "C6qYBu8pVuFExkyqQhbN",
+        "f": "N0ZJe8GcbKDlSpHWtGe5"
+      }
+    },
+    {
+      "id": "ethiopia.softening.partner.01",
+      "provisionalId": "ethiopia.softening.partner.01",
+      "speaker": "partner",
+      "ttsText": "She says you look… healthy.",
+      "spokenText": "ጤናማ ይመስላሉ… ብላለች።",
+      "gameText": "She says you look… healthy.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "C6qYBu8pVuFExkyqQhbN",
+        "f": "N0ZJe8GcbKDlSpHWtGe5"
+      }
+    },
+    {
+      "id": "ethiopia.softening.partner.02",
+      "provisionalId": "ethiopia.softening.partner.02",
+      "speaker": "partner",
+      "ttsText": "He says welcome.",
+      "spokenText": "እንኳን ደህና መጡ ብሏል።",
+      "gameText": "He says welcome.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "C6qYBu8pVuFExkyqQhbN",
+        "f": "N0ZJe8GcbKDlSpHWtGe5"
+      }
+    },
+    {
+      "id": "ethiopia.sting.partner.01",
+      "provisionalId": "ethiopia.sting.partner.01",
+      "speaker": "partner",
+      "ttsText": "You always make it about you. Always.",
+      "spokenText": "ሁልጊዜ ስለ ራስህ ብቻ ታደርገዋለህ። ሁልጊዜ።",
+      "spokenByGender": {
+        "m": "ሁልጊዜ ስለ ራስሽ ብቻ ታደርጊዋለሽ። ሁልጊዜ።",
+        "f": "ሁልጊዜ ስለ ራስህ ብቻ ታደርገዋለህ። ሁልጊዜ።"
+      },
+      "gameText": "You always make it about you. Always.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "C6qYBu8pVuFExkyqQhbN",
+        "f": "N0ZJe8GcbKDlSpHWtGe5"
+      }
+    },
+    {
+      "id": "ethiopia.sting.partner.02",
+      "provisionalId": "ethiopia.sting.partner.02",
+      "speaker": "partner",
+      "ttsText": "My cousin's husband learned Amharic in three months. Just saying.",
+      "spokenText": "የአጎቴ ልጅ ባል አማርኛን በሦስት ወር ተማረ። ዝም ብዬ ነው የምለው።",
+      "gameText": "My cousin's husband learned Amharic in three months. Just saying.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "C6qYBu8pVuFExkyqQhbN",
+        "f": "N0ZJe8GcbKDlSpHWtGe5"
+      }
+    },
+    {
+      "id": "ethiopia.sting.partner.03",
+      "provisionalId": "ethiopia.sting.partner.03",
+      "speaker": "partner",
+      "ttsText": "You embarrassed me tonight, and you don't even know how.",
+      "spokenText": "ዛሬ ማታ አሳፈርከኝ፤ እንዴት እንደሆነም አታውቅም።",
+      "spokenByGender": {
+        "m": "ዛሬ ማታ አሳፈርሽኝ፤ እንዴት እንደሆነም አታውቂም።",
+        "f": "ዛሬ ማታ አሳፈርከኝ፤ እንዴት እንደሆነም አታውቅም።"
+      },
+      "gameText": "You embarrassed me tonight, and you don't even know how.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "C6qYBu8pVuFExkyqQhbN",
+        "f": "N0ZJe8GcbKDlSpHWtGe5"
+      }
+    },
+    {
+      "id": "ethiopia.tellall.partner.big-fight-partner-01",
+      "provisionalId": "ethiopia.tellall.partner.big-fight-partner-01",
+      "speaker": "partner",
+      "ttsText": "I remember every word.",
+      "spokenText": "እያንዳንዱን ቃል አስታውሳለሁ።",
+      "gameText": "I remember every word.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "C6qYBu8pVuFExkyqQhbN",
+        "f": "N0ZJe8GcbKDlSpHWtGe5"
+      }
+    },
+    {
+      "id": "ethiopia.tellall.partner.big-fight-partner-02",
+      "provisionalId": "ethiopia.tellall.partner.big-fight-partner-02",
+      "speaker": "partner",
+      "ttsText": "We were up until four.",
+      "spokenText": "እስከ አራት ሰዓት ድረስ ነቅተን ነበር።",
+      "gameText": "We were up until four.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "C6qYBu8pVuFExkyqQhbN",
+        "f": "N0ZJe8GcbKDlSpHWtGe5"
+      }
+    },
+    {
+      "id": "ethiopia.tellall.partner.big-fight-partner-03",
+      "provisionalId": "ethiopia.tellall.partner.big-fight-partner-03",
+      "speaker": "partner",
+      "ttsText": "I was right, for the record.",
+      "spokenText": "ለታሪክ ያህል፣ እኔ ትክክል ነበርኩ።",
+      "gameText": "I was right, for the record.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "C6qYBu8pVuFExkyqQhbN",
+        "f": "N0ZJe8GcbKDlSpHWtGe5"
+      }
+    },
+    {
+      "id": "ethiopia.tellall.partner.bombshell-partner",
+      "provisionalId": "ethiopia.tellall.partner.bombshell-partner",
+      "speaker": "partner",
+      "ttsText": "WHAT?",
+      "spokenText": "ምን?",
+      "gameText": "WHAT?",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "C6qYBu8pVuFExkyqQhbN",
+        "f": "N0ZJe8GcbKDlSpHWtGe5"
+      }
+    },
+    {
+      "id": "ethiopia.tellall.partner.cold-war-ended-first",
+      "provisionalId": "ethiopia.tellall.partner.cold-war-ended-first",
+      "speaker": "partner",
+      "ttsText": "You went first. I noticed. I always notice.",
+      "spokenText": "አንተ ቀድመህ ጀመርክ። አስተውያለሁ። ሁልጊዜ አስተውላለሁ።",
+      "spokenByGender": {
+        "m": "አንቺ ቀድመሽ ጀመርሽ። አስተውያለሁ። ሁልጊዜ አስተውላለሁ።",
+        "f": "አንተ ቀድመህ ጀመርክ። አስተውያለሁ። ሁልጊዜ አስተውላለሁ።"
+      },
+      "gameText": "You went first. I noticed. I always notice.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "C6qYBu8pVuFExkyqQhbN",
+        "f": "N0ZJe8GcbKDlSpHWtGe5"
+      }
+    },
+    {
+      "id": "ethiopia.tellall.partner.cold-war-ended-thaw",
+      "provisionalId": "ethiopia.tellall.partner.cold-war-ended-thaw",
+      "speaker": "partner",
+      "ttsText": "Nobody apologized. We just started talking again. That's a family tradition.",
+      "spokenText": "ማንም ይቅርታ አልጠየቀም። እንደገና መነጋገር ጀመርን። ይህ የቤተሰብ ባህል ነው።",
+      "gameText": "Nobody apologized. We just started talking again. That's a family tradition.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "C6qYBu8pVuFExkyqQhbN",
+        "f": "N0ZJe8GcbKDlSpHWtGe5"
+      }
+    },
+    {
+      "id": "ethiopia.tellall.partner.confess-honest-partner-01",
+      "provisionalId": "ethiopia.tellall.partner.confess-honest-partner-01",
+      "speaker": "partner",
+      "ttsText": "I didn't know you felt that way. Why didn't you just tell ME?",
+      "spokenText": "እንዲህ እንደሚሰማህ አላወቅሁም ነበር። ለምን ለእኔ አልነገርከኝም?",
+      "spokenByGender": {
+        "m": "እንዲህ እንደሚሰማሽ አላወቅሁም ነበር። ለምን ለእኔ አልነገርሽኝም?",
+        "f": "እንዲህ እንደሚሰማህ አላወቅሁም ነበር። ለምን ለእኔ አልነገርከኝም?"
+      },
+      "gameText": "I didn't know you felt that way. Why didn't you just tell ME?",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "C6qYBu8pVuFExkyqQhbN",
+        "f": "N0ZJe8GcbKDlSpHWtGe5"
+      }
+    },
+    {
+      "id": "ethiopia.tellall.partner.confess-honest-partner-02",
+      "provisionalId": "ethiopia.tellall.partner.confess-honest-partner-02",
+      "speaker": "partner",
+      "ttsText": "That's the one that made me cry, at home, watching it.",
+      "spokenText": "ያ ነው በቤት ሆኜ ሳየው ያስለቀሰኝ።",
+      "gameText": "That's the one that made me cry, at home, watching it.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "C6qYBu8pVuFExkyqQhbN",
+        "f": "N0ZJe8GcbKDlSpHWtGe5"
+      }
+    },
+    {
+      "id": "ethiopia.tellall.partner.confess-roast-partner-01",
+      "provisionalId": "ethiopia.tellall.partner.confess-roast-partner-01",
+      "speaker": "partner",
+      "ttsText": "Wow. Okay. On NATIONAL television.",
+      "spokenText": "ዋው። እሺ። በብሔራዊ ቴሌቪዥን!",
+      "gameText": "Wow. Okay. On NATIONAL television.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "C6qYBu8pVuFExkyqQhbN",
+        "f": "N0ZJe8GcbKDlSpHWtGe5"
+      }
+    },
+    {
+      "id": "ethiopia.tellall.partner.confess-roast-partner-02",
+      "provisionalId": "ethiopia.tellall.partner.confess-roast-partner-02",
+      "speaker": "partner",
+      "ttsText": "My mother watched that. My MOTHER.",
+      "spokenText": "እናቴ ያንን አይታለች። እናቴ!",
+      "gameText": "My mother watched that. My MOTHER.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "C6qYBu8pVuFExkyqQhbN",
+        "f": "N0ZJe8GcbKDlSpHWtGe5"
+      }
+    },
+    {
+      "id": "ethiopia.tellall.partner.default-partner-01",
+      "provisionalId": "ethiopia.tellall.partner.default-partner-01",
+      "speaker": "partner",
+      "ttsText": "I remember that.",
+      "spokenText": "ያንን አስታውሳለሁ።",
+      "gameText": "I remember that.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "C6qYBu8pVuFExkyqQhbN",
+        "f": "N0ZJe8GcbKDlSpHWtGe5"
+      }
+    },
+    {
+      "id": "ethiopia.tellall.partner.default-partner-02",
+      "provisionalId": "ethiopia.tellall.partner.default-partner-02",
+      "speaker": "partner",
+      "ttsText": "That was a whole thing.",
+      "spokenText": "ትልቅ ጉዳይ ነበር።",
+      "gameText": "That was a whole thing.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "C6qYBu8pVuFExkyqQhbN",
+        "f": "N0ZJe8GcbKDlSpHWtGe5"
+      }
+    },
+    {
+      "id": "ethiopia.tellall.partner.default-partner-03",
+      "provisionalId": "ethiopia.tellall.partner.default-partner-03",
+      "speaker": "partner",
+      "ttsText": "We don't talk about that week.",
+      "spokenText": "ስለዚያ ሳምንት አንነጋገርም።",
+      "gameText": "We don't talk about that week.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "C6qYBu8pVuFExkyqQhbN",
+        "f": "N0ZJe8GcbKDlSpHWtGe5"
+      }
+    },
+    {
+      "id": "ethiopia.tellall.partner.friend-partner-01",
+      "provisionalId": "ethiopia.tellall.partner.friend-partner-01",
+      "speaker": "partner",
+      "ttsText": "I was a little jealous, honestly.",
+      "spokenText": "እውነቱን ለመናገር፣ ትንሽ ቀንቼ ነበር።",
+      "gameText": "I was a little jealous, honestly.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "C6qYBu8pVuFExkyqQhbN",
+        "f": "N0ZJe8GcbKDlSpHWtGe5"
+      }
+    },
+    {
+      "id": "ethiopia.tellall.partner.friend-partner-02",
+      "provisionalId": "ethiopia.tellall.partner.friend-partner-02",
+      "speaker": "partner",
+      "ttsText": "Good. You needed someone besides me.",
+      "spokenText": "ጥሩ። ከእኔ ሌላ ሰው ያስፈልግህ ነበር።",
+      "spokenByGender": {
+        "m": "ጥሩ። ከእኔ ሌላ ሰው ያስፈልግሽ ነበር።",
+        "f": "ጥሩ። ከእኔ ሌላ ሰው ያስፈልግህ ነበር።"
+      },
+      "gameText": "Good. You needed someone besides me.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "C6qYBu8pVuFExkyqQhbN",
+        "f": "N0ZJe8GcbKDlSpHWtGe5"
+      }
+    },
+    {
+      "id": "ethiopia.tellall.partner.hidden-blunder-b-partner",
+      "provisionalId": "ethiopia.tellall.partner.hidden-blunder-b-partner",
+      "speaker": "partner",
+      "ttsText": "We were being polite.",
+      "spokenText": "ጨዋ ለመሆን ነበር።",
+      "gameText": "We were being polite.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "C6qYBu8pVuFExkyqQhbN",
+        "f": "N0ZJe8GcbKDlSpHWtGe5"
+      }
+    },
+    {
+      "id": "ethiopia.tellall.partner.inside-partner",
+      "provisionalId": "ethiopia.tellall.partner.inside-partner",
+      "speaker": "partner",
+      "ttsText": "(laughs, covers face)",
+      "spokenText": "ሃሃሃ… ወይኔ!",
+      "gameText": "(laughs, covers face)",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "C6qYBu8pVuFExkyqQhbN",
+        "f": "N0ZJe8GcbKDlSpHWtGe5"
+      }
+    },
+    {
+      "id": "ethiopia.tellall.partner.mistranslation-partner",
+      "provisionalId": "ethiopia.tellall.partner.mistranslation-partner",
+      "speaker": "partner",
+      "ttsText": "I was… protecting you. From the details.",
+      "spokenText": "እየጠበቅሁህ ነበር… ከዝርዝሮቹ።",
+      "spokenByGender": {
+        "m": "እየጠበቅሁሽ ነበር… ከዝርዝሮቹ።",
+        "f": "እየጠበቅሁህ ነበር… ከዝርዝሮቹ።"
+      },
+      "gameText": "I was… protecting you. From the details.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "C6qYBu8pVuFExkyqQhbN",
+        "f": "N0ZJe8GcbKDlSpHWtGe5"
+      }
+    },
+    {
+      "id": "ethiopia.tellall.partner.reveal-money-partner",
+      "provisionalId": "ethiopia.tellall.partner.reveal-money-partner",
+      "speaker": "partner",
+      "ttsText": "…Some of it. Parts. A little.",
+      "spokenText": "…የተወሰነው። ጥቂት ክፍሎች። ትንሽ።",
+      "gameText": "…Some of it. Parts. A little.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "C6qYBu8pVuFExkyqQhbN",
+        "f": "N0ZJe8GcbKDlSpHWtGe5"
+      }
+    },
+    {
+      "id": "ethiopia.tellall.partner.reveal-past-partner",
+      "provisionalId": "ethiopia.tellall.partner.reveal-past-partner",
+      "speaker": "partner",
+      "ttsText": "I should have told you on day one.",
+      "spokenText": "በመጀመሪያው ቀን ልነግርህ ይገባ ነበር።",
+      "spokenByGender": {
+        "m": "በመጀመሪያው ቀን ልነግርሽ ይገባ ነበር።",
+        "f": "በመጀመሪያው ቀን ልነግርህ ይገባ ነበር።"
+      },
+      "gameText": "I should have told you on day one.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "C6qYBu8pVuFExkyqQhbN",
+        "f": "N0ZJe8GcbKDlSpHWtGe5"
+      }
+    },
+    {
+      "id": "ethiopia.tellall.partner.reveal-pressured-partner",
+      "provisionalId": "ethiopia.tellall.partner.reveal-pressured-partner",
+      "speaker": "partner",
+      "ttsText": "…My mother's. But I chose to stay.",
+      "spokenText": "…የእናቴ ነው። ግን መቆየትን ራሴ መረጥኩ።",
+      "gameText": "…My mother's. But I chose to stay.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "C6qYBu8pVuFExkyqQhbN",
+        "f": "N0ZJe8GcbKDlSpHWtGe5"
+      }
+    },
+    {
+      "id": "ethiopia.tellall.partner.reveal-sincere-partner",
+      "provisionalId": "ethiopia.tellall.partner.reveal-sincere-partner",
+      "speaker": "partner",
+      "ttsText": "No. It was always just about you.",
+      "spokenText": "አይ። ሁልጊዜ ስለ አንተ ብቻ ነበር።",
+      "spokenByGender": {
+        "m": "አይ። ሁልጊዜ ስለ አንቺ ብቻ ነበር።",
+        "f": "አይ። ሁልጊዜ ስለ አንተ ብቻ ነበር።"
+      },
+      "gameText": "No. It was always just about you.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "C6qYBu8pVuFExkyqQhbN",
+        "f": "N0ZJe8GcbKDlSpHWtGe5"
+      }
+    },
+    {
+      "id": "ethiopia.tellall.partner.reveal-visa-partner",
+      "provisionalId": "ethiopia.tellall.partner.reveal-visa-partner",
+      "speaker": "partner",
+      "ttsText": "I love America. And you! Both. Mostly.",
+      "spokenText": "አሜሪካን እወዳለሁ። አንተንም! ሁለቱንም። በአብዛኛው።",
+      "spokenByGender": {
+        "m": "አሜሪካን እወዳለሁ። አንቺንም! ሁለቱንም። በአብዛኛው።",
+        "f": "አሜሪካን እወዳለሁ። አንተንም! ሁለቱንም። በአብዛኛው።"
+      },
+      "gameText": "I love America. And you! Both. Mostly.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "C6qYBu8pVuFExkyqQhbN",
+        "f": "N0ZJe8GcbKDlSpHWtGe5"
+      }
+    },
+    {
+      "id": "ethiopia.tellall.partner.scheme-partner-01",
+      "provisionalId": "ethiopia.tellall.partner.scheme-partner-01",
+      "speaker": "partner",
+      "ttsText": "It was for the family.",
+      "spokenText": "ለቤተሰቡ ነበር።",
+      "gameText": "It was for the family.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "C6qYBu8pVuFExkyqQhbN",
+        "f": "N0ZJe8GcbKDlSpHWtGe5"
+      }
+    },
+    {
+      "id": "ethiopia.tellall.partner.scheme-partner-02",
+      "provisionalId": "ethiopia.tellall.partner.scheme-partner-02",
+      "speaker": "partner",
+      "ttsText": "It was a business opportunity!",
+      "spokenText": "የንግድ ዕድል ነበር!",
+      "gameText": "It was a business opportunity!",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "C6qYBu8pVuFExkyqQhbN",
+        "f": "N0ZJe8GcbKDlSpHWtGe5"
+      }
+    },
+    {
+      "id": "ethiopia.tellall.partner.scheme-partner-03",
+      "provisionalId": "ethiopia.tellall.partner.scheme-partner-03",
+      "speaker": "partner",
+      "ttsText": "Everyone does this.",
+      "spokenText": "ሁሉም ሰው ይህን ያደርጋል።",
+      "gameText": "Everyone does this.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "C6qYBu8pVuFExkyqQhbN",
+        "f": "N0ZJe8GcbKDlSpHWtGe5"
+      }
+    },
+    {
+      "id": "ethiopia.tellall.partner.secret-caught-partner",
+      "provisionalId": "ethiopia.tellall.partner.secret-caught-partner",
+      "speaker": "partner",
+      "ttsText": "I found out from a phone notification. A PHONE NOTIFICATION.",
+      "spokenText": "ከስልክ ማሳወቂያ አወቅሁ። የስልክ ማሳወቂያ!",
+      "gameText": "I found out from a phone notification. A PHONE NOTIFICATION.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "C6qYBu8pVuFExkyqQhbN",
+        "f": "N0ZJe8GcbKDlSpHWtGe5"
+      }
+    },
+    {
+      "id": "ethiopia.tellall.partner.secret-confessed-partner",
+      "provisionalId": "ethiopia.tellall.partner.secret-confessed-partner",
+      "speaker": "partner",
+      "ttsText": "At least I heard it from you.",
+      "spokenText": "ቢያንስ ከአንተ ሰማሁት።",
+      "spokenByGender": {
+        "m": "ቢያንስ ከአንቺ ሰማሁት።",
+        "f": "ቢያንስ ከአንተ ሰማሁት።"
+      },
+      "gameText": "At least I heard it from you.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "C6qYBu8pVuFExkyqQhbN",
+        "f": "N0ZJe8GcbKDlSpHWtGe5"
+      }
+    },
+    {
+      "id": "ethiopia.wedding.partner.a01",
+      "provisionalId": "ethiopia.wedding.partner.a01",
+      "speaker": "partner",
+      "ttsText": "We did it.",
+      "spokenText": "ችለናል።",
+      "gameText": "We did it.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "C6qYBu8pVuFExkyqQhbN",
+        "f": "N0ZJe8GcbKDlSpHWtGe5"
+      }
+    },
+    {
+      "id": "ethiopia.wedding.partner.video-call",
+      "provisionalId": "ethiopia.wedding.partner.video-call",
+      "speaker": "partner",
+      "ttsText": "Your family back home is on a video call, frozen mid-sentence, asking what is going on.",
+      "spokenText": "ቤተሰብዎ በቪዲዮ ጥሪ ላይ ናቸው፤ በንግግር መካከል ቀርተው ምን እየሆነ እንደሆነ ይጠይቃሉ።",
+      "gameText": "Your family back home is on a video call, frozen mid-sentence, asking what is going on.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "C6qYBu8pVuFExkyqQhbN",
+        "f": "N0ZJe8GcbKDlSpHWtGe5"
+      }
+    }
+  ]
+}

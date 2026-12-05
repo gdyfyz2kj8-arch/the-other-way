@@ -1,0 +1,1034 @@
+{
+  "country": "egypt",
+  "note": "spokenText is the recording (English plus a short Arabic phrase) and is shown as the subtitle. Filenames use the game ids. ttsText is the manifest line the id is tied to. When the two takes differ, spokenByGender has each one and spokenText is the female take. The Arabic has not had a native-speaker check. Ids containing \".interrupt.\" are what the partner says when they cut in.",
+  "lines": [
+    {
+      "id": "egypt.coffee.partner.a01",
+      "provisionalId": "egypt.coffee.partner.a01",
+      "speaker": "partner",
+      "ttsText": "Your partner quietly shows you how to hold the hot glass: by the rim, not the middle.",
+      "spokenText": "Your partner quietly shows you how to hold the hot glass: by the rim, not the middle. من الحرف، مش من النص.",
+      "gameText": "Your partner quietly shows you how to hold the hot glass: by the rim, not the middle.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "23fP1SSkrAyB99t030XB",
+        "f": "meAbY2VpJkt1q46qk56T"
+      }
+    },
+    {
+      "id": "egypt.confrontation.partner.a01",
+      "provisionalId": "egypt.confrontation.partner.a01",
+      "speaker": "partner",
+      "ttsText": "Your partner checks their phone. Then turns it face down.",
+      "spokenText": "Your partner checks their phone. Then turns it face down. ولا حاجة.",
+      "gameText": "Your partner checks their phone. Then turns it face down.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "23fP1SSkrAyB99t030XB",
+        "f": "meAbY2VpJkt1q46qk56T"
+      }
+    },
+    {
+      "id": "egypt.confrontation.partner.deflect",
+      "provisionalId": "egypt.confrontation.partner.deflect",
+      "speaker": "partner",
+      "ttsText": "Why are you looking at me like that? Who have you been talking to?",
+      "spokenText": "Why are you looking at me like that? Who have you been talking to? كنت بتكلم مين؟",
+      "spokenByGender": {
+        "m": "Why are you looking at me like that? Who have you been talking to? كنتي بتكلمي مين؟",
+        "f": "Why are you looking at me like that? Who have you been talking to? كنت بتكلم مين؟"
+      },
+      "gameText": "Why are you looking at me like that? Who have you been talking to?",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "23fP1SSkrAyB99t030XB",
+        "f": "meAbY2VpJkt1q46qk56T"
+      }
+    },
+    {
+      "id": "egypt.confrontation.partner.tears",
+      "provisionalId": "egypt.confrontation.partner.tears",
+      "speaker": "partner",
+      "ttsText": "They start to cry. Real or not, you can’t tell.",
+      "spokenText": "They start to cry. Real or not, you can’t tell. معلش… خلاص.",
+      "gameText": "They start to cry. Real or not, you can’t tell.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "23fP1SSkrAyB99t030XB",
+        "f": "meAbY2VpJkt1q46qk56T"
+      }
+    },
+    {
+      "id": "egypt.confrontation.partner.turn-it",
+      "provisionalId": "egypt.confrontation.partner.turn-it",
+      "speaker": "partner",
+      "ttsText": "And what about YOUR secrets? Hm?",
+      "spokenText": "And what about YOUR secrets? Hm? طب وأسرارك إنت؟",
+      "gameText": "And what about YOUR secrets? Hm?",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "23fP1SSkrAyB99t030XB",
+        "f": "meAbY2VpJkt1q46qk56T"
+      }
+    },
+    {
+      "id": "egypt.family.partner.translate",
+      "provisionalId": "egypt.family.partner.translate",
+      "speaker": "partner",
+      "ttsText": "She says welcome. Welcome.",
+      "spokenText": "She says welcome. Welcome. أهلاً وسهلاً.",
+      "gameText": "She says welcome. Welcome.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "23fP1SSkrAyB99t030XB",
+        "f": "meAbY2VpJkt1q46qk56T"
+      }
+    },
+    {
+      "id": "egypt.fight.partner.a01",
+      "provisionalId": "egypt.fight.partner.a01",
+      "speaker": "partner",
+      "ttsText": "Your partner paces to the window and back.",
+      "spokenText": "Your partner paces to the window and back. خلاص بقى.",
+      "gameText": "Your partner paces to the window and back.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "23fP1SSkrAyB99t030XB",
+        "f": "meAbY2VpJkt1q46qk56T"
+      }
+    },
+    {
+      "id": "egypt.fight.partner.a02",
+      "provisionalId": "egypt.fight.partner.a02",
+      "speaker": "partner",
+      "ttsText": "Your partner switches to Arabic, mid-sentence, on the angriest part.",
+      "spokenText": "Your partner switches to Arabic, mid-sentence, on the angriest part. مفيش فايدة!",
+      "gameText": "Your partner switches to Arabic, mid-sentence, on the angriest part.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "23fP1SSkrAyB99t030XB",
+        "f": "meAbY2VpJkt1q46qk56T"
+      }
+    },
+    {
+      "id": "egypt.fight.partner.a03",
+      "provisionalId": "egypt.fight.partner.a03",
+      "speaker": "partner",
+      "ttsText": "Just to ask something.",
+      "spokenText": "Just to ask something. بس أسأل.",
+      "gameText": "Just to ask something.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "23fP1SSkrAyB99t030XB",
+        "f": "meAbY2VpJkt1q46qk56T"
+      }
+    },
+    {
+      "id": "egypt.fight.partner.a04",
+      "provisionalId": "egypt.fight.partner.a04",
+      "speaker": "partner",
+      "ttsText": "Your partner says “ma’lesh” in a tone that does not mean ma’lesh.",
+      "spokenText": "Your partner says “ma’lesh” in a tone that does not mean ma’lesh. معلش.",
+      "gameText": "Your partner says “ma’lesh” in a tone that does not mean ma’lesh.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "23fP1SSkrAyB99t030XB",
+        "f": "meAbY2VpJkt1q46qk56T"
+      }
+    },
+    {
+      "id": "egypt.fight.partner.family-first",
+      "provisionalId": "egypt.fight.partner.family-first",
+      "speaker": "partner",
+      "ttsText": "In my family, we help each other. That is what family IS. Why is that so hard for you?",
+      "spokenText": "In my family, we help each other. That is what family IS. Why is that so hard for you? إحنا عيلة واحدة.",
+      "gameText": "In my family, we help each other. That is what family IS. Why is that so hard for you?",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "23fP1SSkrAyB99t030XB",
+        "f": "meAbY2VpJkt1q46qk56T"
+      }
+    },
+    {
+      "id": "egypt.fight.partner.never-asked",
+      "provisionalId": "egypt.fight.partner.never-asked",
+      "speaker": "partner",
+      "ttsText": "You never even asked what I want. You just decided.",
+      "spokenText": "You never even asked what I want. You just decided. ولا سألتني رأيي؟",
+      "spokenByGender": {
+        "m": "You never even asked what I want. You just decided. ولا سألتيني رأيي؟",
+        "f": "You never even asked what I want. You just decided. ولا سألتني رأيي؟"
+      },
+      "gameText": "You never even asked what I want. You just decided.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "23fP1SSkrAyB99t030XB",
+        "f": "meAbY2VpJkt1q46qk56T"
+      }
+    },
+    {
+      "id": "egypt.fight.partner.silence",
+      "provisionalId": "egypt.fight.partner.silence",
+      "speaker": "partner",
+      "ttsText": "They go quiet and look at the floor for a long time.",
+      "spokenText": "They go quiet and look at the floor for a long time. …مفيش كلام.",
+      "gameText": "They go quiet and look at the floor for a long time.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "23fP1SSkrAyB99t030XB",
+        "f": "meAbY2VpJkt1q46qk56T"
+      }
+    },
+    {
+      "id": "egypt.iftar.partner.a01",
+      "provisionalId": "egypt.iftar.partner.a01",
+      "speaker": "partner",
+      "ttsText": "Your partner hands you a glass of qamar el-din, apricot, the color of the lanterns.",
+      "spokenText": "Your partner hands you a glass of qamar el-din, apricot, the color of the lanterns. رمضان كريم.",
+      "gameText": "Your partner hands you a glass of qamar el-din, apricot, the color of the lanterns.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "23fP1SSkrAyB99t030XB",
+        "f": "meAbY2VpJkt1q46qk56T"
+      }
+    },
+    {
+      "id": "egypt.interrupt.partner.cover-money",
+      "provisionalId": "egypt.interrupt.partner.cover-money",
+      "speaker": "partner",
+      "ttsText": "They love the cotton business.",
+      "spokenText": "They love the cotton business. بيحب شغل القطن.",
+      "gameText": "They love the cotton business.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "23fP1SSkrAyB99t030XB",
+        "f": "meAbY2VpJkt1q46qk56T"
+      }
+    },
+    {
+      "id": "egypt.interrupt.partner.cover-secret",
+      "provisionalId": "egypt.interrupt.partner.cover-secret",
+      "speaker": "partner",
+      "ttsText": "Alexandria is just Alexandria.",
+      "spokenText": "Alexandria is just Alexandria. إسكندرية مجرد إسكندرية.",
+      "gameText": "Alexandria is just Alexandria.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "23fP1SSkrAyB99t030XB",
+        "f": "meAbY2VpJkt1q46qk56T"
+      }
+    },
+    {
+      "id": "egypt.interrupt.partner.cover-visa",
+      "provisionalId": "egypt.interrupt.partner.cover-visa",
+      "speaker": "partner",
+      "ttsText": "The papers are all ready, don’t worry.",
+      "spokenText": "The papers are all ready, don’t worry. الأوراق جاهزة، ما تقلقوش.",
+      "gameText": "The papers are all ready, don’t worry.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "23fP1SSkrAyB99t030XB",
+        "f": "meAbY2VpJkt1q46qk56T"
+      }
+    },
+    {
+      "id": "egypt.interrupt.partner.pile-on",
+      "provisionalId": "egypt.interrupt.partner.pile-on",
+      "speaker": "partner",
+      "ttsText": "They tried to pay grandfather for dinner.",
+      "spokenText": "They tried to pay grandfather for dinner. حاول يحاسب جدو على العشا.",
+      "gameText": "They tried to pay grandfather for dinner.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "23fP1SSkrAyB99t030XB",
+        "f": "meAbY2VpJkt1q46qk56T"
+      }
+    },
+    {
+      "id": "egypt.interrupt.partner.rescue",
+      "provisionalId": "egypt.interrupt.partner.rescue",
+      "speaker": "partner",
+      "ttsText": "They meant the molokhia was wonderful.",
+      "spokenText": "They meant the molokhia was wonderful. قصده إن الملوخية تحفة.",
+      "gameText": "They meant the molokhia was wonderful.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "23fP1SSkrAyB99t030XB",
+        "f": "meAbY2VpJkt1q46qk56T"
+      }
+    },
+    {
+      "id": "egypt.interrupt.partner.save-face",
+      "provisionalId": "egypt.interrupt.partner.save-face",
+      "speaker": "partner",
+      "ttsText": "They’re overwhelmed, that’s all.",
+      "spokenText": "They’re overwhelmed, that’s all. متلخبط شوية، بس.",
+      "gameText": "They’re overwhelmed, that’s all.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "23fP1SSkrAyB99t030XB",
+        "f": "meAbY2VpJkt1q46qk56T"
+      }
+    },
+    {
+      "id": "egypt.interrupt.partner.spotlight",
+      "provisionalId": "egypt.interrupt.partner.spotlight",
+      "speaker": "partner",
+      "ttsText": "I told them to say that.",
+      "spokenText": "I told them to say that. أنا اللي قلتله يقول كده.",
+      "gameText": "I told them to say that.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "23fP1SSkrAyB99t030XB",
+        "f": "meAbY2VpJkt1q46qk56T"
+      }
+    },
+    {
+      "id": "egypt.market.partner.a01",
+      "provisionalId": "egypt.market.partner.a01",
+      "speaker": "partner",
+      "ttsText": "Your partner haggles for saffron in rapid Arabic and wins. You understood one word: “la,” no.",
+      "spokenText": "Your partner haggles for saffron in rapid Arabic and wins. You understood one word: “la,” no. لأ، لأ، غالي!",
+      "gameText": "Your partner haggles for saffron in rapid Arabic and wins. You understood one word: “la,” no.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "23fP1SSkrAyB99t030XB",
+        "f": "meAbY2VpJkt1q46qk56T"
+      }
+    },
+    {
+      "id": "egypt.market.partner.a02",
+      "provisionalId": "egypt.market.partner.a02",
+      "speaker": "partner",
+      "ttsText": "Your partner steers you by the elbow away from a “guide” you never asked for.",
+      "spokenText": "Your partner steers you by the elbow away from a “guide” you never asked for. مش محتاجين، شكرًا.",
+      "gameText": "Your partner steers you by the elbow away from a “guide” you never asked for.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "23fP1SSkrAyB99t030XB",
+        "f": "meAbY2VpJkt1q46qk56T"
+      }
+    },
+    {
+      "id": "egypt.mistranslation.partner.01",
+      "provisionalId": "egypt.mistranslation.partner.01",
+      "speaker": "partner",
+      "ttsText": "She says you are very welcome here.",
+      "spokenText": "She says you are very welcome here. أهلاً وسهلاً.",
+      "gameText": "She says you are very welcome here.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "23fP1SSkrAyB99t030XB",
+        "f": "meAbY2VpJkt1q46qk56T"
+      }
+    },
+    {
+      "id": "egypt.mistranslation.partner.02",
+      "provisionalId": "egypt.mistranslation.partner.02",
+      "speaker": "partner",
+      "ttsText": "He says the weather in America must be nice.",
+      "spokenText": "He says the weather in America must be nice. الجو في أمريكا حلو، صح؟",
+      "gameText": "He says the weather in America must be nice.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "23fP1SSkrAyB99t030XB",
+        "f": "meAbY2VpJkt1q46qk56T"
+      }
+    },
+    {
+      "id": "egypt.mistranslation.partner.03",
+      "provisionalId": "egypt.mistranslation.partner.03",
+      "speaker": "partner",
+      "ttsText": "She asks if you like the molokhia.",
+      "spokenText": "She asks if you like the molokhia. عجباكم الملوخية؟",
+      "gameText": "She asks if you like the molokhia.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "23fP1SSkrAyB99t030XB",
+        "f": "meAbY2VpJkt1q46qk56T"
+      }
+    },
+    {
+      "id": "egypt.sham-el-nessim.partner.a01",
+      "provisionalId": "egypt.sham-el-nessim.partner.a01",
+      "speaker": "partner",
+      "ttsText": "Your partner ties a scarf over your nose against the fesikh, laughing.",
+      "spokenText": "Your partner ties a scarf over your nose against the fesikh, laughing. شم النسيم!",
+      "gameText": "Your partner ties a scarf over your nose against the fesikh, laughing.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "23fP1SSkrAyB99t030XB",
+        "f": "meAbY2VpJkt1q46qk56T"
+      }
+    },
+    {
+      "id": "egypt.softening.partner.01",
+      "provisionalId": "egypt.softening.partner.01",
+      "speaker": "partner",
+      "ttsText": "She says you look… healthy.",
+      "spokenText": "She says you look… healthy. شكلك بصحة كويسة.",
+      "gameText": "She says you look… healthy.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "23fP1SSkrAyB99t030XB",
+        "f": "meAbY2VpJkt1q46qk56T"
+      }
+    },
+    {
+      "id": "egypt.softening.partner.02",
+      "provisionalId": "egypt.softening.partner.02",
+      "speaker": "partner",
+      "ttsText": "He says welcome.",
+      "spokenText": "He says welcome. أهلاً وسهلاً.",
+      "gameText": "He says welcome.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "23fP1SSkrAyB99t030XB",
+        "f": "meAbY2VpJkt1q46qk56T"
+      }
+    },
+    {
+      "id": "egypt.sting.partner.01",
+      "provisionalId": "egypt.sting.partner.01",
+      "speaker": "partner",
+      "ttsText": "You always make it about you. Always.",
+      "spokenText": "You always make it about you. Always. دايمًا كل حاجة عنك. دايمًا.",
+      "gameText": "You always make it about you. Always.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "23fP1SSkrAyB99t030XB",
+        "f": "meAbY2VpJkt1q46qk56T"
+      }
+    },
+    {
+      "id": "egypt.sting.partner.02",
+      "provisionalId": "egypt.sting.partner.02",
+      "speaker": "partner",
+      "ttsText": "My cousin's husband learned Arabic in three months. Just saying.",
+      "spokenText": "My cousin's husband learned Arabic in three months. Just saying. بس بقول.",
+      "gameText": "My cousin's husband learned Arabic in three months. Just saying.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "23fP1SSkrAyB99t030XB",
+        "f": "meAbY2VpJkt1q46qk56T"
+      }
+    },
+    {
+      "id": "egypt.sting.partner.03",
+      "provisionalId": "egypt.sting.partner.03",
+      "speaker": "partner",
+      "ttsText": "You embarrassed me tonight, and you don't even know how.",
+      "spokenText": "You embarrassed me tonight, and you don't even know how. حرجتني، وإنت مش عارف إزاي.",
+      "spokenByGender": {
+        "m": "You embarrassed me tonight, and you don't even know how. حرجتني، وإنتي مش عارفة إزاي.",
+        "f": "You embarrassed me tonight, and you don't even know how. حرجتني، وإنت مش عارف إزاي."
+      },
+      "gameText": "You embarrassed me tonight, and you don't even know how.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "23fP1SSkrAyB99t030XB",
+        "f": "meAbY2VpJkt1q46qk56T"
+      }
+    },
+    {
+      "id": "egypt.tellall.partner.big-fight-partner-01",
+      "provisionalId": "egypt.tellall.partner.big-fight-partner-01",
+      "speaker": "partner",
+      "ttsText": "I remember every word.",
+      "spokenText": "I remember every word. فاكرة كل كلمة.",
+      "spokenByGender": {
+        "m": "I remember every word. فاكر كل كلمة.",
+        "f": "I remember every word. فاكرة كل كلمة."
+      },
+      "gameText": "I remember every word.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "23fP1SSkrAyB99t030XB",
+        "f": "meAbY2VpJkt1q46qk56T"
+      }
+    },
+    {
+      "id": "egypt.tellall.partner.big-fight-partner-02",
+      "provisionalId": "egypt.tellall.partner.big-fight-partner-02",
+      "speaker": "partner",
+      "ttsText": "We were up until four.",
+      "spokenText": "We were up until four. لحد الفجر.",
+      "gameText": "We were up until four.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "23fP1SSkrAyB99t030XB",
+        "f": "meAbY2VpJkt1q46qk56T"
+      }
+    },
+    {
+      "id": "egypt.tellall.partner.big-fight-partner-03",
+      "provisionalId": "egypt.tellall.partner.big-fight-partner-03",
+      "speaker": "partner",
+      "ttsText": "I was right, for the record.",
+      "spokenText": "I was right, for the record. أنا كنت صح، للتاريخ.",
+      "gameText": "I was right, for the record.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "23fP1SSkrAyB99t030XB",
+        "f": "meAbY2VpJkt1q46qk56T"
+      }
+    },
+    {
+      "id": "egypt.tellall.partner.bombshell-partner",
+      "provisionalId": "egypt.tellall.partner.bombshell-partner",
+      "speaker": "partner",
+      "ttsText": "WHAT?",
+      "spokenText": "WHAT? إيه؟!",
+      "gameText": "WHAT?",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "23fP1SSkrAyB99t030XB",
+        "f": "meAbY2VpJkt1q46qk56T"
+      }
+    },
+    {
+      "id": "egypt.tellall.partner.cold-war-ended-first",
+      "provisionalId": "egypt.tellall.partner.cold-war-ended-first",
+      "speaker": "partner",
+      "ttsText": "You went first. I noticed. I always notice.",
+      "spokenText": "You went first. I noticed. I always notice. إنت بدأت. لاحظت.",
+      "spokenByGender": {
+        "m": "You went first. I noticed. I always notice. إنتي بدأتي. لاحظت.",
+        "f": "You went first. I noticed. I always notice. إنت بدأت. لاحظت."
+      },
+      "gameText": "You went first. I noticed. I always notice.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "23fP1SSkrAyB99t030XB",
+        "f": "meAbY2VpJkt1q46qk56T"
+      }
+    },
+    {
+      "id": "egypt.tellall.partner.cold-war-ended-thaw",
+      "provisionalId": "egypt.tellall.partner.cold-war-ended-thaw",
+      "speaker": "partner",
+      "ttsText": "Nobody apologized. We just started talking again. That's a family tradition.",
+      "spokenText": "Nobody apologized. We just started talking again. That's a family tradition. ما حدش اعتذر. رجعنا نتكلم وخلاص.",
+      "gameText": "Nobody apologized. We just started talking again. That's a family tradition.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "23fP1SSkrAyB99t030XB",
+        "f": "meAbY2VpJkt1q46qk56T"
+      }
+    },
+    {
+      "id": "egypt.tellall.partner.confess-honest-partner-01",
+      "provisionalId": "egypt.tellall.partner.confess-honest-partner-01",
+      "speaker": "partner",
+      "ttsText": "I didn't know you felt that way. Why didn't you just tell ME?",
+      "spokenText": "I didn't know you felt that way. Why didn't you just tell ME? ما كنتش عارفة إنك حاسس كده. ليه ما قلتليش؟",
+      "spokenByGender": {
+        "m": "I didn't know you felt that way. Why didn't you just tell ME? ما كنتش عارف إنك حاسة كده. ليه ما قلتيليش؟",
+        "f": "I didn't know you felt that way. Why didn't you just tell ME? ما كنتش عارفة إنك حاسس كده. ليه ما قلتليش؟"
+      },
+      "gameText": "I didn't know you felt that way. Why didn't you just tell ME?",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "23fP1SSkrAyB99t030XB",
+        "f": "meAbY2VpJkt1q46qk56T"
+      }
+    },
+    {
+      "id": "egypt.tellall.partner.confess-honest-partner-02",
+      "provisionalId": "egypt.tellall.partner.confess-honest-partner-02",
+      "speaker": "partner",
+      "ttsText": "That's the one that made me cry, at home, watching it.",
+      "spokenText": "That's the one that made me cry, at home, watching it. دي اللي خلّتني أعيط، في البيت.",
+      "gameText": "That's the one that made me cry, at home, watching it.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "23fP1SSkrAyB99t030XB",
+        "f": "meAbY2VpJkt1q46qk56T"
+      }
+    },
+    {
+      "id": "egypt.tellall.partner.confess-roast-partner-01",
+      "provisionalId": "egypt.tellall.partner.confess-roast-partner-01",
+      "speaker": "partner",
+      "ttsText": "Wow. Okay. On NATIONAL television.",
+      "spokenText": "Wow. Okay. On NATIONAL television. على التليفزيون؟ قدام البلد كلها؟",
+      "gameText": "Wow. Okay. On NATIONAL television.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "23fP1SSkrAyB99t030XB",
+        "f": "meAbY2VpJkt1q46qk56T"
+      }
+    },
+    {
+      "id": "egypt.tellall.partner.confess-roast-partner-02",
+      "provisionalId": "egypt.tellall.partner.confess-roast-partner-02",
+      "speaker": "partner",
+      "ttsText": "My mother watched that. My MOTHER.",
+      "spokenText": "My mother watched that. My MOTHER. ماما شافت ده. ماما!",
+      "gameText": "My mother watched that. My MOTHER.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "23fP1SSkrAyB99t030XB",
+        "f": "meAbY2VpJkt1q46qk56T"
+      }
+    },
+    {
+      "id": "egypt.tellall.partner.default-partner-01",
+      "provisionalId": "egypt.tellall.partner.default-partner-01",
+      "speaker": "partner",
+      "ttsText": "I remember that.",
+      "spokenText": "I remember that. فاكرة ده.",
+      "spokenByGender": {
+        "m": "I remember that. فاكر ده.",
+        "f": "I remember that. فاكرة ده."
+      },
+      "gameText": "I remember that.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "23fP1SSkrAyB99t030XB",
+        "f": "meAbY2VpJkt1q46qk56T"
+      }
+    },
+    {
+      "id": "egypt.tellall.partner.default-partner-02",
+      "provisionalId": "egypt.tellall.partner.default-partner-02",
+      "speaker": "partner",
+      "ttsText": "That was a whole thing.",
+      "spokenText": "That was a whole thing. كانت حكاية كبيرة.",
+      "gameText": "That was a whole thing.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "23fP1SSkrAyB99t030XB",
+        "f": "meAbY2VpJkt1q46qk56T"
+      }
+    },
+    {
+      "id": "egypt.tellall.partner.default-partner-03",
+      "provisionalId": "egypt.tellall.partner.default-partner-03",
+      "speaker": "partner",
+      "ttsText": "We don't talk about that week.",
+      "spokenText": "We don't talk about that week. ما بنتكلمش عن الأسبوع ده.",
+      "gameText": "We don't talk about that week.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "23fP1SSkrAyB99t030XB",
+        "f": "meAbY2VpJkt1q46qk56T"
+      }
+    },
+    {
+      "id": "egypt.tellall.partner.friend-partner-01",
+      "provisionalId": "egypt.tellall.partner.friend-partner-01",
+      "speaker": "partner",
+      "ttsText": "I was a little jealous, honestly.",
+      "spokenText": "I was a little jealous, honestly. كنت غيرانة شوية، بصراحة.",
+      "spokenByGender": {
+        "m": "I was a little jealous, honestly. كنت غيران شوية، بصراحة.",
+        "f": "I was a little jealous, honestly. كنت غيرانة شوية، بصراحة."
+      },
+      "gameText": "I was a little jealous, honestly.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "23fP1SSkrAyB99t030XB",
+        "f": "meAbY2VpJkt1q46qk56T"
+      }
+    },
+    {
+      "id": "egypt.tellall.partner.friend-partner-02",
+      "provisionalId": "egypt.tellall.partner.friend-partner-02",
+      "speaker": "partner",
+      "ttsText": "Good. You needed someone besides me.",
+      "spokenText": "Good. You needed someone besides me. كويس. كنت محتاج حد غيري.",
+      "spokenByGender": {
+        "m": "Good. You needed someone besides me. كويس. كنتي محتاجة حد غيري.",
+        "f": "Good. You needed someone besides me. كويس. كنت محتاج حد غيري."
+      },
+      "gameText": "Good. You needed someone besides me.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "23fP1SSkrAyB99t030XB",
+        "f": "meAbY2VpJkt1q46qk56T"
+      }
+    },
+    {
+      "id": "egypt.tellall.partner.hidden-blunder-b-partner",
+      "provisionalId": "egypt.tellall.partner.hidden-blunder-b-partner",
+      "speaker": "partner",
+      "ttsText": "We were being polite.",
+      "spokenText": "We were being polite. كنا بنجامل بس.",
+      "gameText": "We were being polite.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "23fP1SSkrAyB99t030XB",
+        "f": "meAbY2VpJkt1q46qk56T"
+      }
+    },
+    {
+      "id": "egypt.tellall.partner.inside-partner",
+      "provisionalId": "egypt.tellall.partner.inside-partner",
+      "speaker": "partner",
+      "ttsText": "(laughs, covers face)",
+      "spokenText": "هههه… يا نهار!",
+      "gameText": "(laughs, covers face)",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "23fP1SSkrAyB99t030XB",
+        "f": "meAbY2VpJkt1q46qk56T"
+      }
+    },
+    {
+      "id": "egypt.tellall.partner.mistranslation-partner",
+      "provisionalId": "egypt.tellall.partner.mistranslation-partner",
+      "speaker": "partner",
+      "ttsText": "I was… protecting you. From the details.",
+      "spokenText": "I was… protecting you. From the details. كنت بحميك.",
+      "gameText": "I was… protecting you. From the details.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "23fP1SSkrAyB99t030XB",
+        "f": "meAbY2VpJkt1q46qk56T"
+      }
+    },
+    {
+      "id": "egypt.tellall.partner.reveal-money-partner",
+      "provisionalId": "egypt.tellall.partner.reveal-money-partner",
+      "speaker": "partner",
+      "ttsText": "…Some of it. Parts. A little.",
+      "spokenText": "…Some of it. Parts. A little. …شوية. حتة صغيرة.",
+      "gameText": "…Some of it. Parts. A little.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "23fP1SSkrAyB99t030XB",
+        "f": "meAbY2VpJkt1q46qk56T"
+      }
+    },
+    {
+      "id": "egypt.tellall.partner.reveal-past-partner",
+      "provisionalId": "egypt.tellall.partner.reveal-past-partner",
+      "speaker": "partner",
+      "ttsText": "I should have told you on day one.",
+      "spokenText": "I should have told you on day one. كان لازم أقولك من أول يوم.",
+      "gameText": "I should have told you on day one.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "23fP1SSkrAyB99t030XB",
+        "f": "meAbY2VpJkt1q46qk56T"
+      }
+    },
+    {
+      "id": "egypt.tellall.partner.reveal-pressured-partner",
+      "provisionalId": "egypt.tellall.partner.reveal-pressured-partner",
+      "speaker": "partner",
+      "ttsText": "…My mother's. But I chose to stay.",
+      "spokenText": "…My mother's. But I chose to stay. بس أنا اخترت أفضل.",
+      "gameText": "…My mother's. But I chose to stay.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "23fP1SSkrAyB99t030XB",
+        "f": "meAbY2VpJkt1q46qk56T"
+      }
+    },
+    {
+      "id": "egypt.tellall.partner.reveal-sincere-partner",
+      "provisionalId": "egypt.tellall.partner.reveal-sincere-partner",
+      "speaker": "partner",
+      "ttsText": "No. It was always just about you.",
+      "spokenText": "No. It was always just about you. كان دايمًا عشانك.",
+      "gameText": "No. It was always just about you.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "23fP1SSkrAyB99t030XB",
+        "f": "meAbY2VpJkt1q46qk56T"
+      }
+    },
+    {
+      "id": "egypt.tellall.partner.reveal-visa-partner",
+      "provisionalId": "egypt.tellall.partner.reveal-visa-partner",
+      "speaker": "partner",
+      "ttsText": "I love America. And you! Both. Mostly.",
+      "spokenText": "I love America. And you! Both. Mostly. بحب أمريكا. وبحبك! الاتنين.",
+      "gameText": "I love America. And you! Both. Mostly.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "23fP1SSkrAyB99t030XB",
+        "f": "meAbY2VpJkt1q46qk56T"
+      }
+    },
+    {
+      "id": "egypt.tellall.partner.scheme-partner-01",
+      "provisionalId": "egypt.tellall.partner.scheme-partner-01",
+      "speaker": "partner",
+      "ttsText": "It was for the family.",
+      "spokenText": "It was for the family. كان عشان العيلة.",
+      "gameText": "It was for the family.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "23fP1SSkrAyB99t030XB",
+        "f": "meAbY2VpJkt1q46qk56T"
+      }
+    },
+    {
+      "id": "egypt.tellall.partner.scheme-partner-02",
+      "provisionalId": "egypt.tellall.partner.scheme-partner-02",
+      "speaker": "partner",
+      "ttsText": "It was a business opportunity!",
+      "spokenText": "It was a business opportunity! كانت فرصة تجارية!",
+      "gameText": "It was a business opportunity!",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "23fP1SSkrAyB99t030XB",
+        "f": "meAbY2VpJkt1q46qk56T"
+      }
+    },
+    {
+      "id": "egypt.tellall.partner.scheme-partner-03",
+      "provisionalId": "egypt.tellall.partner.scheme-partner-03",
+      "speaker": "partner",
+      "ttsText": "Everyone does this.",
+      "spokenText": "Everyone does this. الكل بيعمل كده.",
+      "gameText": "Everyone does this.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "23fP1SSkrAyB99t030XB",
+        "f": "meAbY2VpJkt1q46qk56T"
+      }
+    },
+    {
+      "id": "egypt.tellall.partner.secret-caught-partner",
+      "provisionalId": "egypt.tellall.partner.secret-caught-partner",
+      "speaker": "partner",
+      "ttsText": "I found out from a phone notification. A PHONE NOTIFICATION.",
+      "spokenText": "I found out from a phone notification. A PHONE NOTIFICATION. عرفت من إشعار على التليفون!",
+      "gameText": "I found out from a phone notification. A PHONE NOTIFICATION.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "23fP1SSkrAyB99t030XB",
+        "f": "meAbY2VpJkt1q46qk56T"
+      }
+    },
+    {
+      "id": "egypt.tellall.partner.secret-confessed-partner",
+      "provisionalId": "egypt.tellall.partner.secret-confessed-partner",
+      "speaker": "partner",
+      "ttsText": "At least I heard it from you.",
+      "spokenText": "At least I heard it from you. على الأقل سمعتها منك.",
+      "gameText": "At least I heard it from you.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "23fP1SSkrAyB99t030XB",
+        "f": "meAbY2VpJkt1q46qk56T"
+      }
+    },
+    {
+      "id": "egypt.wedding.partner.a01",
+      "provisionalId": "egypt.wedding.partner.a01",
+      "speaker": "partner",
+      "ttsText": "We did it.",
+      "spokenText": "We did it. عملناها!",
+      "gameText": "We did it.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "23fP1SSkrAyB99t030XB",
+        "f": "meAbY2VpJkt1q46qk56T"
+      }
+    },
+    {
+      "id": "egypt.wedding.partner.video-call",
+      "provisionalId": "egypt.wedding.partner.video-call",
+      "speaker": "partner",
+      "ttsText": "Your family back home is on a video call, frozen mid-sentence, asking what is going on.",
+      "spokenText": "Your family back home is on a video call, frozen mid-sentence, asking what is going on. ألو؟ ألو؟",
+      "gameText": "Your family back home is on a video call, frozen mid-sentence, asking what is going on.",
+      "genders": [
+        "m",
+        "f"
+      ],
+      "voices": {
+        "m": "23fP1SSkrAyB99t030XB",
+        "f": "meAbY2VpJkt1q46qk56T"
+      }
+    }
+  ]
+}

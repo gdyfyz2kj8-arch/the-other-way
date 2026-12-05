@@ -33,13 +33,16 @@ writeFileSync(join(root, 'src/data/voice/manifest.json'), `${JSON.stringify(mani
 const files = mp3s(voiceDir).sort();
 writeFileSync(join(root, 'src/data/voice/available.json'), `${JSON.stringify({ files }, null, 2)}\n`);
 
-const clips = join(root, 'src/data/voice/japan-clips.json');
-try {
-  const raw = readFileSync(clips, 'utf8');
-  mkdirSync(join(voiceDir, 'japan'), { recursive: true });
-  writeFileSync(join(voiceDir, 'japan/index.json'), raw.endsWith('\n') ? raw : `${raw}\n`);
-} catch { /* no Japan clip index yet */ }
+const voiceData = join(root, 'src/data/voice');
+for (const name of readdirSync(voiceData)) {
+  const match = /^([a-z]+)-clips\.json$/.exec(name);
+  if (!match) continue;
+  const raw = readFileSync(join(voiceData, name), 'utf8');
+  mkdirSync(join(voiceDir, match[1]), { recursive: true });
+  writeFileSync(join(voiceDir, match[1], 'index.json'), raw.endsWith('\n') ? raw : `${raw}\n`);
+}
 
-const japan = manifest.countries.japan;
-console.log(`japan: ${japan.lineCount} lines, ${japan.partnerLines} partner lines, ${japan.partnerCharacters} partner characters`);
+for (const [id, country] of Object.entries(manifest.countries)) {
+  console.log(`${id}: ${country.lineCount} lines, ${country.partnerLines} partner lines, ${country.partnerCharacters} partner characters`);
+}
 console.log(`audio files: ${files.length}`);

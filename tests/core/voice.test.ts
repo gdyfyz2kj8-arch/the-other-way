@@ -1,12 +1,13 @@
 import { describe, it, expect } from 'vitest';
-import { readFileSync, existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
+import { join, relative } from 'node:path';
 import { JAPAN } from '../../src/data/japan';
 import { availablePacks } from '../../src/data/packs';
 import { buildManifest, countryLines } from '../../src/core/voice/catalog';
 import { lineToSpeech, normSpeech } from '../../src/core/voice/speech';
 import { parseVoiceId, variantFor, voiceFile, voiceId, voiceUrl } from '../../src/core/voice/id';
 import { Voice, VOICE_KEY, type VoiceAudio } from '../../src/core/voice/player';
+import { COUNTRY_CLIPS, clipFor, spokenFor } from '../../src/core/voice/clips';
 import { SAVE_KEY, load, save } from '../../src/core/save';
 import { newGame } from '../../src/core/state';
 import { generateCharacter } from '../../src/core/characters';
@@ -90,8 +91,9 @@ describe('Japan partner pilot', () => {
       expect(byClip[id]?.spokenText, id).toBe(text);
     }
     for (const clip of clips.lines) {
-      expect(byId[clip.id], clip.id).toBeTruthy();
-      expect(normSpeech(clip.ttsText), clip.id).toBe(normSpeech(byId[clip.id].text));
+      const line = byId[clip.id];
+      if (line) expect(normSpeech(clip.ttsText), clip.id).toBe(normSpeech(line.text));
+      else expect(clip.id, clip.id).toContain('.interrupt.partner.');
       const genders = (clip.genders ?? ['m', 'f']) as ('m' | 'f')[];
       for (const gender of genders) {
         const file = `japan/${voiceFile(clip.id, gender)}`;
@@ -118,10 +120,12 @@ describe('voice manifest', () => {
   });
 
   it('the Japan todo lists exactly the manifest lines that have no clip', () => {
-    const mapped = new Set(clips.lines.map((l) => l.id));
+    const manifestIds = new Set(japan.map((l) => l.id));
+    const mapped = new Set(clips.lines.map((l) => l.id).filter((id) => manifestIds.has(id)));
     const missing = new Set(todo.unrecorded.map((l) => l.id));
     expect(mapped.size + missing.size).toBe(japanManifestLineCount(manifest));
     for (const id of mapped) expect(missing.has(id), id).toBe(false);
+    for (const id of manifestIds) expect(mapped.has(id) || missing.has(id), id).toBe(true);
     for (const line of todo.unrecorded) {
       expect(line.tts_text.length).toBeGreaterThan(0);
       expect(line.variants.length).toBeGreaterThan(0);
@@ -280,5 +284,98 @@ describe('playback skips a missing file', () => {
     expect(back?.week).toBe(1);
     expect(back?.phrasebook).toEqual(['selam']);
     expect(back?.coldWars).toEqual([]);
+  });
+});
+
+function mp3sOnDisk(): string[] {
+  const root = 'public/voice';
+  const out: string[] = [];
+  const walk = (dir: string) => {
+    for (const name of readdirSync(dir)) {
+      const path = join(dir, name);
+      if (statSync(path).isDirectory()) walk(path);
+      else if (name.endsWith('.mp3')) out.push(relative(root, path).split('\\').join('/'));
+    }
+  };
+  walk(root);
+  return out.sort();
+}
+
+describe('partner voice for every country', () => {
+  it('points every playback file at an mp3 on disk', () => {
+    expect([...available.files].sort()).toEqual(mp3sOnDisk());
+    for (const file of available.files) expect(existsSync(join('public/voice', file)), file).toBe(true);
+  });
+
+  it('gives every country a male and a female take of each partner line', () => {
+    for (const pack of availablePacks()) {
+      const partners = manifest.countries[pack.id].lines.filter((l) => l.speaker === 'partner');
+      expect(partners.length, pack.id).toBeGreaterThan(0);
+      for (const line of partners) {
+        expect(line.variants, line.id).toEqual(['m', 'f']);
+        for (const gender of ['m', 'f'] as const) {
+          const file = `${pack.id}/${voiceFile(line.id, gender)}`;
+          expect(line.files, line.id).toContain(voiceFile(line.id, gender));
+          expect(available.files, file).toContain(file);
+          expect(existsSync(join('public/voice', file)), file).toBe(true);
+        }
+      }
+    }
+  });
+
+  it('keeps each clip on a real file, and the caption follows the partner gender', () => {
+    for (const [country, lines] of Object.entries(COUNTRY_CLIPS)) {
+      const countryLines = manifest.countries[country as keyof typeof manifest.countries].lines;
+      const byLine = Object.fromEntries(countryLines.map((l) => [l.id, l]));
+      expect(lines.length, country).toBeGreaterThan(0);
+      const seen = new Set<string>();
+      for (const clip of lines) {
+        expect(seen.has(clip.id), clip.id).toBe(false);
+        seen.add(clip.id);
+        if (clip.speaker === 'partner') expect(clip.genders, clip.id).toEqual(['m', 'f']);
+        const line = byLine[clip.id];
+        if (line) expect(normSpeech(clip.ttsText), clip.id).toBe(normSpeech(line.text));
+        else expect(clip.id, clip.id).toContain('.interrupt.partner.');
+        for (const gender of clip.genders ?? (['m', 'f'] as const)) {
+          const file = `${country}/${voiceFile(clip.id, gender)}`;
+          expect(available.files, file).toContain(file);
+          expect(existsSync(join('public/voice', file)), file).toBe(true);
+        }
+      }
+      const index = JSON.parse(readFileSync(`public/voice/${country}/index.json`, 'utf8')) as { lines: { id: string }[] };
+      expect(index.lines.map((l) => l.id)).toEqual(lines.map((l) => l.id));
+    }
+
+    const gendered = clipFor('ethiopia.fight.partner.never-asked');
+    expect(spokenFor(gendered, 'm')).toBe(gendered?.spokenByGender?.m);
+    expect(spokenFor(gendered, 'f')).toBe(gendered?.spokenText);
+    expect(spokenFor(gendered, 'm')).not.toBe(spokenFor(gendered, 'f'));
+    const shared = clipFor('mexico.coffee.partner.a01');
+    expect(shared?.spokenByGender).toBeUndefined();
+    expect(spokenFor(shared, 'f')).toBe(shared?.spokenText);
+    expect(spokenFor(undefined, null)).toBe('');
+  });
+
+  it('fetches the matching take only after the unlock click, including Ethiopia', async () => {
+    const fetched: string[] = [];
+    const player = new Voice({
+      unlocked: false,
+      available: new Set(available.files),
+      storage: null,
+      baseUrl: '/the-other-way/',
+      fetch: (url) => { fetched.push(url); return okBlob(); },
+      createAudio: (src) => new FakeAudio(src),
+    });
+    expect(await player.play({ country: 'ethiopia', id: 'ethiopia.coffee.partner.a01', variant: 'f' })).toBe('skipped');
+    expect(fetched).toEqual([]);
+    player.unlock();
+    expect(variantFor('partner', { partner: 'f' })).toBe('f');
+    expect(variantFor('partner', { partner: 'm' })).toBe('m');
+    expect(await player.play({ country: 'ethiopia', id: 'ethiopia.coffee.partner.a01', variant: 'f' })).toBe('played');
+    expect(await player.play({ country: 'mexico', id: 'mexico.coffee.partner.a01', variant: 'm' })).toBe('played');
+    expect(fetched).toEqual([
+      '/the-other-way/voice/ethiopia/ethiopia.coffee.partner.a01_f.mp3',
+      '/the-other-way/voice/mexico/mexico.coffee.partner.a01_m.mp3',
+    ]);
   });
 });

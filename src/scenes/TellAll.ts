@@ -9,7 +9,7 @@ import { libraryTellAll, type TellAllLine } from '../core/tellall/library';
 import { chooseTellAllEngine, detectEnv } from '../core/tellall/capability';
 import { aiTellAll } from '../core/tellall/ai';
 import { voice } from '../core/voice/player';
-import { clipFor } from '../core/voice/clips';
+import { clipFor, spokenFor } from '../core/voice/clips';
 import { parseVoiceId, variantFor } from '../core/voice/id';
 import { mountVoiceToggle } from '../core/voice/toggle';
 import { mountDebugPanel } from '../ui/debugPanel';
@@ -68,7 +68,10 @@ export class TellAll extends Phaser.Scene {
     this.host.add([ring, hostFace, hostName]);
 
     this.speakerText = text(this, W / 2, 348, '', 22, INK, { fontStyle: '800' }).setOrigin(0.5, 0);
-    this.lineText = text(this, W / 2, 384, '', 22, INK, { align: 'center', wordWrap: { width: W - 220 } }).setOrigin(0.5, 0);
+    this.lineText = text(this, W / 2, 384, '', 22, INK, {
+      align: 'center', wordWrap: { width: W - 220 },
+      fontFamily: '"Alegreya Sans", "Hiragino Sans", "Noto Sans JP", "Noto Sans Ethiopic", "Noto Sans Arabic", "Noto Sans", sans-serif',
+    }).setOrigin(0.5, 0);
     mountVoiceToggle(this, W - 100, 36);
     mountDebugPanel(this);
     this.events.once('shutdown', () => voice.stop());
@@ -136,8 +139,8 @@ export class TellAll extends Phaser.Scene {
     if (!parsed || !st) { voice.stop(); return; }
     const variant = variantFor(parsed.speaker, { partner: st.partner.gender, player: st.player.gender });
     if (!variant) { voice.stop(); return; }
-    const clip = clipFor(l.voiceId);
-    if (clip) this.lineText.setText(`${l.text}\n${clip.spokenText}`);
+    const spoken = spokenFor(clipFor(l.voiceId), variant);
+    if (spoken) this.lineText.setText(`${l.text}\n${spoken}`);
     void voice.play({ country: parsed.country, id: l.voiceId, variant });
   }
 
