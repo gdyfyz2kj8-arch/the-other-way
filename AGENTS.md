@@ -1,5 +1,7 @@
 # The Other Way: handoff for AI agents
 
+Paused 2026-12-12. Read docs/HANDOFF.md first.
+
 Read this first, before you touch dialogue or anything else. It tells you what the game is,
 what you must never break, how dialogue is built, how to add to it, and what is left to do.
 
